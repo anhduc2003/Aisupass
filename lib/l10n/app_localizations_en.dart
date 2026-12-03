@@ -3975,4 +3975,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformYoutube => 'YouTube';
+
+  @override
+  String get chatPromptExpandTooltip => 'Expand prompt';
+
+  @override
+  String get chatPromptExpandTitle => 'Expand prompt';
+
+  @override
+  String get chatPromptExpandSubtitle =>
+      'Rewrite your request into a detailed prompt so the assistant understands it and stays on task.';
+
+  @override
+  String get chatPromptExpandWorking => 'Expanding…';
+
+  @override
+  String get chatPromptExpandApply => 'Use this version';
+
+  @override
+  String get chatPromptExpandRetry => 'Regenerate';
+
+  @override
+  String get chatPromptExpandLocalNote =>
+      'AI isn\'t ready, so the built-in template is used.';
+
+  @override
+  String get chatPromptExpandFailedNote =>
+      'The model could not be reached, so the built-in template is used.';
+
+  @override
+  String get promptExpandSectionGoal => 'Goal';
+
+  @override
+  String get promptExpandSectionContext => 'Check on the device first';
+
+  @override
+  String get promptExpandSectionSteps => 'How to proceed';
+
+  @override
+  String get promptExpandSectionConstraints => 'Constraints';
+
+  @override
+  String get promptExpandSectionOutput => 'How to answer';
+
+  @override
+  String get promptExpandContextDevice =>
+      'Model, Android version, kernel and security patch level of the device running this app.';
+
+  @override
+  String get promptExpandContextChannel =>
+      'ROOT state and the active command channel (ADB or Stellar).';
+
+  @override
+  String get promptExpandStepInspect =>
+      'Read the required facts with tools before concluding.';
+
+  @override
+  String get promptExpandStepVerify =>
+      'Cross-check against the right source (OTA, community, docs) and name the source.';
+
+  @override
+  String get promptExpandStepAnswer =>
+      'Pick the option that fits this device and state the next step.';
+
+  @override
+  String get promptExpandConstraintTools =>
+      'Conclude only from tool results, never guess.';
+
+  @override
+  String get promptExpandConstraintNoExternal =>
+      'Never suggest tools or flashing methods outside the provided tool list.';
+
+  @override
+  String get promptExpandConstraintBrief =>
+      'No filler, and do not restate the request.';
+
+  @override
+  String get promptExpandOutputConclusion => 'Conclusion first, details after.';
+
+  @override
+  String get promptExpandOutputEvidence =>
+      'Say what was checked and what is still unknown.';
 }

@@ -8,6 +8,7 @@ import 'package:Aisupass/features/chat/domain/models/chat_attachment.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_prompt.dart';
 import 'package:Aisupass/features/chat/presentation/providers/chat_action_provider.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/chat_prompt_sheet.dart';
+import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/prompt_expand_sheet.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -65,6 +66,23 @@ class ChatInputBar extends HookConsumerWidget {
       controller.value = TextEditingValue(
         text: next,
         selection: TextSelection.collapsed(offset: next.length),
+      );
+    }
+
+    /// 扩展当前输入：结果放到面板里让用户过目，确认后才替换输入框。
+    ///
+    /// 不在点击时直接改输入框：改写可能加进用户并不需要的一句话，先摆出来更稳妥。
+    Future<void> handleExpand() async {
+      final String current = controller.text.trim();
+      if (current.isEmpty || streaming) return;
+      final String? expanded = await showPromptExpandSheet(
+        context,
+        input: current,
+      );
+      if (expanded == null || expanded.isEmpty || !context.mounted) return;
+      controller.value = TextEditingValue(
+        text: expanded,
+        selection: TextSelection.collapsed(offset: expanded.length),
       );
     }
 
@@ -270,6 +288,15 @@ class ChatInputBar extends HookConsumerWidget {
                       ? null
                       : () =>
                             showChatPromptSheet(context, onPick: insertPrompt),
+                ),
+                SizedBox(width: isDesktop ? 2 : 2.w),
+                SizedBox(width: isDesktop ? 2 : 2.w),
+                _BarIconButton(
+                  icon: Icons.auto_awesome_outlined,
+                  tooltip: l10n.chatPromptExpandTooltip,
+                  onTap: streaming || value.text.trim().isEmpty
+                      ? null
+                      : handleExpand,
                 ),
                 SizedBox(width: isDesktop ? 2 : 2.w),
                 _BarIconButton(

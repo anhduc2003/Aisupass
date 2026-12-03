@@ -3708,4 +3708,73 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get platformYoutube => 'YouTube';
+
+  @override
+  String get chatPromptExpandTooltip => '扩展提示词';
+
+  @override
+  String get chatPromptExpandTitle => '扩展提示词';
+
+  @override
+  String get chatPromptExpandSubtitle => '把当前请求改写成更详细的提示词，让助手理解得更准、不跑题。';
+
+  @override
+  String get chatPromptExpandWorking => '正在扩展…';
+
+  @override
+  String get chatPromptExpandApply => '使用这一版';
+
+  @override
+  String get chatPromptExpandRetry => '重新生成';
+
+  @override
+  String get chatPromptExpandLocalNote => 'AI 未就绪，正在使用内置模板。';
+
+  @override
+  String get chatPromptExpandFailedNote => '调用模型失败，正在使用内置模板。';
+
+  @override
+  String get promptExpandSectionGoal => '目标';
+
+  @override
+  String get promptExpandSectionContext => '先核对设备信息';
+
+  @override
+  String get promptExpandSectionSteps => '处理步骤';
+
+  @override
+  String get promptExpandSectionConstraints => '约束';
+
+  @override
+  String get promptExpandSectionOutput => '回答方式';
+
+  @override
+  String get promptExpandContextDevice => '运行本应用的设备的机型、Android 版本、内核与安全补丁级别。';
+
+  @override
+  String get promptExpandContextChannel => 'ROOT 状态与当前命令通道（ADB 或 Stellar）。';
+
+  @override
+  String get promptExpandStepInspect => '先用工具读取所需事实，再下结论。';
+
+  @override
+  String get promptExpandStepVerify => '与合适来源（OTA、社区、文档）比对，并说明来源。';
+
+  @override
+  String get promptExpandStepAnswer => '给出最适合本机的方案，以及下一步。';
+
+  @override
+  String get promptExpandConstraintTools => '只根据工具结果下结论，不猜测。';
+
+  @override
+  String get promptExpandConstraintNoExternal => '不要建议工具清单之外的工具或刷机方式。';
+
+  @override
+  String get promptExpandConstraintBrief => '不啰嗦，不重复用户的要求。';
+
+  @override
+  String get promptExpandOutputConclusion => '先给结论，再给细节。';
+
+  @override
+  String get promptExpandOutputEvidence => '说明已核对什么、还缺什么。';
 }

@@ -3992,4 +3992,85 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get platformYoutube => 'YouTube';
+
+  @override
+  String get chatPromptExpandTooltip => 'Mở rộng prompt';
+
+  @override
+  String get chatPromptExpandTitle => 'Mở rộng prompt';
+
+  @override
+  String get chatPromptExpandSubtitle =>
+      'Viết lại yêu cầu thành prompt chi tiết để AI hiểu đúng và làm gọn hơn.';
+
+  @override
+  String get chatPromptExpandWorking => 'Đang mở rộng…';
+
+  @override
+  String get chatPromptExpandApply => 'Dùng bản này';
+
+  @override
+  String get chatPromptExpandRetry => 'Tạo lại';
+
+  @override
+  String get chatPromptExpandLocalNote =>
+      'AI chưa sẵn sàng nên đang dùng mẫu có sẵn.';
+
+  @override
+  String get chatPromptExpandFailedNote =>
+      'Không gọi được mô hình nên đang dùng mẫu có sẵn.';
+
+  @override
+  String get promptExpandSectionGoal => 'Mục tiêu';
+
+  @override
+  String get promptExpandSectionContext => 'Cần kiểm tra trên thiết bị trước';
+
+  @override
+  String get promptExpandSectionSteps => 'Cách làm';
+
+  @override
+  String get promptExpandSectionConstraints => 'Ràng buộc';
+
+  @override
+  String get promptExpandSectionOutput => 'Cách trả lời';
+
+  @override
+  String get promptExpandContextDevice =>
+      'Model, phiên bản Android, kernel và mức vá bảo mật của thiết bị đang chạy ứng dụng.';
+
+  @override
+  String get promptExpandContextChannel =>
+      'Trạng thái ROOT và kênh lệnh đang dùng (ADB hoặc Stellar).';
+
+  @override
+  String get promptExpandStepInspect =>
+      'Đọc các thông tin cần thiết bằng công cụ trước khi kết luận.';
+
+  @override
+  String get promptExpandStepVerify =>
+      'Đối chiếu kết quả với nguồn phù hợp (OTA, cộng đồng, tài liệu) và nêu rõ nguồn.';
+
+  @override
+  String get promptExpandStepAnswer =>
+      'Chốt phương án phù hợp nhất với thiết bị này và nêu bước tiếp theo.';
+
+  @override
+  String get promptExpandConstraintTools =>
+      'Chỉ kết luận từ kết quả công cụ, không đoán.';
+
+  @override
+  String get promptExpandConstraintNoExternal =>
+      'Không đề xuất công cụ hay phương pháp nằm ngoài danh sách công cụ có sẵn.';
+
+  @override
+  String get promptExpandConstraintBrief =>
+      'Không lan man, không nhắc lại yêu cầu.';
+
+  @override
+  String get promptExpandOutputConclusion => 'Kết luận trước, chi tiết sau.';
+
+  @override
+  String get promptExpandOutputEvidence =>
+      'Nêu đã kiểm tra gì và còn thiếu gì.';
 }

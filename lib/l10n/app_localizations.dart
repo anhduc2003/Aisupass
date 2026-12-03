@@ -6873,6 +6873,144 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'YouTube'**
   String get platformYoutube;
+
+  /// No description provided for @chatPromptExpandTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'扩展提示词'**
+  String get chatPromptExpandTooltip;
+
+  /// No description provided for @chatPromptExpandTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'扩展提示词'**
+  String get chatPromptExpandTitle;
+
+  /// No description provided for @chatPromptExpandSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'把当前请求改写成更详细的提示词，让助手理解得更准、不跑题。'**
+  String get chatPromptExpandSubtitle;
+
+  /// No description provided for @chatPromptExpandWorking.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在扩展…'**
+  String get chatPromptExpandWorking;
+
+  /// No description provided for @chatPromptExpandApply.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用这一版'**
+  String get chatPromptExpandApply;
+
+  /// No description provided for @chatPromptExpandRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新生成'**
+  String get chatPromptExpandRetry;
+
+  /// No description provided for @chatPromptExpandLocalNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 未就绪，正在使用内置模板。'**
+  String get chatPromptExpandLocalNote;
+
+  /// No description provided for @chatPromptExpandFailedNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'调用模型失败，正在使用内置模板。'**
+  String get chatPromptExpandFailedNote;
+
+  /// No description provided for @promptExpandSectionGoal.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标'**
+  String get promptExpandSectionGoal;
+
+  /// No description provided for @promptExpandSectionContext.
+  ///
+  /// In zh, this message translates to:
+  /// **'先核对设备信息'**
+  String get promptExpandSectionContext;
+
+  /// No description provided for @promptExpandSectionSteps.
+  ///
+  /// In zh, this message translates to:
+  /// **'处理步骤'**
+  String get promptExpandSectionSteps;
+
+  /// No description provided for @promptExpandSectionConstraints.
+  ///
+  /// In zh, this message translates to:
+  /// **'约束'**
+  String get promptExpandSectionConstraints;
+
+  /// No description provided for @promptExpandSectionOutput.
+  ///
+  /// In zh, this message translates to:
+  /// **'回答方式'**
+  String get promptExpandSectionOutput;
+
+  /// No description provided for @promptExpandContextDevice.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行本应用的设备的机型、Android 版本、内核与安全补丁级别。'**
+  String get promptExpandContextDevice;
+
+  /// No description provided for @promptExpandContextChannel.
+  ///
+  /// In zh, this message translates to:
+  /// **'ROOT 状态与当前命令通道（ADB 或 Stellar）。'**
+  String get promptExpandContextChannel;
+
+  /// No description provided for @promptExpandStepInspect.
+  ///
+  /// In zh, this message translates to:
+  /// **'先用工具读取所需事实，再下结论。'**
+  String get promptExpandStepInspect;
+
+  /// No description provided for @promptExpandStepVerify.
+  ///
+  /// In zh, this message translates to:
+  /// **'与合适来源（OTA、社区、文档）比对，并说明来源。'**
+  String get promptExpandStepVerify;
+
+  /// No description provided for @promptExpandStepAnswer.
+  ///
+  /// In zh, this message translates to:
+  /// **'给出最适合本机的方案，以及下一步。'**
+  String get promptExpandStepAnswer;
+
+  /// No description provided for @promptExpandConstraintTools.
+  ///
+  /// In zh, this message translates to:
+  /// **'只根据工具结果下结论，不猜测。'**
+  String get promptExpandConstraintTools;
+
+  /// No description provided for @promptExpandConstraintNoExternal.
+  ///
+  /// In zh, this message translates to:
+  /// **'不要建议工具清单之外的工具或刷机方式。'**
+  String get promptExpandConstraintNoExternal;
+
+  /// No description provided for @promptExpandConstraintBrief.
+  ///
+  /// In zh, this message translates to:
+  /// **'不啰嗦，不重复用户的要求。'**
+  String get promptExpandConstraintBrief;
+
+  /// No description provided for @promptExpandOutputConclusion.
+  ///
+  /// In zh, this message translates to:
+  /// **'先给结论，再给细节。'**
+  String get promptExpandOutputConclusion;
+
+  /// No description provided for @promptExpandOutputEvidence.
+  ///
+  /// In zh, this message translates to:
+  /// **'说明已核对什么、还缺什么。'**
+  String get promptExpandOutputEvidence;
 }
 
 class _AppLocalizationsDelegate

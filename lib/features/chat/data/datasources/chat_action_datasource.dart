@@ -46,10 +46,15 @@ class ChatActionDatasource {
   /// Anthropic 的 max_tokens 为必填项，未配置时用这个兜底。
   static const int _defaultAnthropicMaxTokens = 4096;
 
+  /// 发起一轮对话请求。
+  ///
+  /// [systemPrompt] 默认是设备助手的那份；「扩展提示词」这类一次性改写要传自己的
+  /// 指令，否则模型会拿着工具清单的规矩去改写一句话，输出跑偏。
   Stream<ChatStreamEvent> streamChat({
     required AiConfigDto config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    String systemPrompt = chatSystemPrompt,
   }) async* {
     final _ResponseLog responseLog = _ResponseLog(_debugEnabled);
     try {
@@ -57,6 +62,7 @@ class ChatActionDatasource {
         config: config,
         history: history,
         tools: tools,
+        systemPrompt: systemPrompt,
         responseLog: responseLog,
       );
     } finally {
@@ -69,6 +75,7 @@ class ChatActionDatasource {
     required AiConfigDto config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    required String systemPrompt,
     required _ResponseLog responseLog,
   }) async* {
     final String url = AiModelQueryDatasource.resolveChatUrl(
@@ -87,6 +94,7 @@ class ChatActionDatasource {
       config: config,
       history: history,
       tools: tools,
+      systemPrompt: systemPrompt,
       payloads: await _loadPayloads(history),
     );
     _logRequest(requestBody, config: config, url: url);
@@ -489,6 +497,7 @@ class ChatActionDatasource {
     required AiConfigDto config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    required String systemPrompt,
     required Map<String, _AttachmentPayload> payloads,
   }) {
     return switch (config.apiType) {
@@ -496,7 +505,7 @@ class ChatActionDatasource {
         'model': config.modelName,
         // 系统提示词必须排在最前，否则模型把自己当成普通聊天机器人。
         'messages': <Map<String, dynamic>>[
-          <String, dynamic>{'role': 'system', 'content': chatSystemPrompt},
+          <String, dynamic>{'role': 'system', 'content': systemPrompt},
           ..._openAiMessages(history, payloads),
         ],
         if (config.maxToken > 0) 'max_tokens': config.maxToken,
@@ -520,7 +529,7 @@ class ChatActionDatasource {
       },
       AiApiType.openaiResponses => <String, dynamic>{
         'model': config.modelName,
-        'instructions': chatSystemPrompt,
+        'instructions': systemPrompt,
         'input': _responsesInput(history, payloads),
         if (config.maxToken > 0) 'max_output_tokens': config.maxToken,
         if (config.temperature >= 0) 'temperature': config.temperature,
@@ -538,7 +547,7 @@ class ChatActionDatasource {
       },
       AiApiType.anthropic => <String, dynamic>{
         'model': config.modelName,
-        'system': chatSystemPrompt,
+        'system': systemPrompt,
         'messages': _anthropicMessages(history, payloads),
         'max_tokens': config.maxToken > 0
             ? config.maxToken
