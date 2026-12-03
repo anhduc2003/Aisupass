@@ -1,0 +1,108 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - '**/*.md'
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # AGP 9.1 + Gradle 9.3 需要 JDK 17 以上；本机验证用的是 21。
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # 必须锁定 3.47.9：Flutter 3.50 的 Dart 3.14 与 pubspec.lock 解析冲突
+      # （riverpod_generator 3.x 需要 analyzer < 9，无法与新的 flutter_test 共存）。
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      # .env 被 gitignore，但 pubspec.yaml 把它声明为 asset，缺文件会直接构建失败。
+      - name: Prepare .env
+        env:
+          API_URL: ${{ secrets.API_URL }}
+        run: |
+          if [ -n "$API_URL" ]; then
+            printf 'API_URL=%s\n' "$API_URL" > .env
+          else
+            printf '# 更新接口地址，留空视为未配置。\nAPI_URL=\n' > .env
+          fi
+
+      # 配好 KEYSTORE_BASE64 等 secret 后自动改用正式签名；否则沿用 debug 签名。
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "Không có KEYSTORE_BASE64 — dùng debug signing."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+          {
+            echo "storeFile=release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+          echo "Đã cấu hình ký release bằng keystore từ secret."
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Read version
+        id: version
+        run: |
+          echo "value=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aisupass-apk-${{ steps.version.outputs.value }}-${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+
+      - name: Publish GitHub release
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.value }}
+          name: Aisupass v${{ steps.version.outputs.value }}
+          body: |
+            APK release cho Aisupass v${{ steps.version.outputs.value }} (arm64-v8a).
+
+            Build từ commit ${{ github.sha }} trên workflow `${{ github.workflow }}`.
+          files: build/app/outputs/flutter-apk/app-release.apk
+          fail_on_unmatched_files: true

@@ -59,4 +59,9 @@ const List<String> _configErrorKeywords = <String>[
   'content_filter',
   '拒绝',
   '内容安全',
+  // 界面文案已改为越南语，这里的越南语关键字保证本地生成的提示仍能命中。
+  'nhóm',
+  'hạn mức',
+  'số dư',
+  'khóa api',
 ];

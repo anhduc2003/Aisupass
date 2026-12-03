@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 无线调试配对：配对码输入通知。
+         之所以走通知栏，是因为切屏会让系统「使用配对码配对设备」对话框失效。 -->
+    <string name="pairing_channel_name">Ghép nối gỡ lỗi không dây</string>
+    <string name="pairing_channel_description">Nhập mã ghép nối sáu chữ số mà không cần rời màn hình hiện tại.</string>
+    <string name="pairing_notification_title">Nhập mã ghép nối</string>
+    <string name="pairing_notification_text">Mở “Tùy chọn nhà phát triển → Gỡ lỗi không dây → Ghép nối thiết bị bằng mã ghép nối”, giữ nguyên hộp thoại đó, kéo thanh thông báo xuống và nhập mã sáu chữ số.</string>
+    <string name="pairing_notification_action">Nhập mã</string>
+    <string name="pairing_notification_hint">Mã sáu chữ số</string>
+    <string name="pairing_notification_received">Đã nhận mã ghép nối, đang kết nối…</string>
+    <string name="pairing_notification_device_found">Đã tìm thấy thiết bị, hãy nhập mã sáu chữ số</string>
+    <string name="pairing_notification_empty_code">Chưa nhận được mã ghép nối, hãy nhập lại</string>
+    <string name="pairing_notification_dialog_closed">Không tìm thấy dịch vụ ghép nối: hộp thoại ghép nối có thể đã đóng và mã vừa rồi đã hết hạn. Hãy quay lại cài đặt hệ thống, mở lại “Ghép nối thiết bị bằng mã ghép nối” rồi nhập mã mới</string>
+</resources>

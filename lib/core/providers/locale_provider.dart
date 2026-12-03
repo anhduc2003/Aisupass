@@ -5,14 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 当前界面语言，持久化在 [PreferencesStore] 里。
 ///
-/// 默认中文；启动后异步读回上次选择，读不到就保持中文。
+/// 默认越南语；启动后异步读回上次选择，读不到就保持越南语。
 class LocaleNotifier extends Notifier<Locale> {
   static const _storageKey = 'locale_language_code';
+
+  /// 没有历史选择时的界面语言：越南语。
+  static const String defaultLanguageCode = 'vi';
 
   @override
   Locale build() {
     Future.microtask(_load);
-    return const Locale('zh', 'CN');
+    return _localeOf(defaultLanguageCode);
   }
 
   PreferencesStore get _store => ref.read(preferencesStoreProvider);
@@ -21,7 +24,7 @@ class LocaleNotifier extends Notifier<Locale> {
     try {
       final String code = await _store.read<String>(
         _storageKey,
-        defaultValue: 'zh',
+        defaultValue: defaultLanguageCode,
       );
       if (code == state.languageCode) return;
       state = _localeOf(code);
@@ -30,17 +33,17 @@ class LocaleNotifier extends Notifier<Locale> {
     }
   }
 
-  /// 切换语言并落盘。[code] 只接受 `zh` / `en`。
+  /// 切换语言并落盘。[code] 只接受 `vi` / `zh` / `en`。
   Future<void> setLanguage(String code) async {
     state = _localeOf(code);
     await _store.write<String>(_storageKey, code);
   }
 
-  Future<void> toggleLanguage() =>
-      setLanguage(state.languageCode == 'zh' ? 'en' : 'zh');
-
-  Locale _localeOf(String code) =>
-      code == 'en' ? const Locale('en', 'US') : const Locale('zh', 'CN');
+  Locale _localeOf(String code) => switch (code) {
+    'en' => const Locale('en', 'US'),
+    'zh' => const Locale('zh', 'CN'),
+    _ => const Locale('vi', 'VN'),
+  };
 }
 
 final localeProvider = NotifierProvider<LocaleNotifier, Locale>(

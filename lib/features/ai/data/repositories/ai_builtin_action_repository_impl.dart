@@ -20,7 +20,7 @@ class AiBuiltinActionRepositoryImpl implements AiBuiltinActionRepository {
       groupId: groupId,
     );
     if (key.isEmpty) {
-      throw const ApiException('接口未返回密钥');
+      throw const ApiException('API không trả về khóa');
     }
     return key;
   }
@@ -29,7 +29,7 @@ class AiBuiltinActionRepositoryImpl implements AiBuiltinActionRepository {
   Future<void> redeemCode({required String token, required String code}) async {
     final String trimmed = code.trim();
     if (trimmed.isEmpty) {
-      throw const ApiException('兑换码不能为空');
+      throw const ApiException('Mã đổi thưởng không được để trống');
     }
     await _datasource.redeemCode(token: token, code: trimmed);
   }
@@ -41,10 +41,10 @@ class AiBuiltinActionRepositoryImpl implements AiBuiltinActionRepository {
     required int groupId,
   }) async {
     if (keyId <= 0) {
-      throw const ApiException('未找到这把密钥，无法更换分组');
+      throw const ApiException('Không tìm thấy khóa này, không đổi được nhóm');
     }
     if (groupId <= 0) {
-      throw const ApiException('分组无效，无法更换');
+      throw const ApiException('Nhóm không hợp lệ, không đổi được');
     }
     await _datasource.updateKeyGroup(
       token: token,

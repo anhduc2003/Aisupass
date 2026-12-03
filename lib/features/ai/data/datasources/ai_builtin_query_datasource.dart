@@ -22,7 +22,7 @@ class AiBuiltinQueryDatasource {
     );
     final Map<String, dynamic>? map = _asMap(data);
     if (map == null) {
-      throw const ApiException('账户信息响应格式异常');
+      throw const ApiException('Định dạng phản hồi thông tin tài khoản bất thường');
     }
     return AiBuiltinWalletDto.fromJson(map);
   }

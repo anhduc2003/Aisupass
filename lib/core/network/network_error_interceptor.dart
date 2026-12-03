@@ -27,7 +27,7 @@ class NetworkErrorInterceptor extends Interceptor {
           type: DioExceptionType.badResponse,
           error: NetworkException(
             kind: NetworkErrorKind.badFormat,
-            message: '响应不是 JSON',
+            message: 'Phản hồi không phải JSON',
             statusCode: response.statusCode,
             uri: response.requestOptions.uri,
           ),

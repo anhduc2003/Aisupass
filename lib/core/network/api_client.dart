@@ -118,11 +118,11 @@ class ApiClient {
   Object? _unwrap(Response<dynamic> response) {
     final _Envelope? envelope = _readEnvelope(response.data);
     if (envelope == null) {
-      throw ApiException('响应格式异常', statusCode: response.statusCode);
+      throw ApiException('Định dạng phản hồi bất thường', statusCode: response.statusCode);
     }
     if (!envelope.ok) {
       throw ApiException(
-        envelope.message.isEmpty ? '请求失败' : envelope.message,
+        envelope.message.isEmpty ? 'Yêu cầu thất bại' : envelope.message,
         statusCode: response.statusCode,
         code: envelope.code,
       );

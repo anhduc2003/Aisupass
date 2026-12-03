@@ -86,13 +86,13 @@ class NetworkException implements Exception {
     int? statusCode,
     String? dioMessage,
   ) => switch (kind) {
-    NetworkErrorKind.timeout => '请求超时',
-    NetworkErrorKind.connection => '连接失败',
-    NetworkErrorKind.cancelled => '请求已取消',
+    NetworkErrorKind.timeout => 'Hết thời gian chờ',
+    NetworkErrorKind.connection => 'Kết nối thất bại',
+    NetworkErrorKind.cancelled => 'Yêu cầu đã bị hủy',
     NetworkErrorKind.badResponse =>
-      statusCode == null ? '请求失败' : '服务端返回 HTTP $statusCode',
-    NetworkErrorKind.badFormat => '响应不是 JSON',
-    NetworkErrorKind.unknown => dioMessage ?? '未知网络错误',
+      statusCode == null ? 'Yêu cầu thất bại' : 'Máy chủ trả về HTTP $statusCode',
+    NetworkErrorKind.badFormat => 'Phản hồi không phải JSON',
+    NetworkErrorKind.unknown => dioMessage ?? 'Lỗi mạng không xác định',
   };
 
   /// 从服务端错误体里取可读文案；HTML 错误页与空串一律视为没有文案。

@@ -7,6 +7,9 @@ class AppEnv {
   AppEnv._();
 
   static String? get apiUrl {
+    // `main()` 用 isOptional 加载 .env；测试或纯预览入口不会调用它，
+    // 此时按「未配置」处理，而不是抛 NotInitializedError。
+    if (!dotenv.isInitialized) return null;
     final String value = dotenv.env['API_URL']?.trim() ?? '';
     return value.isEmpty ? null : value;
   }

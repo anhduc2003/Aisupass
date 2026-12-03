@@ -1,0 +1,1835 @@
+{
+  "@@locale": "vi",
+  "appName": "AiSuPass",
+  "homeTitle": "Trang chủ",
+  "settingsTitle": "Cài đặt",
+  "settingsGeneralSection": "Chung",
+  "settingsAppearanceSection": "Giao diện",
+  "settingsAboutSection": "Giới thiệu",
+  "settingsAboutVersionTitle": "Phiên bản",
+  "settingsAboutWebsiteTitle": "Trang chủ",
+  "updateCheckTitle": "Kiểm tra cập nhật",
+  "updateCurrentVersion": "Phiên bản hiện tại {version} ({buildNumber})",
+  "@updateCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "buildNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableTitle": "Phát hiện phiên bản mới",
+  "updateAvailableVersion": "Phiên bản mới {version}",
+  "@updateAvailableVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNotesTitle": "Nội dung cập nhật",
+  "updateNotesFallback": "Chưa có ghi chú cập nhật",
+  "updateNow": "Cập nhật ngay",
+  "updateLater": "Để sau",
+  "updateLatest": "Đã là phiên bản mới nhất",
+  "updateCheckFailed": "Kiểm tra cập nhật thất bại, vui lòng thử lại sau",
+  "updateNotConfigured": "Chưa cấu hình điểm cuối cập nhật",
+  "announcementTitle": "Thông báo mới nhất",
+  "announcementClose": "Đã hiểu",
+  "announcementTutorial": "Xem hướng dẫn",
+  "settingsAboutRepoTitle": "Địa chỉ mã nguồn mở",
+  "settingsAboutLicenseTitle": "Giấy phép mã nguồn mở",
+  "settingsAboutLicenseSubtitle": "GNU General Public License v3.0",
+  "openSourceLicensePageTitle": "Giấy phép mã nguồn mở",
+  "licenseDocProjectTitle": "Giấy phép dự án",
+  "licenseDocThirdPartyTitle": "Thông báo bên thứ ba",
+  "licenseDocApacheTitle": "Apache-2.0",
+  "licenseDocGpl2Title": "GPL-2.0",
+  "settingsAboutThirdPartyTitle": "Thông báo bên thứ ba",
+  "settingsAboutThirdPartySubtitle": "Nguồn thành phần và giấy phép",
+  "openSourceLicenseLoadFailed": "Tải nội dung giấy phép thất bại",
+  "themeModeTitle": "Chế độ chủ đề",
+  "themeModeSystem": "Theo hệ thống",
+  "themeModeLight": "Sáng",
+  "themeModeDark": "Tối",
+  "themeColorTitle": "Màu chủ đề",
+  "aiTitle": "AI",
+  "activated": "Đã kích hoạt",
+  "notActivated": "Chưa kích hoạt",
+  "rootTitle": "ROOT",
+  "adbTitle": "ADB",
+  "statusDetecting": "Đang kiểm tra",
+  "adbActivatedWithType": "Đã kích hoạt ({types})",
+  "@adbActivatedWithType": {
+    "placeholders": {
+      "types": {
+        "type": "String",
+        "example": "无线、有线"
+      }
+    }
+  },
+  "adbTypeWifi": "Không dây",
+  "adbTypeUsb": "Có dây",
+  "adbWifiOff": "Gỡ lỗi không dây chưa bật",
+  "adbGoEnableWifi": "Đi bật gỡ lỗi không dây",
+  "adbWifiOffHintFirst": "Bật xong hãy quay lại đây nhập mã ghép nối",
+  "adbWifiOffHintPaired": "Bật xong sẽ tự động kết nối lại, không cần ghép nối lại",
+  "adbReconnecting": "Đang kết nối lại…",
+  "adbWifiDetectedConnected": "Đã phát hiện gỡ lỗi không dây được bật, đã tự động kết nối",
+  "listSeparator": ", ",
+  "refreshTooltip": "Kiểm tra lại",
+  "deviceInfoTitle": "Thông tin thiết bị",
+  "deviceInfoCopy": "Sao chép",
+  "deviceInfoCopied": "Đã sao chép vào clipboard",
+  "deviceInfoUnavailable": "Đọc thông tin thiết bị thất bại",
+  "deviceOsVersion": "Phiên bản hệ thống",
+  "deviceApiLevel": "API Level",
+  "deviceModel": "Model thiết bị",
+  "deviceCpuAbi": "Kiến trúc CPU",
+  "deviceKernelVersion": "Phiên bản kernel",
+  "deviceSecurityPatch": "Bản vá bảo mật Android",
+  "deviceBaseband": "Phiên bản baseband",
+  "deviceBuildNumber": "Số phiên bản",
+  "deviceSotaVersion": "Phiên bản SOTA",
+  "deviceSelinux": "SELinux",
+  "deviceAppVersion": "Phiên bản ứng dụng",
+  "settingsAiSection": "AI",
+  "aiConfigEntrySubtitle": "Quản lý nhà cung cấp mô hình và API Key",
+  "aiConfigTitle": "Cấu hình AI",
+  "aiConfigNew": "Tạo cấu hình mới",
+  "aiConfigCurrent": "Đang dùng",
+  "aiConfigList": "Danh sách cấu hình",
+  "aiConfigEmpty": "Chưa có cấu hình AI nào, nhấn + ở góc trên bên phải để tạo mới",
+  "aiConfigBuiltin": "Tích hợp sẵn",
+  "aiConfigBuiltinHint": "Địa chỉ dịch vụ tích hợp sẵn đã cố định, điền API Key rồi làm mới để lấy danh sách mô hình",
+  "aiConfigGetKey": "Lấy Key",
+  "aiBuiltinGetKey": "Lấy key chỉ với một chạm",
+  "aiBuiltinGroupUnbound": "Nhóm: chưa gắn",
+  "aiBuiltinCurrentGroup": "Nhóm: {name}",
+  "@aiBuiltinCurrentGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiBuiltinLoginTitle": "Đăng nhập Muxue",
+  "aiBuiltinLoginDesktopUnsupported": "Trình duyệt tích hợp chỉ dùng được trên Android. Hãy đăng nhập bằng trình duyệt hệ thống, sau đó quay lại đây để nhập API Key thủ công.",
+  "aiBuiltinOpenSite": "Mở trang đăng nhập",
+  "aiBuiltinLoginGuideTitle": "Đăng ký hoặc đăng nhập tại đây",
+  "aiBuiltinLoginGuideBody": "Email chỉ hỗ trợ QQ / Gmail / 163; cần đảm bảo tài khoản còn hạn mức; đã có tài khoản thì đăng nhập trực tiếp.",
+  "aiBuiltinLoginDetected": "Đã nhận diện trạng thái đăng nhập, đang đọc danh sách nhóm",
+  "aiBuiltinCreating": "Đang tạo khóa",
+  "aiBuiltinLoginDoneTitle": "Đã ghi khóa vào cấu hình tích hợp sẵn",
+  "aiBuiltinLoginFailedTitle": "Thao tác chưa hoàn tất",
+  "aiBuiltinLoginLoadFailed": "Tải trang thất bại",
+  "aiBuiltinLoginLoadTimeout": "Tải trang quá thời gian, hãy kiểm tra mạng rồi thử lại",
+  "aiBuiltinRetry": "Thử lại",
+  "aiBuiltinReload": "Tải lại trang",
+  "aiBuiltinCancel": "Hủy",
+  "aiBuiltinContinue": "Tiếp tục",
+  "aiBuiltinPlatformTitle": "Chọn nhà sản xuất mô hình",
+  "aiBuiltinPlatformSearchHint": "Tìm nhà sản xuất",
+  "aiBuiltinPlatformEmpty": "Chưa có nhà sản xuất nào để chọn, bạn có thể tự điền Key",
+  "aiBuiltinPlatformMeta": "{groups} nhóm · {models} mô hình",
+  "@aiBuiltinPlatformMeta": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "models": {
+        "type": "int"
+      }
+    }
+  },
+  "aiBuiltinGroupTitle": "Chọn nhóm",
+  "aiBuiltinGroupSearchHint": "Tìm nhóm",
+  "aiBuiltinGroupEmpty": "Chưa có nhóm nào để chọn, hãy quay lại chọn nhà sản xuất khác",
+  "aiBuiltinMonitorHint": "Độ ổn định giữa các nhóm khác nhau khá nhiều, nên xem trạng thái kênh trước và chọn nhóm có nhiều node xanh (trực tuyến) nhất.",
+  "aiBuiltinMonitorOpen": "Xem trạng thái kênh",
+  "aiBuiltinGroupExclusive": "Độc quyền",
+  "aiBuiltinGroupMeta": "Hệ số x{rate} · {count} mô hình",
+  "@aiBuiltinGroupMeta": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiBuiltinModelTitle": "Chọn mô hình",
+  "aiBuiltinModelSearchHint": "Tìm mô hình",
+  "aiBuiltinModelEmpty": "Nhóm này chưa có mô hình nào, hãy quay lại chọn nhóm khác",
+  "aiBuiltinCopyKey": "Sao chép khóa",
+  "aiBuiltinKeyCopied": "Đã sao chép khóa",
+  "aiBuiltinFinish": "Hoàn tất",
+  "aiBuiltinCreateInWeb": "Tự tạo thủ công trên trang web",
+  "aiBuiltinWalletTitle": "Hạn mức tài khoản",
+  "aiBuiltinWalletBalance": "Hạn mức hiện tại",
+  "aiBuiltinWalletLow": "Hạn mức đang thấp, nên nạp thêm sớm, nếu không các lượt gọi sẽ sớm thất bại.",
+  "aiBuiltinWalletGetCredit": "Lấy hạn mức",
+  "aiBuiltinWalletRedeem": "Đổi mã",
+  "aiBuiltinWalletRefresh": "Làm mới hạn mức",
+  "aiBuiltinWalletFailed": "Lấy hạn mức thất bại",
+  "aiBuiltinWalletRelogin": "Đăng nhập lại",
+  "aiBuiltinWalletRedeemTitle": "Đổi mã",
+  "aiBuiltinWalletRedeemHint": "Nhập mã đổi thưởng",
+  "aiBuiltinWalletRedeemConfirm": "Đổi",
+  "aiBuiltinWalletRedeemSuccess": "Đổi mã thành công, hạn mức đã được làm mới",
+  "aiBuiltinWalletRedeemFailed": "Đổi mã thất bại: {message}",
+  "@aiBuiltinWalletRedeemFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "aiBuiltinChangeGroup": "Đổi nhóm",
+  "aiBuiltinChangeGroupNoKey": "Hãy lấy Key trước rồi mới đổi nhóm",
+  "aiBuiltinChangeGroupSuccess": "Đã chuyển sang {name}",
+  "@aiBuiltinChangeGroupSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiBuiltinChangeGroupNeedModel": "Đã chuyển sang {name}, hãy chọn lại mô hình",
+  "@aiBuiltinChangeGroupNeedModel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiBuiltinChangeGroupFailed": "Đổi nhóm thất bại: {message}",
+  "@aiBuiltinChangeGroupFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "aiKeyFormatTitle": "Định dạng khóa có thể không đúng",
+  "aiKeyFormatBody": "Key bạn điền không bắt đầu bằng sk-, có thể không gọi được bình thường. Nên dùng tính năng lấy key một chạm của Muxue AI thay vì tự tìm khóa.",
+  "aiKeyFormatGoBuiltin": "Đến trang cấu hình Muxue AI",
+  "aiKeyFormatSkip": "Không cần",
+  "aiProbeNotOkTitle": "Phát hiện mã trạng thái không phải 200",
+  "aiProbeNotOkBody": "Lần kiểm tra này trả về mã trạng thái {code}, kênh của nhóm hiện tại có thể đang gặp sự cố. Bạn có muốn xem trạng thái kênh không?",
+  "@aiProbeNotOkBody": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "aiProbeSaveAnyway": "Vẫn lưu",
+  "aiConfigUse": "Chuyển dùng",
+  "aiConfigSwitched": "Đã chuyển cấu hình",
+  "aiConfigDelete": "Xóa",
+  "aiConfigDeleteConfirm": "Xác nhận xóa cấu hình “{name}”?",
+  "@aiConfigDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiConfigDeleted": "Đã xóa cấu hình",
+  "aiConfigEditTitle": "Sửa cấu hình",
+  "aiDelete": "Xóa",
+  "aiCancel": "Hủy",
+  "aiReset": "Đặt lại",
+  "aiApiKeyMissing": "Chưa cấu hình API Key",
+  "aiModelUnset": "Chưa chọn mô hình",
+  "aiConnectionSection": "Kết nối dịch vụ",
+  "aiConfigName": "Tên cấu hình",
+  "aiConfigNameHint": "Ví dụ: DeepSeek chính",
+  "aiBaseUrl": "Địa chỉ API",
+  "aiBaseUrlHint": "https://api.deepseek.com/v1",
+  "aiApiKey": "API Key",
+  "aiApiKeyHint": "sk-...",
+  "aiApiType": "Loại giao thức",
+  "aiModelName": "Mô hình",
+  "aiModelHint": "Lấy danh sách mô hình trước",
+  "aiModelRequired": "Hãy lấy danh sách mô hình trước",
+  "aiModelPickHint": "Hãy chọn một mô hình từ danh sách đã lấy",
+  "aiModelSelect": "Chọn mô hình",
+  "aiModelSearch": "Tìm mô hình",
+  "aiModelEmpty": "Không có mô hình nào khớp",
+  "aiModelLoad": "Lấy mô hình",
+  "aiModelLoadFailed": "Lấy mô hình thất bại: {message}",
+  "@aiModelLoadFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "aiAdvancedSection": "Cài đặt nâng cao",
+  "aiAdvancedHint": "Số token đầu ra tối đa và nhiệt độ; để trống sẽ dùng giá trị mặc định của máy chủ",
+  "aiMaxTokens": "Số token đầu ra tối đa",
+  "aiMaxTokensHint": "Để trống để dùng giá trị mặc định",
+  "aiTemperature": "Nhiệt độ",
+  "aiTemperatureHint": "0 - 2, để trống để dùng giá trị mặc định",
+  "aiConnIdle": "Sẽ tự động xác minh kết nối trước khi lưu",
+  "aiConnTesting": "Đang xác minh kết nối…",
+  "aiConnOk": "Kết nối bình thường, có {count} mô hình khả dụng",
+  "@aiConnOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiConnFailed": "Kết nối thất bại: {message}",
+  "@aiConnFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSave": "Lưu",
+  "aiSaveSuccess": "Đã lưu cấu hình",
+  "aiSaveFailed": "Lưu thất bại: {message}",
+  "@aiSaveFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "aiFieldRequired": "Mục này không được để trống",
+  "aiInvalidUrl": "Vui lòng nhập địa chỉ bắt đầu bằng http:// hoặc https://",
+  "aiTestTitle": "Kiểm tra",
+  "aiTestHint": "Gửi một tin nhắn thử nghiệm, xem kết quả trả về dạng stream từ máy chủ.",
+  "aiTestMessageLabel": "Tin nhắn thử nghiệm",
+  "aiTestMessageDefault": "Hi",
+  "aiTestSend": "Gửi",
+  "aiTestStateStreaming": "Đang chạy",
+  "aiTestStateSuccess": "Thành công",
+  "aiTestStateFailed": "Thất bại",
+  "aiTestStateUnknown": "Không phản hồi",
+  "aiTestDuration": "Thời gian",
+  "aiTestReply": "Phản hồi",
+  "aiTestError": "Lỗi",
+  "aiTestRaw": "Kết quả gốc",
+  "aiTestCopy": "Sao chép",
+  "aiTestCopied": "Đã sao chép vào clipboard",
+  "aiTestNoKey": "Vui lòng điền API Key trước",
+  "aiTestNoModel": "Vui lòng chọn mô hình trước",
+  "aiTestChunks": "đoạn",
+  "aiTestFirstToken": "token đầu tiên",
+  "aiTestNotStreamed": "không stream",
+  "aiErrorAuth": "API Key không hợp lệ hoặc không đủ quyền (HTTP {code})",
+  "@aiErrorAuth": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "aiErrorNotFound": "Địa chỉ giao diện không tồn tại, hãy kiểm tra lại địa chỉ API (HTTP 404)",
+  "aiErrorHttp": "Yêu cầu thất bại (HTTP {code}): {message}",
+  "@aiErrorHttp": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "aiErrorNetwork": "Yêu cầu mạng thất bại: {message}",
+  "@aiErrorNetwork": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTitle": "Trò chuyện",
+  "chatInputHint": "Mô tả tình trạng thiết bị của bạn, hoặc hỏi trực tiếp",
+  "chatSend": "Gửi",
+  "chatStop": "Dừng",
+  "chatNewSession": "Cuộc trò chuyện mới",
+  "chatReasoning": "Quá trình suy luận",
+  "chatThinking": "Đang suy nghĩ…",
+  "chatThought": "Đã suy luận xong",
+  "chatToolRunning": "Đang chạy",
+  "chatToolSucceeded": "Hoàn tất",
+  "chatToolFailed": "Thực thi thất bại",
+  "chatToolArguments": "Tham số",
+  "chatToolResult": "Kết quả",
+  "chatCopied": "Đã sao chép vào clipboard",
+  "chatNoticeAwaitingUser": "Đang chờ bạn hoàn tất thao tác phía trên, sau đó sẽ tự động tiếp tục",
+  "chatNoticeEmptyReply": "Mô hình không trả về nội dung",
+  "chatIssueNoConfig": "Vui lòng cấu hình AI trước",
+  "chatErrorGoConfig": "Mở cấu hình AI",
+  "chatErrorShowRaw": "Xem phản hồi thô",
+  "chatErrorHideRaw": "Ẩn phản hồi thô",
+  "chatEmptyTitle": "AISUPASS",
+  "chatEmptyHint": "Nêu nhu cầu của bạn, tôi sẽ đưa ra phương án leo thang đặc quyền tốt nhất",
+  "chatSuggestionRom": "Tìm gói ROM cho máy của tôi",
+  "chatSuggestionEscalation": "Phân tích phương án leo thang đặc quyền cho máy của tôi",
+  "chatSuggestionSupport": "Nhận hỗ trợ kỹ thuật",
+  "chatSessions": "Cuộc trò chuyện",
+  "chatSessionEmpty": "Chưa có cuộc trò chuyện nào",
+  "chatGenerating": "Đang tạo…",
+  "chatSessionReady": "“{title}” đã tạo xong",
+  "@chatSessionReady": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUntitled": "Chưa đặt tên",
+  "chatRename": "Đổi tên",
+  "chatRenameHint": "Nhập tên cuộc trò chuyện",
+  "chatDeleteSession": "Xóa cuộc trò chuyện",
+  "chatDeleteConfirm": "Không thể khôi phục sau khi xóa. Xóa “{title}”?",
+  "@chatDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatJustNow": "Vừa xong",
+  "chatMinutesAgo": "{count} phút trước",
+  "@chatMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatHoursAgo": "{count} giờ trước",
+  "@chatHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatDaysAgo": "{count} ngày trước",
+  "@chatDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatToolGroupSummary": "Đã thực thi {count} công cụ",
+  "@chatToolGroupSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatToolMoreLines": "Mở rộng toàn bộ {count} dòng",
+  "@chatToolMoreLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatToolCollapse": "Thu gọn",
+  "chatCodeLabel": "Mã",
+  "chatCodeExpand": "Xem toàn bộ",
+  "chatCodeLines": "{lines} dòng",
+  "@chatCodeLines": {
+    "placeholders": {
+      "lines": {
+        "type": "int"
+      }
+    }
+  },
+  "chatImageLabel": "Hình ảnh",
+  "chatToolReadDevice": "Đọc thông tin thiết bị",
+  "chatToolCheckRoot": "Kiểm tra trạng thái ROOT",
+  "chatToolCheckAdb": "Kiểm tra trạng thái ADB",
+  "chatToolExecAdbShell": "Chạy lệnh adb shell",
+  "chatToolRequestAdbPairing": "Yêu cầu ghép nối gỡ lỗi không dây",
+  "chatToolReadStellarStatus": "Truy vấn trạng thái dịch vụ Stellar",
+  "chatToolExecStellarShell": "Chạy lệnh Stellar",
+  "chatToolWebSearch": "Tìm kiếm trên mạng",
+  "chatToolCoolapkLogin": "Kiểm tra đăng nhập Coolapk",
+  "chatToolCoolapkSearch": "Tìm kiếm Coolapk",
+  "chatToolCoolapkFeedDetail": "Đọc nội dung bài viết Coolapk",
+  "chatToolCoolapkFeedAllReplies": "Đọc toàn bộ bình luận Coolapk",
+  "chatToolCoolapkOfferDownload": "Cung cấp liên kết tải Coolapk",
+  "chatCoolapkNoReplies": "Bài viết này chưa có bình luận",
+  "chatCoolapkNoRepliesHint": "API bình luận không trả về nội dung, bạn có thể mở bài viết gốc để xem có phản hồi mới không.",
+  "chatCoolapkOpenPost": "Mở Coolapk để xem",
+  "chatCoolapkOpenFailed": "Chưa cài Coolapk hoặc mở thất bại, đã sao chép liên kết",
+  "chatCoolapkCaptchaTitle": "Coolapk yêu cầu xác minh người dùng",
+  "chatCoolapkCaptchaHint": "Coolapk đã thêm xác minh người dùng cho API nội dung bài viết; chỉ cần vượt qua một lần là đọc được bình thường cả nội dung lẫn bình luận.",
+  "chatCoolapkCaptchaAction": "Xác minh ngay",
+  "chatCoolapkCaptchaPassedTitle": "Đã vượt qua xác minh người dùng",
+  "chatCoolapkCaptchaPassedHint": "Đang tiếp tục đọc nội dung bài viết, không cần thao tác thêm.",
+  "chatCoolapkCaptchaPassedAction": "Đã xác minh",
+  "chatCoolapkRomFound": "Tìm thấy {count} địa chỉ tải",
+  "@chatCoolapkRomFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatCoolapkDownloadFailed": "Không mở trực tiếp được, đã sao chép liên kết",
+  "chatCoolapkLoginRequiredTitle": "Cần đăng nhập Coolapk",
+  "chatCoolapkLoginRequiredHint": "Nội dung này phải đăng nhập mới đọc được, đăng nhập xong bạn có thể bảo tôi thử lại.",
+  "chatCoolapkLoginAction": "Đăng nhập Coolapk",
+  "coolapkLoginTitle": "Đăng nhập Coolapk",
+  "coolapkLoginHint": "Sau khi đăng nhập thành công, token sẽ tự động được đọc; nếu không có phản hồi, hãy bấm nút bên dưới để đọc thủ công.",
+  "coolapkLoginThirdPartyHint": "Đăng nhập bằng WeChat hoặc Weibo sẽ chuyển sang ứng dụng tương ứng để cấp quyền, xong hãy quay lại đây; nếu không chuyển được, hãy dùng số điện thoại hoặc mật khẩu để đăng nhập.",
+  "coolapkLoginNotDetected": "Không phát hiện trạng thái đăng nhập hợp lệ, hãy hoàn tất đăng nhập rồi thử lại",
+  "coolapkLoginCaptureAction": "Tôi đã đăng nhập, đọc token",
+  "coolapkLoginClearCookie": "Xóa cookie đăng nhập",
+  "coolapkLoginClearCookieConfirm": "Sau khi xóa, bạn cần đăng nhập lại Coolapk.",
+  "coolapkLoginCookieCleared": "Đã xóa cookie đăng nhập",
+  "coolapkLoginSucceeded": "Đăng nhập Coolapk thành công",
+  "coolapkCaptchaTitle": "Xác minh người dùng Coolapk",
+  "coolapkCaptchaHint": "Kéo thanh trượt để hoàn tất xác minh, xong sẽ tự động quay lại.",
+  "coolapkCaptchaRetry": "Tải lại",
+  "coolapkCaptchaSucceeded": "Xác minh thành công, hãy gửi lại tin nhắn",
+  "coolapkCaptchaFailed": "Xác minh thất bại, vui lòng thử lại",
+  "coolapkCaptchaSaveFailed": "Lưu kết quả xác minh thất bại, vui lòng thử lại",
+  "coolapkCaptchaCopyError": "Sao chép thông tin lỗi",
+  "coolapkCaptchaLoading": "Đang tải thành phần xác minh…",
+  "coolapkCaptchaErrorCopied": "Đã sao chép thông tin lỗi",
+  "coolapkCaptchaDesktopUnsupported": "Xác minh người dùng cần thực hiện trên thiết bị Android.",
+  "coolapkLoginCaptureFailed": "Không đọc được token đăng nhập, hãy xác nhận đã đăng nhập rồi thử lại",
+  "coolapkLoginDesktopUnsupported": "Đăng nhập Coolapk hiện chỉ thực hiện được trên Android; không thể lấy phiên đăng nhập từ nền tảng khác",
+  "chatToolOpenInBrowser": "Mở trang bằng trình duyệt",
+  "chatToolFetchWebPage": "Lấy mã nguồn trang web",
+  "chatBrowserPanelTitle": "Trang web",
+  "chatBrowserOpen": "Mở bằng trình duyệt",
+  "chatBrowserOpenInApp": "Mở trong ứng dụng",
+  "chatBrowserBack": "Quay lại",
+  "chatBrowserForward": "Tiến tới",
+  "chatBrowserReload": "Tải lại",
+  "chatBrowserHandoffSource": "Chuyển trang cho AI",
+  "chatBrowserHandoffUrl": "Chỉ gửi lại địa chỉ",
+  "chatBrowserHandoffFile": "Chọn tệp đã tải",
+  "chatBrowserDesktopUnsupported": "Bản máy tính không có trình duyệt tích hợp, hãy mở bằng trình duyệt hệ thống rồi chọn lại tệp",
+  "chatBrowserEmptyUrl": "Không có địa chỉ để mở",
+  "chatBrowserOpenAgain": "Mở lại",
+  "chatBrowserCopyLink": "Sao chép liên kết",
+  "chatBrowserLinkCopied": "Đã sao chép liên kết",
+  "chatBrowserOpenFailed": "Không mở được trình duyệt, có thể sao chép liên kết để tự truy cập",
+  "chatBrowserLoadFailed": "Tải trang thất bại",
+  "chatBrowserLoadTimeout": "Hết thời gian tải: trang có thể chặn WebView tích hợp, hoặc cần đăng nhập, xác minh mới truy cập được. Hãy thử trình duyệt hệ thống",
+  "chatBrowserRetry": "Thử lại",
+  "chatBrowserLoadingPercent": "Đang tải {percent}%",
+  "@chatBrowserLoadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chatAdbPanelTitle": "Kết nối gỡ lỗi không dây",
+  "chatAdbPairingPending": "Đã mở gỡ lỗi không dây hệ thống, hoàn tất ghép nối rồi quay lại",
+  "chatAdbPairingFailed": "Ghép nối chưa hoàn tất",
+  "chatThoughtFor": "Đã suy luận {seconds}s",
+  "@chatThoughtFor": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUsageTokens": "{count} token",
+  "@chatUsageTokens": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatElapsed": "Mất {seconds}s",
+  "@chatElapsed": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "chatActionCopy": "Sao chép",
+  "chatActionShare": "Chia sẻ",
+  "chatActionRegenerate": "Tạo lại",
+  "chatShareFailed": "Chia sẻ thất bại, vui lòng thử lại sau",
+  "chatPromptTitle": "Prompt thường dùng",
+  "chatPromptLoading": "Đang đọc prompt…",
+  "chatPromptEmpty": "Chưa có prompt thường dùng, nhấn + ở góc trên bên phải để tạo mới",
+  "chatPromptAdd": "Tạo prompt mới",
+  "chatPromptEdit": "Sửa prompt",
+  "chatPromptInsert": "Chèn",
+  "chatPromptDelete": "Xóa prompt",
+  "chatPromptDeleteConfirm": "Xóa “{title}”?",
+  "@chatPromptDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "chatPromptSaved": "Đã lưu prompt",
+  "chatPromptDeleted": "Đã xóa prompt",
+  "chatPromptName": "Tiêu đề",
+  "chatPromptNameHint": "Ví dụ: Phân tích môi trường thiết bị",
+  "chatPromptContent": "Nội dung",
+  "chatPromptContentHint": "Nhập prompt để gửi cho AI",
+  "chatPromptContentRequired": "Nội dung prompt không được để trống",
+  "chatAttachTitle": "Thêm tệp đính kèm",
+  "chatAttachImage": "Chọn ảnh",
+  "chatAttachText": "Chọn tệp văn bản",
+  "chatAttachBinary": "Chọn image/gói nén",
+  "chatAttachNoPath": "Không lấy được đường dẫn cục bộ của {name}",
+  "@chatAttachNoPath": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAttachUnsupported": "Không hỗ trợ loại tệp này",
+  "chatAttachTooLarge": "Tệp quá lớn: {name}",
+  "@chatAttachTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAttachFailed": "Thêm tệp đính kèm thất bại",
+  "chatAttachLimit": "Mỗi tin nhắn chỉ được thêm tối đa {count} tệp đính kèm",
+  "@chatAttachLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatManualTitle": "Sổ tay năng lực AI",
+  "chatManualSubtitle": "Các năng lực và công cụ cục bộ mà trợ lý có thể gọi trong hội thoại",
+  "chatManualConfirmHint": "Công cụ có thay đổi thiết bị sẽ hỏi xác nhận trước khi thực hiện; công cụ chỉ đọc chạy trực tiếp",
+  "chatToolDesc_get_device_info": "Đọc thông tin thiết bị như model, phiên bản hệ thống, kernel, bản vá, baseband, ABI và SELinux",
+  "chatToolDesc_get_root_status": "Kiểm tra tiến trình hiện tại đã có quyền ROOT chưa",
+  "chatToolDesc_get_adb_status": "Kiểm tra công tắc gỡ lỗi USB và gỡ lỗi không dây đã bật chưa",
+  "chatToolDesc_adb_shell_exec": "Chạy một lệnh trên adb shell đã kết nối (uid 2000), trả về mã thoát và kết quả",
+  "chatToolDesc_adb_pairing_request": "Mở bảng ghép nối gỡ lỗi không dây và hướng dẫn hoàn tất ghép nối adb",
+  "chatToolDesc_stellar_service_status": "Đọc trạng thái khả dụng và danh tính chạy của dịch vụ đặc quyền Stellar",
+  "chatToolDesc_stellar_shell_exec": "Chạy một lệnh shell qua dịch vụ đặc quyền Stellar, trả về mã thoát và hai luồng kết quả",
+  "chatToolDesc_web_search": "Tìm kiếm trên mạng công khai bằng Bing, trả về tiêu đề, liên kết và tóm tắt",
+  "chatToolDesc_coolapk_search": "Tìm bài viết, người dùng và chủ đề trên cộng đồng Coolapk, khách vẫn đọc được, dùng để tra máy thật và kinh nghiệm root",
+  "chatToolDesc_coolapk_login": "Kiểm tra trạng thái đăng nhập Coolapk; nội dung bài viết và bình luận đầy đủ cần tài khoản, chưa đăng nhập sẽ nhắc người dùng đăng nhập",
+  "chatToolDesc_coolapk_feed_detail": "Đọc toàn bộ nội dung một bài viết Coolapk, cần đăng nhập; nội dung thường chứa thẳng địa chỉ tải",
+  "chatToolDesc_coolapk_feed_all_replies": "Đọc toàn bộ bình luận và bình luận lồng của một bài viết Coolapk, cần đăng nhập; dùng khi bài ít người xem có danh sách bình luận nổi bật trống",
+  "chatToolDesc_coolapk_offer_download": "Đưa cho người dùng các địa chỉ tải tìm thấy trong bài viết hoặc bình luận, kèm thẻ có nút tải và liên kết tới bài gốc",
+  "chatToolDesc_fetch_web_page": "Lấy mã nguồn gốc của trang chỉ định, đồng thời trả về mã trạng thái và kiểu nội dung",
+  "chatToolDesc_open_in_browser": "Mở trang bằng trình duyệt tích hợp, có thể trả lại địa chỉ hoặc mã nguồn trang",
+  "chatToolDesc_escalation_get_device_identity": "Đọc định danh thiết bị và kernel cần cho việc leo thang đặc quyền",
+  "chatToolDesc_escalation_list_payloads": "Liệt kê danh sách payload leo thang đặc quyền có sẵn",
+  "chatToolDesc_escalation_resolve_payload": "Khớp payload leo thang phù hợp theo model và kernel",
+  "chatToolDesc_escalation_list_root_managers": "Liệt kê các trình quản lý ROOT có trên thiết bị",
+  "chatToolDesc_escalation_get_selected_root_manager": "Đọc trình quản lý ROOT đang được chọn",
+  "chatToolDesc_escalation_run_payload": "Chạy payload leo thang đặc quyền được chỉ định",
+  "chatToolDesc_escalation_run_payload_by_id": "Chạy payload leo thang đặc quyền theo số hiệu",
+  "chatToolDesc_escalation_handoff_root": "Bàn giao root đã lấy được cho trình quản lý đã chọn",
+  "chatToolDesc_escalation_select_root_manager": "Chọn trình quản lý ROOT dùng cho lần bàn giao tiếp theo",
+  "chatToolDesc_ghost_key_preflight": "Kiểm tra trước GhostKey: ADB, kernel, cấu hình và thư viện native đã sẵn sàng chưa",
+  "chatToolDesc_ghost_key_get_run_defaults": "Đọc tham số mặc định khi chạy GhostKey",
+  "chatToolDesc_ghost_key_save_run_defaults": "Lưu tham số mặc định khi chạy GhostKey",
+  "chatToolDesc_ghost_key_start": "Khởi động một lượt root tạm thời bằng GhostKey",
+  "chatToolDesc_ghost_key_status": "Truy vấn trạng thái thực thi hiện tại của GhostKey",
+  "chatToolDesc_ghost_key_cancel": "Dừng quy trình GhostKey đang chạy",
+  "chatToolDesc_ghost_lock_preflight": "Kiểm tra trước GhostLock: ADB, uid, seccomp, kernel và mức khớp cấu hình",
+  "chatToolDesc_ghost_lock_start": "Khởi động một lượt leo thang GhostLock, trả về id phiên",
+  "chatToolDesc_ghost_lock_status": "Đọc ảnh chụp mới nhất của phiên chạy GhostLock",
+  "chatToolDesc_ghost_lock_cancel": "Ngừng đọc lượt chạy GhostLock hiện tại, không kết thúc tiến trình trên thiết bị",
+  "chatToolDesc_ghost_lock_list_imported_profiles": "Liệt kê các cấu hình GhostLock đã nhập",
+  "chatToolDesc_ghost_lock_list_builtin_releases": "Liệt kê các bản phát hành GhostLock có sẵn",
+  "chatToolDesc_ghost_lock_read_imported_profile": "Đọc chi tiết một cấu hình đã nhập",
+  "chatToolDesc_ghost_lock_get_probe_progress": "Truy vấn tiến độ phân tích cấu hình",
+  "chatToolDesc_ghost_lock_list_extracted_images": "Liệt kê các phân vùng đã trích từ gói image",
+  "chatToolDesc_ghost_lock_get_profile_config": "Đọc toàn bộ trường của cấu hình hiện tại",
+  "chatToolDesc_ghost_lock_get_active_source": "Đọc nguồn cấu hình đang có hiệu lực",
+  "chatToolDesc_ghost_lock_probe_profile": "Phân tích image kernel và tạo tệp cấu hình",
+  "chatToolDesc_ghost_lock_save_profile": "Lưu cấu hình hiện tại",
+  "chatToolDesc_ghost_lock_import_profile_text": "Nhập một đoạn văn bản cấu hình thành cấu hình mới",
+  "chatToolDesc_ghost_lock_rename_imported_profile": "Đổi tên cấu hình đã nhập",
+  "chatToolDesc_ghost_lock_remove_imported_profile": "Xóa cấu hình đã nhập",
+  "chatToolDesc_ghost_lock_export_imported_profile": "Xuất văn bản của cấu hình đã nhập",
+  "chatToolDesc_ghost_lock_convert_imported_profile": "Chuyển đổi định dạng cấu hình",
+  "chatToolDesc_ghost_lock_export_local_file": "Xuất cấu hình ra tệp cục bộ",
+  "chatToolDesc_ghost_lock_update_general_fields": "Sửa các trường thông thường của cấu hình",
+  "chatToolDesc_ghost_lock_update_advanced_fields": "Sửa các trường nâng cao của cấu hình",
+  "chatToolDesc_ghost_lock_update_route": "Sửa thông tin route của cấu hình",
+  "chatToolDesc_ghost_lock_update_fallback": "Sửa các mục dự phòng của cấu hình",
+  "chatToolDesc_ghost_lock_reset_profile": "Đặt lại cấu hình về giá trị mặc định",
+  "chatToolDesc_ghost_lock_select_source": "Chọn nguồn cấu hình có hiệu lực",
+  "chatToolDesc_ghost_lock_render_profile": "Kết xuất và xem trước cấu hình",
+  "chatToolDesc_ghost_lock_export_profile": "Xuất cấu hình hiện tại",
+  "chatToolDesc_ghost_lock_save_modified_profile": "Lưu cấu hình sau khi sửa",
+  "chatToolDesc_ghost_lock_overwrite_profile": "Ghi đè lên cấu hình hiện có",
+  "chatToolDesc_ghost_lock_begin_edit_session": "Bắt đầu một phiên sửa cấu hình",
+  "chatToolDesc_ghost_lock_reload_edit_session": "Tải lại phiên sửa",
+  "chatToolDesc_ghost_lock_get_edit_session": "Đọc bản nháp hiện tại của phiên sửa",
+  "chatToolDesc_ghost_lock_commit_edit_session": "Gửi các thay đổi trong phiên sửa",
+  "chatToolDesc_ghost_lock_save_edit_session_in_place": "Lưu phiên sửa tại chỗ",
+  "chatToolDesc_ghost_lock_save_edit_session_as_new": "Lưu phiên sửa thành cấu hình mới",
+  "chatToolDesc_ghost_lock_export_edit_session": "Xuất nội dung phiên sửa",
+  "chatToolDesc_ghost_lock_end_edit_session": "Kết thúc phiên sửa",
+  "chatToolDesc_dirty_frag_is_armed": "Kiểm tra lần khởi động này đã tiêm DirtyFrag chưa",
+  "chatToolDesc_dirty_frag_get_run_defaults": "Đọc tham số mặc định khi chạy DirtyFrag",
+  "chatToolDesc_dirty_frag_get_expert_mode": "Kiểm tra chế độ chuyên gia của DirtyFrag có bật không",
+  "chatToolDesc_dirty_frag_get_boot_autostart": "Kiểm tra tự khởi chạy khi boot của DirtyFrag có bật không",
+  "chatToolDesc_dirty_frag_get_vr_progress": "Truy vấn tiến độ suy ra offset VR",
+  "chatToolDesc_dirty_frag_save_run_defaults": "Lưu tham số mặc định khi chạy DirtyFrag",
+  "chatToolDesc_dirty_frag_set_expert_mode": "Bật/tắt chế độ chuyên gia của DirtyFrag",
+  "chatToolDesc_dirty_frag_set_boot_autostart": "Bật/tắt tự khởi chạy khi boot của DirtyFrag",
+  "chatToolDesc_dirty_frag_start": "Khởi động leo thang đặc quyền DirtyFrag",
+  "chatToolDesc_dirty_frag_status": "Truy vấn trạng thái hiện tại của DirtyFrag",
+  "chatToolDesc_dirty_frag_cancel": "Dừng lượt chạy DirtyFrag",
+  "chatToolDesc_dirty_frag_derive_vr_offset": "Suy ra offset VR từ gói image hoặc OTA",
+  "chatToolDesc_kernel_profile_list_imported": "Liệt kê các cấu hình kernel đã nhập",
+  "chatToolDesc_kernel_profile_list_builtin": "Liệt kê các cấu hình kernel có sẵn",
+  "chatToolDesc_kernel_profile_read_content": "Đọc toàn bộ nội dung một cấu hình kernel",
+  "chatToolDesc_kernel_profile_read_editor": "Đọc nội dung hiện tại của trình soạn cấu hình kernel",
+  "chatToolDesc_kernel_profile_get_active_selection": "Đọc cấu hình kernel đang có hiệu lực",
+  "chatToolDesc_kernel_profile_import_start": "Bắt đầu nhập và phân tích image kernel",
+  "chatToolDesc_kernel_profile_import_status": "Truy vấn tiến độ nhập kernel",
+  "chatToolDesc_kernel_profile_import_cancel": "Hủy nhập kernel",
+  "chatToolDesc_kernel_profile_remove": "Xóa cấu hình kernel",
+  "chatToolDesc_kernel_profile_save_editor": "Lưu nội dung trình soạn",
+  "chatToolDesc_kernel_profile_save_editor_as": "Lưu nội dung trình soạn thành cấu hình mới",
+  "chatToolDesc_kernel_profile_render_editor": "Kết xuất và xem trước nội dung trình soạn",
+  "chatToolDesc_kernel_profile_select_user_profile": "Chọn cấu hình người dùng có hiệu lực",
+  "chatToolDesc_kernel_profile_select_builtin_release": "Chọn bản phát hành có sẵn có hiệu lực",
+  "chatToolDesc_ota_list_catalog": "Liệt kê danh mục gói OTA có sẵn của nhà sản xuất được chỉ định",
+  "chatToolDesc_run_log_list_runs": "Liệt kê nhật ký chạy trước đây theo thời gian giảm dần",
+  "chatToolDesc_run_log_read_body": "Đọc nội dung một nhật ký chạy",
+  "chatToolDesc_run_log_export_all": "Xuất toàn bộ nhật ký chạy",
+  "chatToolDesc_run_log_diagnose": "Chẩn đoán nhật ký chạy thất bại và nêu nguyên nhân",
+  "chatToolDesc_run_log_delete": "Xóa một nhật ký chạy",
+  "chatToolDesc_run_log_clear_all": "Xóa toàn bộ nhật ký chạy, giữ lại bản đang ghi",
+  "chatToolDesc_local_file_inspect": "Kiểm tra kích thước và định dạng phần đầu của tệp đính kèm ngay trong tiến trình ứng dụng, nhận diện payload, boot, zip và các kiểu container khác",
+  "chatManualGroupDevice": "Thiết bị và môi trường",
+  "chatManualGroupDeviceDesc": "Đọc model, phiên bản hệ thống, kernel, trạng thái ROOT và công tắc ADB",
+  "chatManualGroupAdb": "Gỡ lỗi ADB",
+  "chatManualGroupAdbDesc": "Chạy lệnh adb shell, khởi tạo ghép nối gỡ lỗi không dây",
+  "chatManualGroupStellar": "Dịch vụ đặc quyền Stellar",
+  "chatManualGroupStellarDesc": "Kiểm tra trạng thái khả dụng và danh tính của dịch vụ đặc quyền Stellar",
+  "chatManualGroupWeb": "Mạng và duyệt web",
+  "chatManualGroupWebDesc": "Tìm kiếm trên mạng, lấy mã nguồn trang, mở trang bằng trình duyệt tích hợp",
+  "chatManualGroupEscalation": "Leo thang thủ công",
+  "chatManualGroupEscalationDesc": "Khớp payload kernel, thực hiện leo thang và bàn giao root cho trình quản lý đã chọn",
+  "chatManualGroupGhostKey": "Leo thang GhostKey",
+  "chatManualGroupGhostKeyDesc": "Kiểm tra trước và chạy quy trình root tạm thời GhostKey",
+  "chatManualGroupGhostLock": "Leo thang GhostLock",
+  "chatManualGroupGhostLockDesc": "Kiểm tra trước và chạy quy trình leo thang GhostLock",
+  "chatManualGroupGhostLockProfile": "Cấu hình GhostLock",
+  "chatManualGroupGhostLockProfileDesc": "Đọc, sửa, phân tích, nhập và xuất cấu hình GhostLock",
+  "chatManualGroupDirtyFrag": "Leo thang DirtyFrag",
+  "chatManualGroupDirtyFragDesc": "Khai thác lỗ hổng kernel, gỡ VR và suy ra offset",
+  "chatManualGroupKernel": "Cấu hình kernel",
+  "chatManualGroupKernelDesc": "Nhập và phân tích image kernel, quản lý cấu hình và chọn mục có hiệu lực",
+  "chatManualGroupOta": "Tư liệu OTA",
+  "chatManualGroupOtaDesc": "Tra danh mục OTA lịch sử làm nguồn image kernel",
+  "chatManualGroupRunLog": "Nhật ký chạy",
+  "chatManualGroupRunLogDesc": "Đọc, chẩn đoán, xuất và dọn nhật ký chạy leo thang",
+  "aiQuickPanelTitle": "Trợ lý AI",
+  "aiQuickChatTitle": "Trò chuyện AI",
+  "aiQuickChatDesc": "Đọc môi trường thiết bị và trả lời câu hỏi của bạn",
+  "aiQuickEscalationTitle": "Leo thang thủ công",
+  "aiQuickEscalationDesc": "Khớp payload kernel của máy, lấy ROOT thủ công",
+  "escalationTitle": "Leo thang thủ công",
+  "escalationTerminalTitle": "Terminal",
+  "escalationTerminalEntry": "Mở terminal",
+  "escalationToolSection": "Cách leo thang",
+  "escalationKernelSection": "Cấu hình kernel",
+  "escalationTerminalClosed": "Phiên shell đã kết thúc, nhập lại sẽ tự động kết nối lại",
+  "escalationShellConnected": "shell đã kết nối (uid={uid})",
+  "@escalationShellConnected": {
+    "placeholders": {
+      "uid": {
+        "type": "int"
+      }
+    }
+  },
+  "escalationShellDisconnected": "Chưa kết nối, vui lòng ghép nối gỡ lỗi không dây ở trang chủ trước",
+  "escalationInvokeFailed": "Gọi thất bại",
+  "escalationTimedOutTag": " (quá thời gian)",
+  "escalationExploitStarted": "Tự động khớp payload và leo thang…",
+  "escalationHandoffSection": "Bàn giao root",
+  "escalationHandoffCurrent": "Bàn giao cho trình quản lý hiện tại",
+  "escalationHandoffRunning": "Đang bàn giao cho {manager}…",
+  "@escalationHandoffRunning": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationHandoffManagerMissing": "Thiết bị chưa cài {manager}: không tìm thấy ksud đi kèm (gói {package}). Hãy cài {manager} rồi thử lại.",
+  "@escalationHandoffManagerMissing": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      },
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationHandoffNoSu": "Thiết bị không có su, hãy leo thang để lấy root tạm thời rồi bàn giao.",
+  "escalationHandoffFailed": "Bàn giao thất bại (mã thoát {code})",
+  "@escalationHandoffFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "escalationHandoffFailedNoCode": "Bàn giao thất bại: lệnh không chạy được, không lấy được mã thoát.",
+  "escalationHandoffReadManagerFailed": "Bàn giao thất bại: không đọc được trình quản lý đã chọn",
+  "escalationHandoffNoManager": "Thiết bị không có trình quản lý root để bàn giao: hãy cài một trình quản lý có sẵn ksud, chọn nó ở nút nhỏ góc trên bên phải rồi thử lại.",
+  "escalationMenuTitle": "Thao tác khác",
+  "escalationPayloadRootTitle": "Leo thang bằng payload",
+  "escalationPayloadAutoMatch": "Tự động khớp thiết bị hiện tại",
+  "escalationPayloadAutoMatchDesc": "Tự chọn mục phù hợp theo model và kernel",
+  "escalationPayloadImport": "Nhập payload tùy chỉnh",
+  "escalationPayloadImportTitle": "Nhập payload tùy chỉnh",
+  "escalationPayloadImportPickFile": "Chọn tệp payload",
+  "escalationPayloadImportName": "Tên hiển thị",
+  "escalationPayloadImportNameHint": "Để trống sẽ dùng tên tệp",
+  "escalationPayloadImportMode": "Cách chạy",
+  "escalationPayloadImportModeHelper": "Trình trợ giúp tải",
+  "escalationPayloadImportModeStandalone": "Chạy trực tiếp",
+  "escalationPayloadImportModeHelperDesc": "Dành cho payload .so, do trình trợ giúp tích hợp tải và chạy",
+  "escalationPayloadImportModeStandaloneDesc": "Dành cho tệp thực thi có entry riêng, chạy trực tiếp kèm tham số",
+  "escalationPayloadImportArguments": "Tham số khởi chạy",
+  "escalationPayloadImportArgumentsHint": "Có thể để trống",
+  "escalationPayloadImportConfirm": "Nhập",
+  "escalationPayloadImportNeedFile": "Hãy chọn tệp payload trước",
+  "escalationPayloadImportFileMissing": "Tệp không tồn tại trên máy này",
+  "escalationPayloadImportFileEmpty": "Tệp trống",
+  "escalationPayloadImportPushFailed": "Đẩy lên thiết bị thất bại",
+  "escalationPayloadDelete": "Xóa",
+  "escalationPayloadDeleteConfirmTitle": "Xóa payload tùy chỉnh?",
+  "escalationPayloadDeleteConfirmBody": "Tệp của “{name}” sẽ bị xóa khỏi thiết bị và mục này sẽ bị bỏ khỏi danh sách.",
+  "@escalationPayloadDeleteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationPayloadDeleteFailed": "Xóa thất bại",
+  "escalationPayloadCatalogCount": "Tổng {count} mục",
+  "@escalationPayloadCatalogCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "escalationPayloadCatalogEmpty": "Danh mục không có mục payload nào",
+  "escalationPayloadCatalogSearch": "Tìm model, nhà sản xuất hoặc tên tệp",
+  "escalationPayloadCatalogNoMatch": "Không có payload phù hợp",
+  "escalationPayloadKernelUnknown": "Không rõ kernel",
+  "escalationPayloadKernelAgnostic": "Mọi kernel",
+  "escalationPayloadManualStarted": "Đang leo thang bằng {name}…",
+  "@escalationPayloadManualStarted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationPayloadConfirmTitle": "Leo thang bằng payload này?",
+  "escalationPayloadConfirmModel": "Model",
+  "escalationPayloadConfirmVendor": "Nhà sản xuất",
+  "escalationPayloadConfirmKernel": "Kernel",
+  "escalationPayloadConfirmLibrary": "Tệp",
+  "escalationPayloadConfirmBody": "Payload sẽ thực sự chạy trên thiết bị, có thể gây mất ổn định hoặc khởi động lại. Hãy kiểm tra model và phiên bản kernel khớp nhau trước khi tiếp tục.",
+  "escalationPayloadConfirmAction": "Bắt đầu leo thang",
+  "escalationPayloadNoCandidate": "Thiết bị hiện tại không có payload nào phù hợp trong danh mục",
+  "escalationPayloadLibraryDirUnavailable": "Thư mục thư viện native không khả dụng: tệp .so chưa được giải nén vào nativeLibraryDir",
+  "escalationPayloadHelperMissing": "Thiếu trình trợ giúp thực thi hoặc không có quyền chạy",
+  "escalationPayloadFileMissing": "Thiếu tệp payload",
+  "escalationPayloadArgumentsUnresolved": "Không thể bổ sung tham số payload trên thiết bị",
+  "escalationMenuClear": "Xóa màn hình",
+  "escalationDirtyFragTitle": "Leo thang DirtyFrag",
+  "escalationDirtyFragFieldManager": "Trình quản lý",
+  "escalationDirtyFragFieldKernel": "Kernel",
+  "escalationDirtyFragFieldVrDisarm": "Gỡ VR",
+  "escalationDirtyFragFieldVrAuto": "Tự suy ra",
+  "escalationDirtyFragFieldSoftReboot": "Khởi động lại mềm",
+  "escalationDirtyFragToggleOn": "Bật",
+  "escalationDirtyFragToggleOff": "Tắt",
+  "escalationDirtyFragConfirmAction": "Bắt đầu",
+  "escalationDirtyFragConfirmBody": "Trong khi chạy, SELinux sẽ bị đặt sang chế độ dễ dãi và hệ thống có thể mất ổn định trong thời gian ngắn. Khởi động lại là khôi phục.",
+  "escalationDirtyFragVrDisarmTitle": "Gỡ VR",
+  "escalationDirtyFragVrDisarmDesc": "Chỉ máy vivo cần, gỡ lớp bảo vệ VR phía kernel trước",
+  "escalationDirtyFragVrAutoTitle": "Tự động suy ra offset",
+  "escalationDirtyFragVrAutoDesc": "Suy ra offset từ BTF của kernel, chỉ dùng được khi đã bật gỡ VR",
+  "escalationDirtyFragSoftRebootTitle": "Tự khởi động lại mềm khi thành công",
+  "escalationDirtyFragSoftRebootDesc": "Khởi động lại một lần khi thành công để module có hiệu lực; nếu bật cùng tự khởi chạy khi boot, khởi động lại thất bại có thể khiến máy không có root sau khi boot",
+  "escalationDirtyFragVrOffsetLabel": "Offset thủ công",
+  "escalationDirtyFragVrOffsetHint": "Giá trị từ 1-256, nhập sai sẽ dừng ngay trước bước bàn giao",
+  "escalationDirtyFragAlreadyArmed": "Lần khởi động này đã tiêm rồi, phải khởi động lại mới chạy tiếp được",
+  "escalationDirtyFragKernelUnsupported": "Kernel {kernel} không nằm trong danh sách hỗ trợ",
+  "@escalationDirtyFragKernelUnsupported": {
+    "placeholders": {
+      "kernel": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationDirtyFragKernelUnsupportedShort": " (không hỗ trợ)",
+  "escalationDirtyFragKernelUnknown": "không rõ",
+  "escalationDirtyFragNoManager": "Trước tiên hãy chọn một trình quản lý có sẵn ksud ở nút nhỏ góc trên bên phải",
+  "escalationDirtyFragRunning": "Đang chạy DirtyFrag, trình quản lý đích {manager}…",
+  "@escalationDirtyFragRunning": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationDirtyFragSucceeded": "Đã nạp module kernel, root đã bàn giao cho {manager}",
+  "@escalationDirtyFragSucceeded": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationDirtyFragNotVulnerable": "Kernel của thiết bị này không có lỗ hổng đó",
+  "escalationDirtyFragPatchFailed": "Giai đoạn vá thất bại, xem kết quả phía trên",
+  "escalationDirtyFragVrFailed": "Gỡ VR thất bại, đã dừng trước bước bàn giao",
+  "escalationDirtyFragBootstrapFailed": "Đã nạp module kernel nhưng giai đoạn bootstrap hoặc ksud thất bại",
+  "escalationDirtyFragTimedOut": "Hết thời gian chờ dấu hiệu kết thúc, xem kết quả phía trên",
+  "escalationDirtyFragNotStarted": "Phía native không tiếp nhận: {reason}",
+  "@escalationDirtyFragNotStarted": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationDirtyFragVrOffsetResolved": "Đã suy ra offset VR: {offset}",
+  "@escalationDirtyFragVrOffsetResolved": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationDirtyFragVrExtractAction": "Trích từ image/OTA",
+  "escalationDirtyFragVrExtractProgress": "{phase} {percent}%",
+  "@escalationDirtyFragVrExtractProgress": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "escalationDirtyFragVrExtractPhaseDownload": "Tải xuống",
+  "escalationDirtyFragVrExtractPhaseUnpack": "Giải nén",
+  "escalationDirtyFragVrExtractEmpty": "Hãy nhập đường dẫn image cục bộ hoặc link OTA trực tiếp vào ô phía trên trước",
+  "escalationDirtyFragVrExtractFailed": "Trích xuất thất bại: {error}",
+  "@escalationDirtyFragVrExtractFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostKeyTitle": "Leo thang GhostKey",
+  "escalationGhostKeyRunning": "Bắt đầu leo thang GhostKey{manager}",
+  "@escalationGhostKeyRunning": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostKeyNoAdb": "adb chưa kết nối",
+  "escalationGhostKeySucceeded": "GhostKey hoàn tất, root tạm thời đã sẵn sàng{manager}",
+  "@escalationGhostKeySucceeded": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostKeyDegraded": "GhostKey hoàn tất nhưng độ tin cậy ánh xạ tuyến tính thấp",
+  "escalationGhostKeyCalibFailed": "Hiệu chuẩn KASLR slide thất bại",
+  "escalationGhostKeyPageOffsetFailed": "Hiệu chuẩn địa chỉ cơ sở ánh xạ tuyến tính thất bại",
+  "escalationGhostKeyInjectFailed": "Tiêm thất bại: rootd chưa sẵn sàng",
+  "escalationGhostKeyVerifyFailed": "Xác minh kênh root tạm thời thất bại",
+  "escalationGhostKeyKsuFailed": "Root tạm thời đã sẵn sàng, bàn giao cho trình quản lý thất bại",
+  "escalationGhostKeyTimedOut": "GhostKey quá thời gian",
+  "escalationGhostKeyNotStarted": "GhostKey chưa khởi động: {reason}",
+  "@escalationGhostKeyNotStarted": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostKeyReasonAlreadyRunning": "Đang có tác vụ chạy",
+  "escalationGhostKeyReasonNoAdb": "Kênh lệnh chưa kết nối",
+  "escalationGhostKeyReasonNotShell": "Danh tính shell không phải 2000",
+  "escalationGhostKeyReasonSeccomp": "shell có bộ lọc seccomp",
+  "escalationGhostKeyReasonMissingBinary": "Thiếu tệp payload",
+  "escalationGhostKeyReasonNoProfile": "Phiên bản kernel hiện tại không có profile tương ứng",
+  "escalationGhostKeyReasonBadRequest": "Tham số yêu cầu không hợp lệ",
+  "escalationReasonWithCode": "{label} ({code})",
+  "@escalationReasonWithCode": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationDirtyFragReasonAlreadyArmed": "Đã có dấu hiệu thường trú",
+  "escalationDirtyFragReasonBusy": "Đang có tác vụ chạy",
+  "escalationDirtyFragReasonNoIpSec": "Hệ thống không có dịch vụ IpSec",
+  "escalationDirtyFragReasonMissingBinary": "Thiếu trình quản lý hoặc tệp payload",
+  "escalationDirtyFragReasonStagingFailed": "Triển khai hoặc khởi chạy thất bại",
+  "escalationDirtyFragReasonBadRequest": "Tham số yêu cầu không hợp lệ",
+  "escalationGhostKeyFailed": "GhostKey thất bại",
+  "escalationGhostKeyConfirmTitle": "Xác nhận leo thang GhostKey",
+  "escalationGhostKeyConfirmRisk": "Thao tác này sẽ hiệu chuẩn ánh xạ kernel và tiêm rootd, thiết bị có thể tạm thời không dùng được.",
+  "escalationGhostKeyConfirmRun": "Bắt đầu leo thang",
+  "escalationGhostKeyFieldManager": "Trình quản lý",
+  "escalationGhostKeyFieldRelease": "Phiên bản kernel",
+  "escalationGhostKeyFieldShellUid": "shell uid",
+  "escalationGhostKeyFieldSeccomp": "seccomp",
+  "escalationGhostKeyFieldProfile": "Profile khớp",
+  "escalationGhostKeyFieldFallback": "Chấp nhận offset dự phòng",
+  "escalationGhostKeyValueUnknown": "Không rõ",
+  "escalationGhostKeyValueNone": "Chưa chọn",
+  "escalationGhostKeyValueYes": "Có",
+  "escalationGhostKeyValueNo": "Không",
+  "escalationGhostKeyToggleOn": "Bật",
+  "escalationGhostKeyToggleOff": "Tắt",
+  "escalationGhostKeyProgressTitle": "Tiến độ",
+  "escalationGhostKeyDurationSeconds": "{seconds} s",
+  "@escalationGhostKeyDurationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostKeyStageCalibAName": "Hiệu chuẩn KASLR slide",
+  "escalationGhostKeyStageCalibBName": "Hiệu chuẩn ánh xạ tuyến tính",
+  "escalationGhostKeyStageInjectName": "Tiêm rootd",
+  "escalationGhostKeyStageVerifyName": "Xác minh root tạm thời",
+  "escalationGhostKeyStageKsuName": "Bàn giao cho trình quản lý",
+  "escalationGhostKeyStageCalibAHint": "Định vị địa chỉ cơ sở kernel",
+  "escalationGhostKeyStageCalibBHint": "Hiệu chuẩn ánh xạ tuyến tính",
+  "escalationGhostKeyStageInjectHint": "Tiêm và khởi chạy rootd",
+  "escalationGhostKeyStageVerifyHint": "Xác minh kênh root",
+  "escalationGhostKeyStageKsuHint": "Đang bàn giao cho trình quản lý",
+  "escalationGhostLockTitle": "Leo thang GhostLock",
+  "escalationGhostLockFieldManager": "Trình quản lý",
+  "escalationGhostLockFieldRelease": "Kernel",
+  "escalationGhostLockFieldProfile": "Bảng kernel",
+  "escalationGhostLockFieldRoute": "Route",
+  "escalationGhostLockFieldSeccomp": "Seccomp",
+  "escalationGhostLockFieldKsud": "ksud",
+  "escalationGhostLockValueYes": "Có",
+  "escalationGhostLockValueNo": "Không",
+  "escalationGhostLockValueNone": "Không",
+  "escalationGhostLockValueUnknown": "Không rõ",
+  "escalationGhostLockSafeModeTitle": "Chế độ an toàn",
+  "escalationGhostLockSafeModeDesc": "Đánh dấu tắt các module dưới /data/adb/modules trước khi chạy",
+  "escalationGhostLockConfirmRun": "Bắt đầu",
+  "escalationGhostLockConfirmRisk": "Trong khi chạy, SELinux bị đặt sang chế độ dễ dãi, nếu thất bại có thể giữ nguyên trạng thái đó. Khởi động lại là khôi phục.",
+  "escalationGhostLockNoAdb": "Gỡ lỗi không dây chưa kết nối, hãy ghép nối trong cài đặt trước",
+  "escalationGhostLockMissingBinary": "Gói cài đặt thiếu libghostlock.so, hãy cài lại ứng dụng",
+  "escalationGhostLockNoProfile": "Bảng kernel không có mục {release} và không dùng khớp gần đúng",
+  "@escalationGhostLockNoProfile": {
+    "placeholders": {
+      "release": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockProfileInvalid": "Phân tích bảng kernel thất bại: {reason}",
+  "@escalationGhostLockProfileInvalid": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockProfileMismatch": "Bảng kernel đã chọn khai báo kernel là {profile}, thiết bị hiện tại là {device}, hai bên không khớp nên sẽ không áp dụng",
+  "@escalationGhostLockProfileMismatch": {
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockProfileMissing": "Tài liệu {name} đã chọn không tồn tại, có thể đã bị xóa hoặc đổi tên",
+  "@escalationGhostLockProfileMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockSeccompFiltered": "shell hiện tại có bộ lọc seccomp, chuỗi này không gỡ được",
+  "escalationGhostLockRunning": "Đang chạy GhostLock{manager}…",
+  "@escalationGhostLockRunning": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockSucceeded": "Đã nạp module kernel, {manager} đã tiếp quản",
+  "@escalationGhostLockSucceeded": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockAlreadyRooted": "Module kernel đã tiếp quản từ lần boot này, không chạy lại",
+  "escalationGhostLockTempRootOnly": "Đã có root tạm thời nhưng module kernel chưa được nạp",
+  "escalationGhostLockSeccompBlocked": "Tiến trình con đã có root vẫn mang bộ lọc seccomp nên không nạp được module kernel",
+  "escalationGhostLockKsuFailed": "Nạp module kernel thất bại, xem kết quả ksud phía trên",
+  "escalationGhostLockW1Failed": "Tắt SELinux thất bại, xem kết quả phía trên",
+  "escalationGhostLockW2Failed": "Giai đoạn ghi thông tin xác thực thất bại, xem kết quả phía trên",
+  "escalationGhostLockW3Failed": "Giai đoạn xóa seccomp thất bại, xem kết quả phía trên",
+  "escalationGhostLockReleaseMismatch": "Bảng kernel không khớp kernel thiết bị, phía native đã thoát",
+  "escalationGhostLockDirtyRace": "Tranh chấp rơi vào trạng thái bẩn, phía native đã tự dừng tiến trình",
+  "escalationGhostLockTimedOut": "Hết thời gian chờ tín hiệu kết thúc, đã ngừng đọc; phía thiết bị có thể vẫn đang chạy",
+  "escalationGhostLockNotStarted": "Phía native không tiếp nhận, mã lý do: {reason}",
+  "@escalationGhostLockNotStarted": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockFailed": "Không nhận được dấu hiệu kết thúc nhận diện được, xem kết quả phía trên",
+  "escalationGhostLockFailureCode": "Chẩn đoán native: {code}",
+  "@escalationGhostLockFailureCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockFailureDeviceDisconnected": "Mất kết nối với thiết bị (có thể thiết bị đã khởi động lại), đã ngừng theo dõi; thử lại sau khi thiết bị trở lại",
+  "escalationGhostLockFailureLaunch": "Không khởi chạy được tiến trình native, xem kết quả shell phía trên",
+  "escalationGhostLockFailureProfileWrite": "Ghi bảng kernel vào thư mục tạm trên thiết bị thất bại, hãy xác nhận gỡ lỗi không dây vẫn dùng được",
+  "escalationGhostLockFailureNotStarted": "Tiến trình native chạy xong không có kết quả nào, đã ngừng theo dõi",
+  "escalationGhostLockStop": "Ngừng đọc",
+  "escalationGhostLockProfileEdit": "Sửa bảng kernel",
+  "escalationGhostLockProfileTabGeneral": "Chung",
+  "escalationGhostLockProfileTabRoute": "Route",
+  "escalationGhostLockProfileTabAdvanced": "Nâng cao",
+  "escalationGhostLockProfileNotProvided": "chưa cung cấp",
+  "escalationGhostLockProfileInvalidField": "Giá trị này không thỏa quy tắc offset",
+  "escalationGhostLockProfileOverridden": "đã sửa",
+  "escalationGhostLockProfileWriteBack": "Lưu",
+  "escalationGhostLockProfileWrittenBack": "Đã ghi vào tệp hiện tại",
+  "escalationGhostLockProfileWriteFailed": "Ghi thất bại",
+  "escalationGhostLockProfileRejected": "Giá trị này khiến cấu hình không phân tích được, đã hoàn tác",
+  "escalationGhostLockProfileSaved": "Đã lưu",
+  "escalationGhostLockProfileSavedAsNew": "Đã lưu thành {name}",
+  "@escalationGhostLockProfileSavedAsNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockProfileExport": "Xuất ra tệp",
+  "escalationGhostLockProfileSaveAs": "Lưu thành cấu hình của tôi",
+  "escalationGhostLockProfileRouteAuto": "Theo khai báo của profile",
+  "escalationGhostLockProfileRouteLabel": "Route",
+  "escalationGhostLockProfileRouteCurrent": "Đang có hiệu lực",
+  "escalationGhostLockProfileFallbackLabel": "Dự phòng",
+  "escalationGhostLockProfileFallbackNone": "Tắt dự phòng",
+  "escalationGhostLockProfileFallbackDeclared": "Theo khai báo của cấu hình",
+  "escalationGhostLockProfileNoProfile": "Kernel này không có profile để sửa",
+  "escalationGhostLockProfileNoWritableDoc": "Không có tài liệu nào để ghi trực tiếp, hãy dùng “Lưu thành cấu hình của tôi” để tạo trước",
+  "escalationGhostLockProfileSourceLabel": "Nguồn có hiệu lực",
+  "escalationGhostLockProfileSourceDevice": "Bảng tích hợp của thiết bị",
+  "escalationGhostLockProfileSourceBuiltin": "Bảng tích hợp",
+  "escalationGhostLockProfileSourceUser": "Cấu hình của tôi",
+  "escalationGhostLockProfileOverriddenCount": "Đã sửa {count} mục",
+  "@escalationGhostLockProfileOverriddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "escalationGhostLockProfileTabGeneralHint": "Tham số thực thi. Rời khỏi ô nhập là có hiệu lực, lần chạy GhostLock sau sẽ dùng giá trị mới; không cần lưu riêng.",
+  "escalationGhostLockProfileTabRouteHint": "Chọn đường tiêm. Nhấn là có hiệu lực ngay; hình học của ba route khác nhau nên các trường ở trang nâng cao sẽ đổi theo.",
+  "escalationGhostLockProfileRouteGeometryHint": "Hằng số hình học của mỗi route (như waiter_shift, compact_waiter, waiter_off) chỉ được ghi khi route đó sinh ra từ image. Chuyển sang route mà bảng chưa từng sinh ra thì các trường này sẽ rỗng, lúc chạy có thể thiếu tham số. Muốn đổi route, nên phân tích lại image và chỉ định route ngay khi phân tích.",
+  "escalationGhostLockProfileTabAdvancedHint": "Trường cấu trúc và offset. Thay đổi có hiệu lực ngay; trường chưa cung cấp hiển thị rỗng, nhập giá trị mới được ghi.",
+  "escalationGhostLockProfileApplied": "Đã áp dụng",
+  "escalationGhostLockProfileWriteBackHint": "Ghi đè cấu hình đang có hiệu lực xuống cục bộ; tài liệu bị ghi đè trực tiếp",
+  "escalationGhostLockProfileWriteBackDisabled": "Bảng tích hợp không ghi đè được, hãy dùng “Lưu thành”",
+  "escalationGhostLockProfileSaveAsHint": "Tạo tài liệu người dùng mới, tệp gốc không đổi",
+  "escalationGhostLockProfileExportHint": "Xuất conf ra tệp hệ thống",
+  "escalationGhostLockProfileSelectSearch": "Lọc theo release",
+  "escalationGhostLockProfileSelectTemplates": "Mẫu tham khảo",
+  "escalationGhostLockImportTitle": "Nhập bảng kernel",
+  "escalationGhostLockImportFailed": "Trích xuất thất bại: {reason}",
+  "@escalationGhostLockImportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockImportOverwrite": "Đã có mục cùng kernel, ghi đè?",
+  "escalationGhostLockImportOverwriteAction": "Ghi đè",
+  "escalationGhostLockImportDone": "Đã tạo bảng kernel cho {release}",
+  "@escalationGhostLockImportDone": {
+    "placeholders": {
+      "release": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationGhostLockImportedEmpty": "Chưa nhập bảng kernel nào",
+  "escalationGhostLockImportedRemove": "Xóa",
+  "escalationGhostLockImportedParseError": "Không phân tích được tệp",
+  "escalationGhostLockImportedRename": "Đổi tên",
+  "escalationGhostLockImportedRenameHint": "Tên tệp mới",
+  "escalationGhostLockImportedExport": "Xuất",
+  "escalationGhostLockImportedEdit": "Sửa",
+  "escalationGhostLockImportedExported": "Đã xuất",
+  "escalationGhostLockMoreActions": "Thao tác khác",
+  "escalationGhostLockImportText": "Nhập cấu hình có sẵn (conf / hocon / json / txt, chọn nhiều được)",
+  "escalationGhostLockImportUnsupported": "Không có tệp để nhập: chỉ hỗ trợ conf / hocon / json / txt và phải là văn bản UTF-8",
+  "settingsGhostKeySection": "GhostKey",
+  "settingsGhostKeyAcceptFallbackTitle": "Chấp nhận offset dự phòng",
+  "settingsGhostKeyAcceptFallbackDesc": "Tiếp tục tiêm khi độ tin cậy ánh xạ tuyến tính thấp, không dừng",
+  "settingsBootAutostartSection": "Leo thang",
+  "settingsExpertModeTitle": "Chế độ chuyên gia",
+  "settingsExpertModeDesc": "Bật để hiện mục tự khởi chạy và tham số chạy",
+  "settingsBootAutostartTitle": "Tự chạy DirtyFrag khi boot",
+  "settingsBootAutostartTitleLocked": "Tự chạy DirtyFrag khi boot (cần bật chế độ chuyên gia trước)",
+  "settingsBootAutostartDesc": "Tự chạy một lần khi boot, thất bại sẽ tự tắt",
+  "settingsBootAutostartConfirmTitle": "Xác nhận bật tự khởi chạy khi boot?",
+  "settingsBootAutostartConfirmBody": "Chạy thất bại ở giai đoạn boot có thể khiến máy khởi động lại liên tục, lúc đó chỉ còn cách vào recovery hoặc reflash lại hệ thống. Hãy xác nhận khi đã hiểu rõ rủi ro này.",
+  "settingsBootAutostartConfirmAction": "Tôi đã hiểu, bật",
+  "escalationCopy": "Sao chép vùng chọn",
+  "escalationCopied": "Đã sao chép văn bản đã chọn",
+  "escalationCopyEmpty": "Chưa chọn văn bản: nhấn giữ terminal để chọn nội dung rồi sao chép",
+  "escalationOutputTruncated": "Kết quả quá nhiều, {bytes} byte đầu tiên đã bị bỏ (chỉ giữ phần mới nhất)",
+  "@escalationOutputTruncated": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "escalationExecStartFailed": "Không khởi chạy được lệnh: {reason}",
+  "@escalationExecStartFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationExecReasonEmpty": "lệnh rỗng",
+  "escalationExecReasonNotReady": "kênh shell chưa kết nối",
+  "escalationExecReasonStreamFailed": "mở luồng bị từ chối hoặc kết nối đã ngắt",
+  "languageTitle": "Ngôn ngữ",
+  "errorTitle": "Không tìm thấy trang",
+  "errorNotFound": "Không tìm thấy trang: {location}",
+  "@errorNotFound": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "errorBuildFailed": "Xây dựng route thất bại",
+  "backToHome": "Về trang chủ",
+  "commonLoadFailed": "Tải thất bại, vui lòng thử lại sau",
+  "commonRetry": "Thử lại",
+  "shellPairingStart": "Ghép nối gỡ lỗi không dây",
+  "shellPairingNotice": "Nếu thông báo không nhập được mã ghép nối, hãy vào Cài đặt → Chung → Vị trí nhập mã ghép nối và chuyển sang \"Nhập trong thẻ nhỏ\"",
+  "shellPairingWaitingCode": "Đang chờ nhập mã ghép nối…",
+  "shellPairingPairing": "Đang ghép nối…",
+  "shellPairingConnecting": "Đã nhận mã ghép nối, đang kết nối…",
+  "shellPairingCancel": "Hủy",
+  "shellPairingRetry": "Thử lại",
+  "settingsShellPairingModeTitle": "Vị trí nhập mã ghép nối",
+  "settingsShellPairingModeDesc": "Với máy không hiện được ô nhập mã ghép nối trên thông báo (ví dụ Xiaomi), hãy chuyển sang nhập trong thẻ nhỏ/chia đôi màn hình",
+  "shellPairingModeNotification": "Thông báo",
+  "shellPairingModeCard": "Nhập trong thẻ nhỏ",
+  "shellPairingCodeHint": "Mã ghép nối sáu chữ số",
+  "shellPairingCodeSubmit": "Ghép nối",
+  "shellPairingCardHint": "Trước tiên bấm \"Ghép nối thiết bị bằng mã ghép nối\" trong hệ thống, sau đó nhập sáu chữ số vào đây; nên dùng chia đôi màn hình hoặc cửa sổ nhỏ, rời khỏi ứng dụng sẽ khiến mã mất hiệu lực",
+  "shellPairingOpenDebugSettings": "Mở cài đặt gỡ lỗi không dây",
+  "shellConnected": "shell đã kết nối",
+  "shellConnectedUid": "shell đã kết nối (uid={uid})",
+  "@shellConnectedUid": {
+    "placeholders": {
+      "uid": {
+        "type": "int"
+      }
+    }
+  },
+  "shellDisconnected": "shell chưa kết nối",
+  "shellCopy": "Sao chép",
+  "shellCopied": "Đã sao chép vào clipboard",
+  "shellReasonHostAuthFailed": "Xác thực ghép nối thất bại, vui lòng thử lại",
+  "shellReasonAuthRevoked": "Thiết bị đã thu hồi cấp quyền, cần ghép nối lại",
+  "shellReasonHostDisconnected": "Kết nối đã ngắt",
+  "shellReasonEndpointNotFound": "Không tìm thấy dịch vụ ghép nối: hãy mở hộp thoại \"Ghép nối thiết bị bằng mã ghép nối\" trong hệ thống trước, rồi nhập lại mã ghép nối",
+  "shellReasonPairingTimeout": "Ghép nối quá thời gian, vui lòng thử lại",
+  "shellReasonDeviceRebooted": "Thiết bị khởi động lại khiến kết nối bị gián đoạn",
+  "shellReasonCancelled": "Đã hủy ghép nối",
+  "shellReasonHostPairingFailed": "Ghép nối thất bại, vui lòng thử lại",
+  "settingsCommandChannelTitle": "Kênh lệnh",
+  "settingsCommandChannelDesc": "Đường truyền AI dùng để chạy lệnh, có thể chuyển đổi ở đây",
+  "commandChannelAdb": "ADB không dây",
+  "commandChannelStellar": "Stellar",
+  "stellarCardTitle": "Stellar",
+  "stellarStatusReady": "Dịch vụ đã sẵn sàng (uid={uid})",
+  "@stellarStatusReady": {
+    "placeholders": {
+      "uid": {
+        "type": "int"
+      }
+    }
+  },
+  "stellarStatusNotReady": "Dịch vụ chưa sẵn sàng",
+  "stellarNotReadyHint": "Dịch vụ chưa khởi động, lệnh và terminal đều chưa dùng được. Nhấn nút bên dưới để khởi động dịch vụ; lần khởi động đầu tiên vẫn cần gỡ lỗi không dây đang khả dụng.",
+  "stellarStatusTokenMismatch": "Thông tin xác thực của dịch vụ không khớp, không thể xác nhận dịch vụ thuộc về ứng dụng này. Hãy ngắt rồi khởi động lại dịch vụ.",
+  "stellarStatusProtocolMismatch": "Phát hiện phiên bản dịch vụ cũ, khởi động lại dịch vụ sẽ được thay bằng phiên bản mới.",
+  "stellarStatusPortTaken": "Cổng 39187 đang bị chương trình khác chiếm dụng, dịch vụ không thể phản hồi.",
+  "stellarLaunchPortTaken": "Cổng 39187 đang bị chương trình khác chiếm dụng, dịch vụ không khởi động được. Đóng chương trình đang dùng cổng này rồi thử lại.",
+  "stellarLaunchProtocolMismatch": "Phát hiện phiên bản dịch vụ cũ và không thể tự dừng. Hãy khởi động lại thiết bị rồi khởi động dịch vụ.",
+  "stellarStartService": "Khởi động dịch vụ",
+  "stellarLaunching": "Đang khởi động dịch vụ…",
+  "stellarLaunchNoRunner": "Tự động kết nối gỡ lỗi không dây không thành công, dịch vụ không khởi động được. Hãy xác nhận “gỡ lỗi không dây” đã bật rồi thử lại.",
+  "stellarLaunchLauncherMissing": "Gói cài đặt thiếu tệp khởi chạy, không thể khởi động dịch vụ.",
+  "stellarLaunchNotAnswering": "Dịch vụ đã nhận yêu cầu khởi động nhưng không phản hồi trong thời gian dự kiến.",
+  "stellarLaunchAwaitingCode": "Điền mã ghép nối sáu chữ số của gỡ lỗi không dây bên dưới, ứng dụng sẽ tự động kết nối và khởi động dịch vụ.",
+  "stellarStopService": "Ngắt dịch vụ",
+  "stellarStopping": "Đang dừng dịch vụ…",
+  "stellarStopFailed": "Dịch vụ không phản hồi yêu cầu ngắt, có thể vẫn đang chạy.",
+  "escalationTerminalNeedsAdb": "Chưa kết nối gỡ lỗi không dây.",
+  "terminalNeedsStellar": "Dịch vụ Stellar chưa khởi chạy, terminal không khả dụng. Hãy khởi chạy dịch vụ từ thẻ Stellar ở trang chủ trước.",
+  "terminalChannelStellarHint": "Terminal chạy trên dịch vụ đặc quyền Stellar cục bộ, không phụ thuộc vào kết nối gỡ lỗi không dây",
+  "terminalChannelAdbHint": "Terminal chạy trên pty của ADB không dây, sẽ ngừng hoạt động khi tắt gỡ lỗi không dây",
+  "rootManagerPillTooltip": "Chọn trình quản lý root",
+  "rootManagerTitle": "Trình quản lý Root",
+  "rootManagerCurrent": "Hiện tại",
+  "rootManagerEmpty": "Không tìm thấy trình quản lý root.",
+  "rootManagerSwitched": "Đã chuyển sang {manager}",
+  "@rootManagerSwitched": {
+    "placeholders": {
+      "manager": {
+        "type": "String"
+      }
+    }
+  },
+  "rootManagerSaveFailed": "Lưu thất bại: {message}",
+  "@rootManagerSaveFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfileTitle": "Bảng kernel",
+  "kernelProfileEntrySubtitle": "Tạo tham số kernel cho GhostKey và GhostLock",
+  "kernelProfilePageDesc": "Khi kernel của thiết bị không có trong bảng dựng sẵn, hãy tạo profile từ boot.img hoặc OTA của máy. Profile tạo ra chỉ được lưu trong thư mục riêng của ứng dụng.",
+  "kernelProfileTabGhostKey": "GhostKey đã nhập",
+  "kernelProfileTabGhostKeyBuiltin": "GhostKey dựng sẵn",
+  "kernelProfileTabGhostLock": "GhostLock đã nhập",
+  "kernelProfileTabGhostLockBuiltin": "GhostLock dựng sẵn",
+  "kernelProfileImportAction": "Chọn image (img / bin / zip)",
+  "kernelProfileImportChangeFile": "Đổi image",
+  "kernelProfileImportAttachXbl": "xbl_config.img (tùy chọn)",
+  "kernelProfileImportAttachUefi": "uefi.img (tùy chọn)",
+  "kernelProfileImportAttachVendorBoot": "vendor_boot.img (tùy chọn)",
+  "kernelProfileImportPhysLabel": "Địa chỉ nạp vật lý (tùy chọn)",
+  "kernelProfileImportPhysHint": "0x80000000",
+  "kernelProfileAdvancedTitle": "Tùy chọn phân tích nâng cao",
+  "kernelProfileAdvancedHint": "Thường không cần đổi; đổi xong phải phân tích lại",
+  "kernelProfileImportKallsyms": "Tệp kallsyms",
+  "kernelProfileImportIomem": "Tệp iomem",
+  "kernelProfileImportRoute": "Route",
+  "kernelProfileImportRouteAuto": "Tự động đề xuất",
+  "kernelProfileImportAllowMissing": "Coi ký hiệu thiếu là tùy chọn (xuất ra 0)",
+  "kernelProfileImportNoDisasm": "Bỏ qua suy luận từ dịch ngược (nhanh hơn, độ chính xác giảm)",
+  "kernelProfileImportUrlHint": "Liên kết OTA (HTTP/HTTPS)",
+  "kernelProfileImportParseAction": "Phân tích kernel",
+  "kernelProfileImportNeedInput": "Chọn một image hoặc nhập một liên kết trước",
+  "kernelProfileImportUnsupportedImage": "Tệp không được hỗ trợ: chỉ chấp nhận image img / bin / zip hoặc gói OTA",
+  "kernelProfileImportEmptyFile": "Tệp trống hoặc không đọc được",
+  "kernelProfileImportInsecureHint": "Bỏ qua xác minh chứng chỉ (dùng khi liên kết trực tiếp tự ký)",
+  "kernelProfileProbeReady": "Đã phân tích xong",
+  "kernelProfileProbeRouteIncomplete": "Cấu trúc route chưa đầy đủ, cấu hình này không thể chạy tới bước ghi:",
+  "kernelProfileProbeRouteIncompleteHint": "Giai đoạn một của leo thang chỉ thử một lần, thiếu trường sẽ bị từ chối ngay. Bổ sung trường còn thiếu, hoặc chuyển sang một route khác được khai báo đầy đủ trong bảng này ở trang “Route”.",
+  "kernelProfileProbeWarnings": "{count} lưu ý",
+  "@kernelProfileProbeWarnings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kernelProfileProbeWarningsTitle": "Lưu ý khi phân tích",
+  "kernelProfileProbePhys": "kernel_phys_load",
+  "kernelProfileProbePhysMissing": "chưa lấy được",
+  "kernelProfileProbePhysUnsetHint": "Khi chưa lấy được sẽ ghi null, lúc chạy sẽ dùng giá trị mặc định dựng sẵn theo model SoC; nếu chạy báo lỗi địa chỉ, hãy đính kèm xbl_config.img hoặc tự nhập địa chỉ vật lý.",
+  "kernelProfileAttachTitle": "Tệp đính kèm tùy chọn",
+  "kernelProfileAttachHint": "Dùng để bổ sung kernel_phys_load, thường không cần quan tâm",
+  "kernelProfileAttachAttachedCount": "Đã đính kèm image, có hiệu lực sau khi phân tích lại",
+  "kernelProfileAttachAutoHint": "xbl_config, uefi và vendor_boot trong gói sẽ được bộ trích xuất tách ra khi cần; xem phần “Phân vùng trong gói” trong kết quả để biết đã tách được gì.",
+  "kernelProfileAttachVendorBootHint": "Chỉ cần với thiết bị MediaTek, dùng để bổ sung địa chỉ cơ sở DRAM.",
+  "kernelProfileAttachPick": "Chọn",
+  "kernelProfileAttachReplace": "Đổi",
+  "kernelProfileProbePayloadParts": "Phân vùng trong gói",
+  "kernelProfileProbeAnalysis": "Báo cáo kiểm tra kernel",
+  "kernelProfileProbeAnalysisTitle": "Báo cáo kiểm tra kernel",
+  "kernelProfileImportTargetGhostLock": "GhostLock",
+  "kernelProfileImportTargetGhostKey": "GhostKey",
+  "kernelProfileInputSourceLocal": "Image cục bộ",
+  "kernelProfileInputSourceUrl": "Liên kết OTA",
+  "kernelProfileWriteToTarget": "Ghi vào {table}",
+  "@kernelProfileWriteToTarget": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfileProbeFailed": "Phân tích thất bại: {reason}",
+  "@kernelProfileProbeFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfileBtfHint": "Cần kernel có thông tin gỡ lỗi BTF, ROM bên thứ ba hoặc máy đời cũ có thể không lấy được offset struct",
+  "kernelProfilePasteExample": "Dán ví dụ",
+  "kernelProfileWhyBtfTitle": "Vì sao cần BTF?",
+  "kernelProfileWhyBtfBody": "Profile tạo ra dựa vào offset byte của từng trường trong struct cred để giả mạo thông tin xác thực, mà các offset này thay đổi theo từng phiên bản kernel nên không thể viết cố định.\n\nNếu image kernel có BTF (bật bằng tùy chọn biên dịch CONFIG_DEBUG_INFO_BTF), có thể đọc thẳng cấu trúc thật của task_struct và cred từ image. Không có BTF thì không lấy được task_cred, task_struct_size, cred_uid, và không thể tạo profile.\n\nNgoài ra liên kết phải hỗ trợ HTTP Range (tải theo đoạn), nếu không sẽ không thể chỉ lấy riêng phân vùng boot. OTA chính hãng của nhà sản xuất và các máy GKI như Pixel thường đáp ứng cả hai điều kiện này.",
+  "kernelProfileDialogClose": "Đã hiểu",
+  "otaCatalogBrowseAction": "ROM tích hợp sẵn",
+  "otaCatalogTitle": "Danh sách ROM tích hợp sẵn",
+  "otaCatalogSearchHint": "Tìm model hoặc số phiên bản",
+  "otaCatalogPickHint": "Chọn một phiên bản bất kỳ để điền liên kết trực tiếp vào ô nhập phía trên",
+  "otaCatalogEmpty": "Không có model hoặc phiên bản phù hợp",
+  "otaCatalogVersionCount": "{count} phiên bản",
+  "@otaCatalogVersionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otaCatalogBrandGoogle": "Google",
+  "otaCatalogBrandRealme": "realme",
+  "kernelProfileDetailTitle": "Chi tiết tham số kernel",
+  "kernelProfileDetailOverview": "Thông tin cơ bản",
+  "kernelProfileDetailOffsets": "Offset cấu trúc",
+  "kernelProfileDetailSymbolOffsets": "Offset ký hiệu",
+  "kernelProfileDetailSchema": "Phiên bản bảng",
+  "kernelProfileDetailKernelMajor": "Phiên bản chính của kernel",
+  "kernelProfileDetailRaw": "Cấu hình gốc",
+  "kernelProfileDetailVulnType": "Loại lỗ hổng",
+  "kernelProfileDetailPageOffset": "Page offset",
+  "kernelProfileDetailSource": "Nguồn nhập",
+  "kernelProfileDetailCopy": "Sao chép",
+  "kernelProfileDetailCopied": "Đã sao chép cấu hình gốc",
+  "kernelProfileDetailEmpty": "Không đọc được nội dung, tệp có thể đã bị xóa",
+  "kernelProfileEditAction": "Sửa",
+  "kernelProfileEditTitle": "Sửa tham số kernel",
+  "kernelProfileEditBasicSection": "Offset cơ bản",
+  "kernelProfileEditAdvancedSection": "Bố cục nâng cao",
+  "kernelProfileEditInputHint": "Hỗ trợ số thập lục phân 0x hoặc số thập phân; địa chỉ 64-bit hiển thị dạng không dấu",
+  "kernelProfileEditReleaseLabel": "Kernel release (chỉ đọc)",
+  "kernelProfileEditReleaseHint": "release là khóa khớp chính xác với uname -r, sửa đổi sẽ khiến profile không còn khớp được",
+  "kernelProfileEditSource": "Nguồn nhập",
+  "kernelProfileEditWriteBack": "Ghi đè vào cấu hình của tôi",
+  "kernelProfileEditWriteBackHint": "Ghi đè lên tài liệu người dùng hiện tại",
+  "kernelProfileEditSaveAs": "Lưu thành cấu hình mới của tôi",
+  "kernelProfileEditSaveAsHint": "Lưu thành một tài liệu người dùng mới, giữ nguyên tệp gốc",
+  "kernelProfileEditExport": "Xuất ra tệp",
+  "kernelProfileEditExportHint": "Xuất kết quả đã sửa thành tệp .conf cục bộ",
+  "kernelProfileEditDocument": "Tài liệu",
+  "kernelProfileEditSaveFailed": "Lưu thất bại",
+  "kernelProfileEditSavedAs": "Đã lưu thành {name}",
+  "@kernelProfileEditSavedAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfileActiveBadge": "Đang hiệu lực",
+  "kernelProfileSetActive": "Đặt làm hiệu lực",
+  "kernelProfileClearActive": "Hủy chỉ định",
+  "kernelProfileActivated": "Đã đặt làm hiệu lực",
+  "kernelProfileClearedActive": "Đã khôi phục khớp tự động",
+  "kernelProfileEditSaved": "Đã lưu",
+  "kernelProfileEditNoChange": "Không có thay đổi nào cần lưu",
+  "kernelProfileEditInvalidField": "Có giá trị không hợp lệ",
+  "kernelProfileEditInvalidFields": "Giá trị không hợp lệ: {fields}",
+  "@kernelProfileEditInvalidFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfileEditExportFailed": "Xuất thất bại",
+  "kernelProfileEditNotEditable": "Bảng kernel này không phải tài liệu do bạn nhập, không thể sửa",
+  "kernelProfilePhaseLocate": "Định vị gói OTA",
+  "kernelProfilePhaseRead": "Đang tải image",
+  "kernelProfileBytesProgress": "{done} / {total}",
+  "@kernelProfileBytesProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfilePhaseParse": "Đang phân tích kernel",
+  "kernelProfilePhaseSave": "Đang ghi profile",
+  "kernelProfilePhaseDone": "Hoàn tất",
+  "kernelProfileImportSuccess": "Đã tạo profile: {release}",
+  "@kernelProfileImportSuccess": {
+    "placeholders": {
+      "release": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfileImportFailed": "Nhập thất bại",
+  "kernelProfileErrorCopy": "Sao chép thông tin lỗi",
+  "kernelProfileErrorCopied": "Đã sao chép thông tin lỗi",
+  "kernelProfileMissingFields": "Thiếu trường bắt buộc: {fields}",
+  "@kernelProfileMissingFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfileImportedSection": "Bảng kernel",
+  "kernelProfileImportedEmpty": "Chưa nhập profile nào",
+  "kernelProfileBuiltinEmpty": "Bảng dựng sẵn trống",
+  "kernelProfileDeviceKernel": "Kernel thiết bị",
+  "kernelProfileEditParams": "Sửa tham số",
+  "kernelProfileMyProfilesTitle": "Cấu hình của tôi",
+  "kernelProfileBuiltinTitle": "Bảng dựng sẵn",
+  "kernelProfileBuiltinHint": "Đóng gói kèm ứng dụng, chỉ đọc",
+  "kernelProfileTemplateHint": "Khung trống chỉ để xem cấu trúc trường, không thể áp dụng trực tiếp",
+  "kernelProfileMatchesDevice": "Khớp với kernel máy này",
+  "kernelProfileShowMore": "Hiện thêm (còn {count} mục)",
+  "@kernelProfileShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kernelProfileStepPick": "Chọn bảng kernel",
+  "kernelProfileStepReview": "Xác nhận nguồn",
+  "kernelProfileStepApply": "Áp dụng",
+  "kernelProfileStepNext": "Tiếp theo",
+  "kernelProfileStepBack": "Quay lại",
+  "kernelProfileApplyAction": "Áp dụng",
+  "kernelProfileApplied": "Đã chuyển bảng kernel hiệu lực",
+  "kernelProfileApplyNotEffective": "Bảng kernel đã chọn không khớp với kernel thiết bị, lần này sẽ không có hiệu lực",
+  "kernelProfileEditorNotEditable": "Kernel này không có profile nào có thể sửa",
+  "kernelProfilePickAgain": "Chọn lại một bản khác",
+  "kernelProfileEditAfterApply": "Đi chỉnh tham số",
+  "kernelProfileEditAfterApplyHint": "Tham số chỉ có thể sửa sau khi đã hiệu lực: hoàn tất bước này rồi mới vào trình sửa để đổi giá trị.",
+  "kernelProfilePickHint": "Chọn một bảng kernel để kích hoạt; dòng đánh dấu “Đang hiệu lực” là bản đang được dùng.",
+  "kernelProfileKeySelectHint": "Chạm vào chấm bên trái để chuyển bảng kernel hiệu lực; khi chưa chỉ định, hệ thống dùng tài liệu cùng release được nhập gần nhất.",
+  "kernelProfileReviewHint": "Xác nhận nguồn bên dưới. Sau khi áp dụng, trình sửa sẽ chỉnh bản này.",
+  "kernelProfileDeclaredKernel": "Kernel được khai báo trong cấu hình",
+  "kernelProfileReviewMatch": "Khớp với kernel thiết bị, có thể chạy",
+  "kernelProfileReviewMismatch": "Không khớp với kernel thiết bị, chạy sẽ bị từ chối",
+  "kernelProfileGhostKeyEntry": "Bảng kernel GhostKey",
+  "kernelProfileGhostLockEntry": "Bảng kernel GhostLock",
+  "kernelProfileImportEntry": "Nhập bảng kernel",
+  "kernelImageExport": "Xuất image",
+  "kernelImageExportCount": "Xuất image ({count})",
+  "@kernelImageExportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kernelImageExportHint": "Lưu các image đã tách ra khi phân tích vào thư mục “Tải xuống” của máy, tiện dùng lại hoặc sao lưu.",
+  "kernelImageExportEmpty": "Không có image nào để xuất",
+  "kernelImageExportSaved": "Đã lưu {name}",
+  "@kernelImageExportSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelImageExportFailed": "Xuất thất bại",
+  "kernelProfileRemove": "Xóa",
+  "kernelProfileRemoveConfirmTitle": "Xóa profile này?",
+  "kernelProfileRemoveConfirmBody": "{release} sẽ bị xóa. Nếu máy này không còn profile nào khác khớp, bạn sẽ cần nhập lại.",
+  "@kernelProfileRemoveConfirmBody": {
+    "placeholders": {
+      "release": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfileErrorEmptyPath": "Không lấy được đường dẫn tệp",
+  "kernelProfileErrorNotFound": "Tệp không tồn tại hoặc không đọc được",
+  "kernelProfileErrorTooLarge": "Tệp quá lớn, không thể phân tích",
+  "kernelProfileErrorNotBootImage": "Đây không phải một boot.img",
+  "kernelProfileErrorDecode": "Giải nén kernel thất bại",
+  "kernelProfileErrorIncomplete": "Kết quả phân tích chưa đầy đủ, chưa được lưu",
+  "kernelProfileErrorIo": "Đọc hoặc ghi tệp thất bại",
+  "kernelProfileErrorNoBtf": "Kernel của ROM này không có thông tin gỡ lỗi BTF, không thể suy ra offset cấu trúc",
+  "kernelProfileErrorBadUrl": "Liên kết không hợp lệ, cần địa chỉ HTTP hoặc HTTPS",
+  "kernelProfileErrorDownload": "Tải hoặc giải nén OTA thất bại",
+  "kernelProfileErrorDetail": "Chi tiết: {detail}",
+  "@kernelProfileErrorDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "kernelProfileErrorOom": "Thiếu bộ nhớ, quá trình phân tích bị ngắt",
+  "kernelProfileErrorUnknown": "Lỗi không xác định",
+  "ghostKeyRunResultRunning": "Đang chạy",
+  "ghostKeyRunResultSuccess": "Thành công",
+  "ghostKeyRunResultFailed": "Thất bại",
+  "ghostKeyRunResultStopped": "Đã dừng",
+  "ghostKeyRunResultInterrupted": "Gián đoạn",
+  "ghostKeyDurationSeconds": "{seconds} giây",
+  "@ghostKeyDurationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "ghostKeyDurationMinutesSeconds": "{minutes} phút {seconds} giây",
+  "@ghostKeyDurationMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "ghostKeyRunLogTitle": "Nhật ký chạy",
+  "ghostKeyRunLogEntrySubtitle": "Xem chi tiết các lần chạy trước và chẩn đoán lỗi",
+  "ghostKeyRunLogCount": "Tổng {count} lần · mới nhất ở trên",
+  "@ghostKeyRunLogCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ghostKeyRunLogEmpty": "Chưa có nhật ký chạy",
+  "ghostKeyRunLogExportAll": "Xuất tất cả",
+  "ghostKeyRunLogExportAllFileName": "run-logs-all.log",
+  "ghostKeyRunLogClearAll": "Xóa toàn bộ nhật ký",
+  "ghostKeyRunLogCleared": "Đã xóa nhật ký chạy",
+  "ghostKeyRunLogDetailTitle": "Lần chạy #{runId}",
+  "@ghostKeyRunLogDetailTitle": {
+    "placeholders": {
+      "runId": {
+        "type": "int"
+      }
+    }
+  },
+  "ghostKeyRunLogCopy": "Sao chép",
+  "ghostKeyRunLogCopied": "Đã sao chép vào clipboard",
+  "ghostKeyRunLogSaveAs": "Lưu thành",
+  "ghostKeyRunLogSaved": "Đã lưu",
+  "ghostKeyRunLogDeleteThis": "Xóa lần chạy này",
+  "ghostKeyRunLogDiagTitlePrefix": "Chẩn đoán: {title}",
+  "@ghostKeyRunLogDiagTitlePrefix": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ghostKeyRunLogDiagCausePrefix": "Nguyên nhân có thể: {cause}",
+  "@ghostKeyRunLogDiagCausePrefix": {
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "ghostKeyRunLogDiagSuggestionPrefix": "Gợi ý: {suggestion}",
+  "@ghostKeyRunLogDiagSuggestionPrefix": {
+    "placeholders": {
+      "suggestion": {
+        "type": "String"
+      }
+    }
+  },
+  "ghostKeyDiagCalibANoSlideCandidateTitle": "Giải offset KASLR thất bại: không tìm thấy địa chỉ gốc kernel đáng tin trong các địa chỉ ứng viên",
+  "ghostKeyDiagCalibANoSlideCandidateCause1": "Kernel vừa hoàn tất OTA / vừa khởi động lại, bố cục runtime không khớp với giả định của profile",
+  "ghostKeyDiagCalibANoSlideCandidateCause2": "Profile đã nhập không khớp với phiên bản kernel hiện tại (phiên bản boot.img không trùng)",
+  "ghostKeyDiagCalibANoSlideCandidateCause3": "Tải nền của thiết bị bất thường, mẫu k_itimer bị nhiễu",
+  "ghostKeyDiagCalibANoSlideCandidateCause4": "Cửa sổ lấy mẫu tracefs không bắt được bản ghi k_itimer nào (SELinux chặn / Shizuku thiếu quyền / tải nền quá thấp)",
+  "ghostKeyDiagCalibANoSlideCandidateSuggestion1": "Khởi động lại thiết bị rồi thử lại",
+  "ghostKeyDiagCalibANoSlideCandidateSuggestion2": "Xác nhận profile tương ứng với phiên bản kernel hiện tại (xem dòng thông tin thiết bị)",
+  "ghostKeyDiagCalibANoSlideCandidateSuggestion3": "Nếu liên tục thất bại, hãy lưu nhật ký chạy để tiện kiểm tra",
+  "ghostKeyDiagCalibANoKitimerRecordsTitle": "Giải offset KASLR thất bại: đầu dò đa kích thước không thu được bản ghi cấp phát k_itimer nào",
+  "ghostKeyDiagCalibANoKitimerRecordsCause1": "Sự kiện kmem_cache_alloc của tracefs chưa được bật (bị SELinux chặn, hoặc Shizuku cấp quyền / mount bất thường)",
+  "ghostKeyDiagCalibANoKitimerRecordsCause2": "Kích thước struct k_itimer của máy này không nằm trong tập ứng viên 0x108 / 0x100 / 0x110 / 0x118, không kích thước nào khớp được bản ghi",
+  "ghostKeyDiagCalibANoKitimerRecordsCause3": "Tải hệ thống trong cửa sổ lấy mẫu quá thấp, điểm gọi timer chưa được kích hoạt đủ",
+  "ghostKeyDiagCalibANoKitimerRecordsSuggestion1": "Xác nhận Shizuku đã được cấp quyền và tracefs có thể ghi (Cài đặt → Tùy chọn nhà phát triển)",
+  "ghostKeyDiagCalibANoKitimerRecordsSuggestion2": "Khởi động lại thiết bị rồi thử lại, để việc lấy mẫu hoàn tất trong một lần khởi động",
+  "ghostKeyDiagCalibANoKitimerRecordsSuggestion3": "Nếu vẫn thất bại, hãy lưu nhật ký chạy (gồm dòng [calib_a] và arm_kmem_cache_alloc) để tiện kiểm tra",
+  "ghostKeyDiagCalibATracefsUnusableTitle": "tracefs không khả dụng: mount/đọc sự kiện theo dõi kernel thất bại",
+  "ghostKeyDiagCalibATracefsUnusableCause1": "Chính sách SELinux chặn ghi vào tracefs",
+  "ghostKeyDiagCalibATracefsUnusableCause2": "Shizuku cấp quyền bất thường (chưa khởi động hoặc quyền bị thu hồi)",
+  "ghostKeyDiagCalibATracefsUnusableCause3": "Một số ROM đã cắt bớt node tracefs",
+  "ghostKeyDiagCalibATracefsUnusableSuggestion1": "Xác nhận Shizuku đang chạy và đã cấp quyền cho ứng dụng này",
+  "ghostKeyDiagCalibATracefsUnusableSuggestion2": "Kiểm tra xem gỡ lỗi USB (gỡ lỗi không dây) trong Tùy chọn nhà phát triển có khả dụng không",
+  "ghostKeyDiagCalibATracefsUnusableSuggestion3": "Khởi động lại Shizuku rồi thử lại; nếu vẫn thất bại, hãy lưu nhật ký để kiểm tra",
+  "ghostKeyDiagCalibBNoMatchingRecordsTitle": "Giải page offset thất bại: địa chỉ gốc từ hiệu chuẩn A không khớp thực tế",
+  "ghostKeyDiagCalibBNoMatchingRecordsCause1": "KASLR slide của hiệu chuẩn A không chính xác (lỗi ở bước trước, cần xử lý hiệu chuẩn A trước)",
+  "ghostKeyDiagCalibBNoMatchingRecordsCause2": "Bố cục bộ nhớ kernel thay đổi giữa hai lần hiệu chuẩn",
+  "ghostKeyDiagCalibBNoMatchingRecordsSuggestion1": "Khởi động lại thiết bị để hai lần hiệu chuẩn hoàn tất trong cùng một lần khởi động",
+  "ghostKeyDiagCalibBNoMatchingRecordsSuggestion2": "Chạy lại toàn bộ quy trình (không bỏ qua riêng bước hiệu chuẩn)",
+  "ghostKeyDiagCalibBInsufficientSamplesTitle": "Mẫu không đủ: số mẫu kích hoạt quá ít, không thể giải page offset",
+  "ghostKeyDiagCalibBInsufficientSamplesCause1": "Tải nền hệ thống quá thấp, điểm gọi timer chưa được kích hoạt đủ",
+  "ghostKeyDiagCalibBInsufficientSamplesCause2": "Thiết bị vừa khởi động nguội, các dịch vụ runtime chưa khởi chạy xong",
+  "ghostKeyDiagCalibBInsufficientSamplesSuggestion1": "Để thiết bị ở trạng thái sử dụng nhẹ (ví dụ phát nhạc) rồi thử lại",
+  "ghostKeyDiagCalibBInsufficientSamplesSuggestion2": "Chạy thêm một lần, thường thì lần thứ hai sẽ có đủ mẫu hơn",
+  "ghostKeyDiagInjectResidualProcessTitle": "Có tiến trình còn sót từ lần trước: tiến trình này vẫn giữ trang bộ nhớ đã giải phóng, tiếp tục tiêm sẽ làm kernel sập",
+  "ghostKeyDiagInjectResidualProcessCause1": "Lần leo thang trước chưa hoàn tất bước dọn dẹp (bị buộc thoát giữa chừng / mất điện)",
+  "ghostKeyDiagInjectResidualProcessSuggestion1": "Bắt buộc phải khởi động lại thiết bị rồi mới thử lại (tắt tiến trình còn sót không giải quyết được vấn đề)",
+  "ghostKeyDiagInjectRootdNotReadyTitle": "Lỗ hổng đã được kích hoạt nhưng kênh root chưa được thiết lập: rootd quá thời gian chưa sẵn sàng",
+  "ghostKeyDiagInjectRootdNotReadyCause1": "Kernel thiết bị đã vá một phần (backport) cho lỗ hổng này, khiến cửa sổ UAF không ổn định",
+  "ghostKeyDiagInjectRootdNotReadyCause2": "Tải hệ thống làm lệch thời điểm của điều kiện tranh chấp (race)",
+  "ghostKeyDiagInjectRootdNotReadySuggestion1": "Khởi động lại thiết bị rồi thử thêm 1-2 lần",
+  "ghostKeyDiagInjectRootdNotReadySuggestion2": "Nếu lần nào cũng quá thời gian ở cùng một vị trí, có thể kernel đã được vá; hãy ghi lại model và phiên bản kernel để phản hồi",
+  "ghostKeyDiagInjectOffsetTableMissingTitle": "Bảng offset kernel chưa được tải: thao tác tiêm thiếu dữ liệu profile",
+  "ghostKeyDiagInjectOffsetTableMissingCause1": "Chưa nhập profile, hoặc file profile đã nhập bị hỏng",
+  "ghostKeyDiagInjectOffsetTableMissingCause2": "Profile không khớp với kernel hiện tại nên bị engine từ chối",
+  "ghostKeyDiagInjectOffsetTableMissingSuggestion1": "Nhập lại profile tương ứng với phiên bản kernel (trích xuất từ boot.img)",
+  "ghostKeyDiagInjectTaskLeakFailedTitle": "Rò rỉ địa chỉ task_struct thất bại: không tìm thấy bản ghi cấp phát slab của task_struct trong cửa sổ quét",
+  "ghostKeyDiagInjectTaskLeakFailedCause1": "Kích thước cache của task_struct không khớp với sizeof(task_struct) theo BTF: cache được tạo bằng kmem_cache_create_usercopy(\"task_struct\", arch_task_struct_size, 0x40, ...), trong đó arch_task_struct_size là biến runtime mà nhà sản xuất có thể mở rộng thêm bằng android_arch_task_struct_size= (tối đa 0x400)",
+  "ghostKeyDiagInjectTaskLeakFailedCause2": "Sự kiện kmem_cache_alloc chưa được bật (tracefs không ghi được / bị SELinux từ chối)",
+  "ghostKeyDiagInjectTaskLeakFailedCause3": "fork rơi vào CPU không được đọc (việc quét theo đúng số lõi thực tế nên về lý thuyết không xảy ra)",
+  "ghostKeyDiagInjectTaskLeakFailedSuggestion1": "Khởi động lại thiết bị rồi thử lại",
+  "ghostKeyDiagInjectTaskLeakFailedSuggestion2": "Trong nhật ký, [task] raw=0 nghĩa là sự kiện chưa được bật; raw>0 nhưng hits=0 nghĩa là cửa sổ kích thước không đúng, hãy lưu lại dòng [task] sizes= để tiện kiểm tra",
+  "ghostKeyDiagVerifyFailedTitle": "Xác minh root tạm thời thất bại: sau khi kênh leo thang được thiết lập, kiểm tra su không đạt",
+  "ghostKeyDiagVerifyFailedCause1": "Việc ghi đè thông tin xác thực ở giai đoạn tiêm chưa hoàn chỉnh (điều kiện tranh chấp ở bước trước chỉ thành công một phần)",
+  "ghostKeyDiagVerifyFailedCause2": "Tiến trình con xác minh bị SELinux hoặc chính sách hệ thống chặn",
+  "ghostKeyDiagVerifyFailedSuggestion1": "Khởi động lại thiết bị rồi chạy lại toàn bộ quy trình",
+  "ghostKeyDiagVerifyFailedSuggestion2": "Kiểm tra trạng thái SELinux (Cài đặt → Tùy chọn nhà phát triển), không ép chuyển sang Permissive",
+  "ghostKeyDiagKsuAlreadyLiveTitle": "Module kernel đang thường trú: module cũ vẫn còn trong bộ nhớ, late-load bị bỏ qua",
+  "ghostKeyDiagKsuAlreadyLiveCause1": "Module kernel được tiêm từ lần leo thang trước vẫn còn hoạt động",
+  "ghostKeyDiagKsuAlreadyLiveSuggestion1": "Khởi động lại thiết bị rồi chạy lại, trình quản lý mới nhận ra lần tiếp quản mới",
+  "ghostKeyDiagKsuAlreadyLiveSuggestion2": "Nếu chỉ cần dùng root thì không cần chạy lại — hiện đã ở trạng thái root tạm thời",
+  "ghostKeyDiagKsuModuleAbsentTitle": "KSU late-load thất bại: module không xuất hiện trong /proc/modules",
+  "ghostKeyDiagKsuModuleAbsentCause1": "Phiên bản trình quản lý root / ksud trên thiết bị quá cũ, KMI không khớp",
+  "ghostKeyDiagKsuModuleAbsentCause2": "Đường dẫn nạp module bị kernel giới hạn",
+  "ghostKeyDiagKsuModuleAbsentSuggestion1": "Cập nhật trình quản lý root trên thiết bị lên phiên bản mới nhất",
+  "ghostKeyDiagKsuModuleAbsentSuggestion2": "Thử lại một lần; nếu liên tục thất bại, hãy lưu nhật ký và ghi chú phiên bản trình quản lý",
+  "ghostKeyDiagKsuKsudMissingTitle": "Không tìm thấy ksud: trình quản lý root đang chọn không có ksud khả dụng",
+  "ghostKeyDiagKsuKsudMissingCause1": "Chưa cài trình quản lý root, hoặc chưa chọn nó trong khung nhỏ ở góc trên bên phải",
+  "ghostKeyDiagKsuKsudMissingCause2": "ksud của trình quản lý đó không tương thích với kiến trúc hiện tại, hoặc thư viện của nó đã bị hỏng",
+  "ghostKeyDiagKsuKsudMissingSuggestion1": "Hãy cài một trình quản lý root và chọn nó trong khung nhỏ ở góc trên bên phải, sau đó chạy lại quy trình",
+  "ghostKeyDiagHostShizukuUnavailableTitle": "Môi trường Shizuku gặp sự cố: tiến trình chủ không thể khởi chạy quy trình leo thang",
+  "ghostKeyDiagHostShizukuUnavailableCause1": "Dịch vụ Shizuku chưa khởi động (chưa bật gỡ lỗi không dây hoặc adb chưa kết nối)",
+  "ghostKeyDiagHostShizukuUnavailableCause2": "Người dùng đã từ chối cấp quyền Shizuku cho ứng dụng này",
+  "ghostKeyDiagHostShizukuUnavailableSuggestion1": "Mở ứng dụng Shizuku và đảm bảo dịch vụ đang chạy (dùng gỡ lỗi không dây hoặc adb đều được)",
+  "ghostKeyDiagHostShizukuUnavailableSuggestion2": "Yêu cầu cấp quyền lại trong ứng dụng này và cho phép",
+  "ghostKeyDiagFallbackExit2Title": "Quy trình dừng (exit=2): giải offset KASLR thất bại và không khớp với bất kỳ mẫu lỗi con nào đã biết",
+  "ghostKeyDiagFallbackExit2Cause1": "Hiệu chuẩn A không giải được địa chỉ gốc kernel đáng tin từ mẫu k_itimer (điểm lỗi phổ biến nhất)",
+  "ghostKeyDiagFallbackExit2Cause2": "Bố cục kernel hiện tại không khớp với profile đã chọn (vừa OTA/khởi động lại, hoặc phiên bản profile không trùng, khiến offset timer_link/cred_link sai)",
+  "ghostKeyDiagFallbackExit2Cause3": "Việc lấy mẫu tracefs bị gián đoạn do môi trường gặp sự cố (SELinux chặn / Shizuku mất quyền / tải hệ thống bất thường)",
+  "ghostKeyDiagFallbackExit2Cause4": "Hoặc lần thất bại này thuộc biến thể mới mà bộ chẩn đoán chưa xử lý (mã thoát là 2 nhưng chuỗi nhật ký không khớp quy tắc nào)",
+  "ghostKeyDiagFallbackExit2Suggestion1": "Khởi động lại thiết bị rồi thử lại — KASLR thay đổi mỗi lần khởi động, nên chạy lại thường giải quyết được",
+  "ghostKeyDiagFallbackExit2Suggestion2": "Xác nhận đang chạy bản build mới nhất (1.1.5), và profile được trích xuất từ boot.img của chính máy, bản release khớp chính xác với kernel hiện tại",
+  "ghostKeyDiagFallbackExit2Suggestion3": "Đừng chỉ thử lại: hãy lưu toàn bộ nội dung trang “Nhật ký chạy” (đặc biệt là các dòng có [calib_a] / [calib_b]) để tiện xác định vấn đề tương thích kernel",
+  "ghostKeyDiagFallbackGenericTitle": "Quy trình dừng (exit={exit}): không khớp với mẫu lỗi đã biết nào",
+  "@ghostKeyDiagFallbackGenericTitle": {
+    "placeholders": {
+      "exit": {
+        "type": "int"
+      }
+    }
+  },
+  "ghostKeyDiagFallbackGenericCause1": "Cửa sổ tranh chấp nhạy về thời gian không trúng, hoặc môi trường gặp sự cố tạm thời",
+  "ghostKeyDiagFallbackGenericSuggestion1": "Đừng chỉ thử lại: hãy sao chép và lưu toàn bộ nội dung trang “Nhật ký chạy” để tiện xác định vấn đề tương thích kernel",
+  "ghostKeyDiagFallbackGenericSuggestion2": "Nếu liên tục thất bại, hãy khởi động lại thiết bị rồi thử lại; nếu vẫn thất bại, hãy lưu nhật ký chạy để tiện kiểm tra",
+  "settingsFollowAuthorSection": "Theo dõi tác giả",
+  "settingsCreatorPlatformsTitle": "Nền tảng của tác giả",
+  "settingsTutorialTitle": "Hướng dẫn sử dụng",
+  "settingsTutorialSubtitle": "Xem video hướng dẫn trên các nền tảng của tác giả",
+  "settingsCommunityGroupTitle": "Nhóm trao đổi",
+  "settingsCommunityGroupSubtitle": "Tham gia nhóm trao đổi để được hỗ trợ",
+  "settingsCreatorPlatformsIntro": "Chọn một nền tảng để theo dõi nội dung và cập nhật mới nhất của tác giả.",
+  "settingsWechatTitle": "WeChat Channel",
+  "settingsFeatureWishTitle": "Đề xuất tính năng",
+  "settingsFeatureWishSubtitle": "Ủng hộ tác giả và đề xuất tính năng mới",
+  "featureWishDialogDesc": "Quét mã để ủng hộ tác giả, sau đó gửi ý tưởng tính năng của bạn trên GitHub.",
+  "featureWishIssueButton": "Gửi Issue tính năng",
+  "featureWishNetworkTip": "Vui lòng mở bằng môi trường mạng phù hợp",
+  "platformFacebook": "Facebook",
+  "platformTiktok": "TikTok",
+  "platformDouyin": "Douyin",
+  "platformBilibili": "Bilibili",
+  "platformYoutube": "YouTube"
+}

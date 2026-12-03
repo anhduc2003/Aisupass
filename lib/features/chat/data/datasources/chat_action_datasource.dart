@@ -270,7 +270,7 @@ class ChatActionDatasource {
 
   /// 空回复的提示文案：一句话说清接下来该做什么，细节交给「原始响应」。
   ///
-  /// 保留「分组」二字是为了让对话页据此挂出「前往 AI 配置」的入口，
+  /// 保留「nhóm」二字是为了让对话页据此挂出「前往 AI 配置」的入口，
   /// 具体是哪个渠道、哪条规则拒绝的，都放在原始响应里，不再往文案里堆。
   String _emptyReplyMessage({
     required bool sawReasoning,
@@ -278,12 +278,12 @@ class ChatActionDatasource {
   }) {
     final String reason = finishReason.trim().toLowerCase();
     if (reason == 'refusal' || reason == 'content_filter') {
-      return '模型拒绝了这次请求，换个模型再试';
+      return 'Mô hình từ chối yêu cầu này, hãy thử mô hình khác';
     }
     if (sawReasoning) {
-      return '模型只输出了思考，没有正文，建议换个分组';
+      return 'Mô hình chỉ trả về phần suy luận, không có nội dung chính, nên đổi nhóm khác';
     }
-    return '模型没有返回内容，建议换个分组';
+    return 'Mô hình không trả về nội dung, nên đổi nhóm khác';
   }
 
   /// 记录事件后原样返回，保证日志与实际下发的事件完全一致。

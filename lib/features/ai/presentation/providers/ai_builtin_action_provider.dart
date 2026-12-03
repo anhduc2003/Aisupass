@@ -123,7 +123,7 @@ class AiBuiltinActions {
   Future<bool> changeGroup({required AiBuiltinGroup group}) async {
     final String token = (await readToken()).trim();
     if (token.isEmpty) {
-      throw const ApiException('登录状态已失效，请先获取 Key');
+      throw const ApiException('Phiên đăng nhập đã hết hạn, hãy lấy Key trước');
     }
 
     final AiConfigQueryDatasource query = _ref.read(
@@ -131,14 +131,14 @@ class AiBuiltinActions {
     );
     final String apiKey = (await query.readApiKey(builtinAiConfigId)).trim();
     if (apiKey.isEmpty) {
-      throw const ApiException('还没有密钥，请先获取 Key');
+      throw const ApiException('Chưa có khóa, hãy lấy Key trước');
     }
 
     final int keyId = await _ref
         .read(aiBuiltinQueryRepositoryProvider)
         .findKeyId(token: token, key: apiKey);
     if (keyId <= 0) {
-      throw const ApiException('面板上找不到这把密钥，请重新获取 Key');
+      throw const ApiException('Không tìm thấy khóa này trên bảng điều khiển, hãy lấy lại Key');
     }
 
     await _repository.updateKeyGroup(
