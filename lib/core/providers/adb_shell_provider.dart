@@ -10,6 +10,7 @@ import 'package:Aisupass/core/storage/storage_providers.dart';
 import 'package:Aisupass/core/utils/su_shell.dart';
 import 'package:Aisupass/generated/adb_shell.g.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -23,8 +24,11 @@ final Provider<AdbShellNative> adbShellNativeProvider =
 /// 命令立即拿到 EOF，不会因为等待输入挂到超时。
 final Provider<ShellExec> adbShellExecProvider = Provider<ShellExec>((ref) {
   final AdbShellNative native = ref.watch(adbShellNativeProvider);
-  return (String command, int timeoutMs) =>
-      native.exec(command, timeoutMs, null);
+  return (String command, int timeoutMs) async {
+    final ShellExecResult result = await native.exec(command, timeoutMs, null);
+    _noteExecResult(ref, result);
+    return result;
+  };
 });
 
 /// uid=2000 的 adb shell 通道上带标准输入的执行出口。
@@ -35,8 +39,15 @@ final Provider<ShellExec> adbShellExecProvider = Provider<ShellExec>((ref) {
 final Provider<ShellExecWithStdin> adbShellExecWithStdinProvider =
     Provider<ShellExecWithStdin>((ref) {
       final AdbShellNative native = ref.watch(adbShellNativeProvider);
-      return (String command, int timeoutMs, Uint8List? stdin) =>
-          native.exec(command, timeoutMs, stdin);
+      return (String command, int timeoutMs, Uint8List? stdin) async {
+        final ShellExecResult result = await native.exec(
+          command,
+          timeoutMs,
+          stdin,
+        );
+        _noteExecResult(ref, result);
+        return result;
+      };
     });
 
 /// 当前是否已经有一条 adb shell 连接，以及它是以谁的 uid 跑起来的。
@@ -90,6 +101,131 @@ final Provider<ShellLink?> shellLinkProvider = Provider<ShellLink?>((ref) {
           everConnected: link.everConnected,
         );
 });
+
+/// 原生约定：命令没跑起来时退出码为 `-1`（`ShellProtocol.EXIT_NOT_STARTED`）。
+const int shellExitNotStarted = -1;
+
+/// 一条命令没跑起来时，顺手把「连接态」这件事往前推一步。
+///
+/// 原生现在会在链路掉线时自己重连并重试，但界面拿到的仍是上一次查询的旧值
+/// （`shellConnectionProvider` 是 FutureProvider，不会自己知道），所以这里要让
+/// 它失效一次；同时叫醒看门狗，立刻验证并重建链路，用户的下一条命令就不用再
+/// 等一轮掉线。
+void _noteExecResult(Ref ref, ShellExecResult result) {
+  if (result.exitCode != shellExitNotStarted) return;
+  ref.invalidate(shellConnectionProvider);
+  ref.read(adbLinkWatchdogProvider).kick();
+}
+
+/// 无线 ADB 链路的看门狗。
+///
+/// 为什么需要它：`manager.isConnected` 只是本端 socket 的标记，对端已经消失的
+/// 半开连接照样返回 true。应用退到后台被系统冻结、Wi-Fi 省电断链、adbd 重启，
+/// 都会留下一条「界面说已连接、命令却发不出去」的连接；没有主动探测时，这个
+/// 状态要等下一次命令失败才暴露，用户看到的就是「用一会儿就掉线」。
+///
+/// 这里做两件事：
+/// 1. 前台每 [heartbeatInterval] 验证一次链路——原生侧就是真发一条 `true`，
+///    既确认对端还在，也把空闲连接的空闲计时器一直刷新掉；
+/// 2. 回到前台立刻验证一次：掉线绝大多数发生在这段时间里。
+class AdbLinkWatchdog with WidgetsBindingObserver {
+  AdbLinkWatchdog({
+    required this.native,
+    required this.onLinkChanged,
+    this.isPairingActive,
+  });
+
+  /// 心跳间隔。太密只是浪费一条 `true`，太疏会让掉线晚被发现。
+  static const Duration heartbeatInterval = Duration(seconds: 20);
+
+  /// 命令失败后的补救间隔：一轮重连没结束前不叠加新的请求。
+  static const Duration kickThrottle = Duration(seconds: 3);
+
+  /// 一次验证 + 重建的时间上限。
+  static const int probeBudgetMs = 8000;
+
+  final AdbShellNative native;
+
+  /// 链路可用性发生变化时回调，调用方据此刷新界面状态。
+  final VoidCallback onLinkChanged;
+
+  /// 是否正在配对。配对本身就会建链，心跳这时插一脚只会打乱它。
+  final bool Function()? isPairingActive;
+
+  Timer? _timer;
+  AppLifecycleState _lifecycle = AppLifecycleState.resumed;
+  bool _busy = false;
+  bool? _lastLinked;
+  DateTime _lastKick = DateTime.fromMillisecondsSinceEpoch(0);
+
+  void start() {
+    WidgetsBinding.instance.addObserver(this);
+    _timer ??= Timer.periodic(heartbeatInterval, (_) {
+      if (_lifecycle == AppLifecycleState.resumed) unawaited(check());
+    });
+    unawaited(check());
+  }
+
+  void stop() {
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  /// 命令失败后立刻验证一次；短时间内重复调用只算一次。
+  void kick() {
+    final DateTime now = DateTime.now();
+    if (now.difference(_lastKick) < kickThrottle) return;
+    _lastKick = now;
+    unawaited(check());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _lifecycle = state;
+    if (state == AppLifecycleState.resumed) unawaited(check());
+  }
+
+  /// 验证一次链路；连着就只做心跳，断了就静默重连。
+  Future<void> check() async {
+    if (_busy) return;
+    // 配对进行中不要抢：那一轮自己会建链，这里再连一次只会互相踩。
+    if (isPairingActive?.call() ?? false) return;
+    _busy = true;
+    try {
+      // 先读一次廉价快照：从没配对过的设备不该每 20 秒发起一轮 mDNS 发现。
+      final ShellConnection snapshot = await native.connection();
+      if (!snapshot.connected && !snapshot.everConnected) {
+        _publish(false);
+        return;
+      }
+      _publish(await native.reconnect(probeBudgetMs));
+    } catch (_) {
+      // 原生未注册（桌面端）或引擎正在销毁：保持现状，下一拍再说。
+    } finally {
+      _busy = false;
+    }
+  }
+
+  void _publish(bool linked) {
+    if (_lastLinked == linked) return;
+    _lastLinked = linked;
+    onLinkChanged();
+  }
+}
+
+/// 链路看门狗实例；由 `main.dart` 挂一次，活到应用结束。
+final Provider<AdbLinkWatchdog> adbLinkWatchdogProvider =
+    Provider<AdbLinkWatchdog>((ref) {
+      final AdbLinkWatchdog watchdog = AdbLinkWatchdog(
+        native: ref.watch(adbShellNativeProvider),
+        onLinkChanged: () => ref.invalidate(shellConnectionProvider),
+        isPairingActive: () => ref.read(shellPairingProvider).active,
+      );
+      if (Platform.isAndroid) watchdog.start();
+      ref.onDispose(watchdog.stop);
+      return watchdog;
+    });
 
 /// 自动连接的结果：只说通道现在能不能用，不解释原因。
 enum AdbAutoConnectResult {

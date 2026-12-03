@@ -1,4 +1,5 @@
 import 'package:Aisupass/common/widgets/app_bootstrap.dart';
+import 'package:Aisupass/core/providers/adb_shell_provider.dart';
 import 'package:Aisupass/core/providers/channel_exec_provider.dart';
 import 'package:Aisupass/core/providers/locale_provider.dart';
 import 'package:Aisupass/core/providers/theme_provider.dart';
@@ -28,6 +29,9 @@ class AiSuPassApp extends HookConsumerWidget {
     // 通道切换要同步到原生：GhostKey / GhostLock 的会话在 Kotlin 侧执行，
     // 不经过 Dart 的执行出口选择器，只能靠这里下发。
     ref.watch(shellChannelSyncProvider);
+    // 无线 ADB 心跳：前台每 20 秒验一次链路，掉线静默重连。
+    // 挂在这里而不是某个页面，是为了让「连接」不依赖用户正停在哪个界面。
+    ref.watch(adbLinkWatchdogProvider);
 
     return AppBootstrap(
       builder: (context) => MaterialApp.router(

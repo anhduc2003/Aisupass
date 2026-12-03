@@ -142,13 +142,10 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
     override fun reconnect(timeoutMs: Long, callback: (Result<Boolean>) -> Unit) {
         val budget = if (timeoutMs <= 0L) PAIRING_DISCOVERY_TIMEOUT_MS else timeoutMs
         linkExecutor.execute {
-            val linked = runCatching {
-                if (adb.status() == ShellStatus.READY) {
-                    true
-                } else {
-                    adb.connectDiscovered(budget)
-                }
-            }.getOrDefault(false)
+            // 不能只看 `status()`：它读的是本端 socket 的状态，对端已经消失的
+            // 半开连接照样返回 READY。ensureLinked 会真的发一条命令验证，
+            // 验证不过就丢掉旧连接重新建链——这条路径同时也是心跳。
+            val linked = runCatching { adb.ensureLinked(budget) }.getOrDefault(false)
             mainHandler.post { callback(Result.success(linked)) }
         }
     }
@@ -348,6 +345,12 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
         // 开流会阻塞（要等 adbd 分配流），放进 execExecutor 排队，顺带挡住并发。
         execExecutor.execute {
             val result = try {
+                // 掉线后终端会话会先于连接收摊：用户再敲一个字时，这里要先把
+                // 链路接回来，而不是丢一句「通道未连接」让他自己去点重试。
+                if (adb.status() != ShellStatus.READY) {
+                    Log.w(TAG, "startExec: channel not ready, trying a silent relink")
+                    adb.ensureLinked(RELINK_BUDGET_MS)
+                }
                 if (adb.status() != ShellStatus.READY) {
                     Log.w(TAG, "startExec rejected: channel not ready")
                     execRejected(ExecReasons.CHANNEL_NOT_READY)
@@ -355,7 +358,15 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
                     val sessionId = "exec-${++execSeq}"
                     // 流式会话一律走 pty：界面就是终端，需要回显、行编辑、SIGINT、
                     // 窗口尺寸与 ANSI 控制序列。一次性 exec() 仍留在 raw（见 ShellProtocol）。
-                    val job = ExecJob(sessionId, trimmed, adb.openPtyStream(trimmed), budget)
+                    // 会话活着期间登记占用：心跳探测要给正在跑的流让路，
+                    // 流一关（自然退出 / 超时 / 取消）由 onClosed 撤掉登记。
+                    val job = ExecJob(
+                        sessionId = sessionId,
+                        command = trimmed,
+                        stream = adb.openPtyStream(trimmed),
+                        timeoutMs = budget,
+                        onClosed = adb.trackActive(),
+                    )
                     synchronized(execLock) {
                         pruneExecSessions()
                         execSessions[sessionId] = job
@@ -930,6 +941,9 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
         const val EXIT_NOT_STARTED = -1
 
         /** 单条命令的超时区间：下限防误传 0 立刻掐断，上限防误传天文数字占住连接。 */
+        /** 终端重开时把链路接回来的预算。 */
+        const val RELINK_BUDGET_MS = 8_000L
+
         const val MIN_EXEC_TIMEOUT_MS = 1_000L
 
         /**

@@ -11,6 +11,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.InetSocketAddress
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -29,6 +30,78 @@ internal class AdbShellChannel(
     @Volatile
     var lastError: String? = null
         private set
+
+    /**
+     * 当前正占用链路的执行数：一次性 [exec] 与流式 [ExecJob] 都会登记。
+     *
+     * 只服务一个判断——[probe] 在有命令跑的时候必须让路：一条正在读写的流本身
+     * 就是链路活着的证据，此时再插一条探测命令，只会让探测和真正的长命令互相
+     * 抢时间，探超时了还会把好好的连接判死。
+     */
+    private val activeTracks = AtomicInteger(0)
+
+    /** 建链串行化：exec 的自愈与看门狗的心跳可能同时触发重连。 */
+    private val relinkLock = Any()
+
+    /** 登记一条即将开始占用链路的执行；返回撤销句柄，重复调用只生效一次。 */
+    fun trackActive(): () -> Unit {
+        activeTracks.incrementAndGet()
+        val released = AtomicBoolean(false)
+        return {
+            if (released.compareAndSet(false, true)) activeTracks.decrementAndGet()
+        }
+    }
+
+    /**
+     * 真的跑一条命令来确认链路可用。
+     *
+     * [status] 只读本端 socket 的状态，对端已经消失的半开连接照样是 `READY`；
+     * 换 Wi-Fi、锁屏省电、进程被系统冻结之后，最常见的失败形态就是这条「看起来
+     * 还连着、发出去没有回音」。这里发一条 `true`，拿不到退出帧就当场把这根
+     * 已经死掉的连接丢掉，让下一次 [exec] 重新建链。
+     */
+    fun probe(timeoutMs: Long = PROBE_TIMEOUT_MS): Boolean {
+        // 有命令正在跑就不探：那条流的读写本身就是心跳。
+        if (activeTracks.get() > 0) return true
+        if (status() != ShellStatus.READY) return false
+        val attempt = execOnce("true", timeoutMs, null)
+        if (attempt.result.exitCode == 0) return true
+        // 探测期间可能有命令开始跑：那条流本身说明链路是活的，别把好连接判死。
+        if (activeTracks.get() > 0) return true
+        Log.w(
+            TAG,
+            "probe failed exit=${attempt.result.exitCode} " +
+                "streamOpened=${attempt.streamOpened} " +
+                "err='${attempt.result.stderr.take(LOG_SNIPPET)}'",
+        )
+        dropStaleLink()
+        return false
+    }
+
+    /** 链路可用就返回 true，否则先悄悄重建一次——不配对、不弹通知。 */
+    fun ensureLinked(budgetMs: Long = DISCOVERY_TIMEOUT_MS): Boolean {
+        if (probe(PROBE_TIMEOUT_MS)) return true
+        return reconnectSilently(budgetMs)
+    }
+
+    /**
+     * 丢掉已经死掉的连接并重建。
+     *
+     * 必须先 [dropStaleLink]：库里的 `connect()` 在已连接时直接返回 false，
+     * 不清掉旧 socket 就永远连不上新的。
+     */
+    private fun reconnectSilently(budgetMs: Long): Boolean = synchronized(relinkLock) {
+        // 命令执行线程（exec）与心跳线程（linkExecutor）都会走到这里：
+        // 库里的 connect() 不是为并发建链设计的，同一时刻只允许一轮。
+        dropStaleLink()
+        runCatching { connectDiscovered(budgetMs) }.getOrDefault(false)
+    }
+
+    /** 丢掉本地这根连接（磁盘凭据不动），顺带把缓存的 uid 复位。 */
+    private fun dropStaleLink() {
+        manager.disconnectQuietly()
+        identity = UNKNOWN_UID
+    }
 
     override fun status(): ShellStatus =
         if (runCatching { manager.isConnected }.getOrDefault(false)) {
@@ -123,10 +196,64 @@ internal class AdbShellChannel(
         identity = UNKNOWN_UID
     }
 
+    /**
+     * 执行一条命令，链路掉了就自己接回来。
+     *
+     * 三层处理，全部只在「命令确实没跑起来」时才动手：
+     * 1. socket 层已经断开（[status] 非 READY）→ 先静默重连，再执行；
+     * 2. 开流阶段就失败（[Attempt.streamOpened] 为 false）→ 说明这条连接已经死了，
+     *    重连后**重试一次**。重试是安全的：流都没开出来，命令一个字节都没跑；
+     * 3. 命令跑起来了（哪怕最后没拿到退出帧）→ 绝不重试，避免把有副作用的命令
+     *    执行两遍。
+     */
     override fun exec(command: String, timeoutMs: Long, stdin: ByteArray?): ShellResult {
+        val release = trackActive()
+        try {
+            if (status() != ShellStatus.READY && !reconnectSilently(RECONNECT_BUDGET_MS)) {
+                return notStarted("channel not ready")
+            }
+
+            val first = execOnce(command, timeoutMs, stdin)
+            if (!shouldRetryAfterDrop(first, timeoutMs)) return first.result
+
+            Log.w(
+                TAG,
+                "exec never opened its stream, reconnecting once " +
+                    "(err='${first.result.stderr.take(LOG_SNIPPET)}')",
+            )
+            if (!reconnectSilently(RECONNECT_BUDGET_MS)) return first.result
+            return execOnce(command, timeoutMs, stdin).result
+        } finally {
+            release()
+        }
+    }
+
+    /**
+     * 这一次失败是不是「连接已经死了」造成的。
+     *
+     * 判据要严：只有开流之前就失败（一个字节都没跑）才允许重试；超时、以及任何
+     * 已经读到输出的情况一律不重试——那些情况命令已经作用到设备上了。
+     */
+    private fun shouldRetryAfterDrop(attempt: Attempt, timeoutMs: Long): Boolean {
+        if (attempt.streamOpened) return false
+        if (attempt.result.timedOut) return false
+        if (attempt.result.exitCode != ShellProtocol.EXIT_NOT_STARTED) return false
+        if (attempt.result.durationMs > RETRY_FAST_FAILURE_MS) return false
+        // 超时预算太短时重连会把调用方本来就不宽裕的时间吃光，不值得。
+        return timeoutMs == 0L || timeoutMs >= MIN_RETRY_TIMEOUT_MS
+    }
+
+    private fun notStarted(reason: String): ShellResult =
+        ShellResult(ShellProtocol.EXIT_NOT_STARTED, "", reason, 0L, false)
+
+    /** 一次执行的结果，外加「流有没有开出来」——重试判据就看它。 */
+    private data class Attempt(val result: ShellResult, val streamOpened: Boolean)
+
+    /** 执行一次，不做任何重连；重连逻辑全部收敛在 [exec]。 */
+    private fun execOnce(command: String, timeoutMs: Long, stdin: ByteArray?): Attempt {
         val startedAt = SystemClock.elapsedRealtime()
         if (status() != ShellStatus.READY) {
-            return ShellResult(ShellProtocol.EXIT_NOT_STARTED, "", "channel not ready", 0L, false)
+            return Attempt(notStarted("channel not ready"), false)
         }
 
         val out = ByteArrayOutputStream()
@@ -171,13 +298,18 @@ internal class AdbShellChannel(
         val durationMs = SystemClock.elapsedRealtime() - startedAt
 
         if (timedOut) {
-            return ShellResult(
-                exitCode = exitCode.get(),
-                stdout = outText,
-                stderr = listOfNotNull(errText.takeIf { it.isNotEmpty() }, "timeout ${timeoutMs}ms")
-                    .joinToString("\n"),
-                durationMs = durationMs,
-                timedOut = true,
+            return Attempt(
+                ShellResult(
+                    exitCode = exitCode.get(),
+                    stdout = outText,
+                    stderr = listOfNotNull(
+                        errText.takeIf { it.isNotEmpty() },
+                        "timeout ${timeoutMs}ms",
+                    ).joinToString("\n"),
+                    durationMs = durationMs,
+                    timedOut = true,
+                ),
+                streamOpened = streamRef.get() != null,
             )
         }
 
@@ -194,10 +326,16 @@ internal class AdbShellChannel(
                 "exec missing exit frame failure=${failure.get() ?: "-"} " +
                     "out='${outText.take(LOG_SNIPPET)}' err='${errText.take(LOG_SNIPPET)}'",
             )
-            return ShellResult(ShellProtocol.EXIT_NOT_STARTED, outText, notes, durationMs, false)
+            return Attempt(
+                ShellResult(ShellProtocol.EXIT_NOT_STARTED, outText, notes, durationMs, false),
+                streamOpened = streamRef.get() != null,
+            )
         }
 
-        return ShellResult(code, outText, errText, durationMs, false)
+        return Attempt(
+            ShellResult(code, outText, errText, durationMs, false),
+            streamOpened = streamRef.get() != null,
+        )
     }
 
     /**
@@ -333,7 +471,7 @@ internal class AdbShellChannel(
 
     /** 取身份：`id -u` 是 shell 用户 2000、root 模式 0。 */
     private fun probeIdentity(): Long {
-        val result = exec("id -u", ID_TIMEOUT_MS)
+        val result = execOnce("id -u", ID_TIMEOUT_MS, null).result
         val uid = result.stdout.trim().toLongOrNull() ?: UNKNOWN_UID
         if (uid == UNKNOWN_UID) {
             // 连接已建立但取不到身份，说明 shell 流能开、命令却没回显，
@@ -367,5 +505,17 @@ internal class AdbShellChannel(
 
         /** mDNS 发现 `adb-tls-connect` 的等待上限。 */
         const val DISCOVERY_TIMEOUT_MS = 15_000L
+
+        /** 心跳探测的超时：一条 `true` 正常在几十毫秒内回来。 */
+        const val PROBE_TIMEOUT_MS = 4_000L
+
+        /** 命令执行途中静默重连的预算；只用来接回已经配对过的设备。 */
+        const val RECONNECT_BUDGET_MS = 6_000L
+
+        /** 开流失败后判定为「连接已死」的耗时上限，超过就按真超时处理。 */
+        const val RETRY_FAST_FAILURE_MS = 1_500L
+
+        /** 低于这个预算的命令不重试：重连会把调用方的时间吃光。 */
+        const val MIN_RETRY_TIMEOUT_MS = 3_000L
     }
 }
