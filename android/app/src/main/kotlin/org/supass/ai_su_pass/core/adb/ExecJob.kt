@@ -36,13 +36,6 @@ internal class ExecJob(
     val command: String,
     private val stream: AdbStream,
     private val timeoutMs: Long,
-    /**
-     * 流关闭时回调一次。
-     *
-     * 持有方用它撤掉「这条会话还占着链路」的登记：会话活着的时候心跳探测要让路，
-     * 会话一收摊就恢复探测。
-     */
-    private val onClosed: () -> Unit = {},
 ) {
 
     private val startedAt = SystemClock.elapsedRealtime()
@@ -349,8 +342,6 @@ internal class ExecJob(
         // 关流同时踢醒还卡在 write 上的 stdin 任务。
         runCatching { stream.close() }
         stdinExecutor.shutdownNow()
-        // 登记必须撤掉，否则心跳探测会被这条已经结束的会话永久挡住。
-        runCatching { onClosed() }
     }
 
     /** 追加输出；超上限时丢最老的字节并记账。 */

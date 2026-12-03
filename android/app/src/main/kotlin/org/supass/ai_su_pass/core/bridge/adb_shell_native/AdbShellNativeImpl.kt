@@ -358,14 +358,11 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
                     val sessionId = "exec-${++execSeq}"
                     // 流式会话一律走 pty：界面就是终端，需要回显、行编辑、SIGINT、
                     // 窗口尺寸与 ANSI 控制序列。一次性 exec() 仍留在 raw（见 ShellProtocol）。
-                    // 会话活着期间登记占用：心跳探测要给正在跑的流让路，
-                    // 流一关（自然退出 / 超时 / 取消）由 onClosed 撤掉登记。
                     val job = ExecJob(
                         sessionId = sessionId,
                         command = trimmed,
                         stream = adb.openPtyStream(trimmed),
                         timeoutMs = budget,
-                        onClosed = adb.trackActive(),
                     )
                     synchronized(execLock) {
                         pruneExecSessions()

@@ -32,23 +32,34 @@ internal class AdbShellChannel(
         private set
 
     /**
-     * 当前正占用链路的执行数：一次性 [exec] 与流式 [ExecJob] 都会登记。
+     * 正在跑的一次性 [exec] 数量。
      *
-     * 只服务一个判断——[probe] 在有命令跑的时候必须让路：一条正在读写的流本身
-     * 就是链路活着的证据，此时再插一条探测命令，只会让探测和真正的长命令互相
-     * 抢时间，探超时了还会把好好的连接判死。
+     * 只服务一个判断——[probe] 在命令执行中要让路：那条命令的读写本身就是链路
+     * 活着的证据，此时插一条探测只会两边抢时间。
+     *
+     * 流式会话（[ExecJob]，终端）**不**计入这里：pty 会话可以挂很久，而它的读
+     * 线程卡在 `read` 上时，连接早就半死了也收不到任何事件。把长会话当作「链路
+     * 活着」的证据，等于让心跳永远失效，症状是界面显示已连接、每条命令都报
+     * 「通道未连接」。
      */
-    private val activeTracks = AtomicInteger(0)
+    private val activeExecs = AtomicInteger(0)
 
     /** 建链串行化：exec 的自愈与看门狗的心跳可能同时触发重连。 */
     private val relinkLock = Any()
 
-    /** 登记一条即将开始占用链路的执行；返回撤销句柄，重复调用只生效一次。 */
-    fun trackActive(): () -> Unit {
-        activeTracks.incrementAndGet()
+    /** 最近一次自愈重连的时间与结果，用来给连续失败加冷却。 */
+    @Volatile
+    private var lastRelinkAt = 0L
+
+    @Volatile
+    private var lastRelinkFailed = false
+
+    /** 登记一条即将执行的一次性命令；返回撤销句柄，重复调用只生效一次。 */
+    fun trackExec(): () -> Unit {
+        activeExecs.incrementAndGet()
         val released = AtomicBoolean(false)
         return {
-            if (released.compareAndSet(false, true)) activeTracks.decrementAndGet()
+            if (released.compareAndSet(false, true)) activeExecs.decrementAndGet()
         }
     }
 
@@ -61,27 +72,55 @@ internal class AdbShellChannel(
      * 已经死掉的连接丢掉，让下一次 [exec] 重新建链。
      */
     fun probe(timeoutMs: Long = PROBE_TIMEOUT_MS): Boolean {
-        // 有命令正在跑就不探：那条流的读写本身就是心跳。
-        if (activeTracks.get() > 0) return true
+        // 有一次性命令正在跑就不探：那条流的读写本身就是心跳。
+        // 流式会话不在此列，见 [activeExecs] 的说明。
+        if (activeExecs.get() > 0) return true
         if (status() != ShellStatus.READY) return false
+        if (attemptProbe(timeoutMs)) return true
+        // 单次失败可能只是设备忙：再用更宽的窗口确认一次，别把好连接判死。
+        if (attemptProbe(PROBE_RETRY_TIMEOUT_MS)) return true
+        if (activeExecs.get() > 0) return true
+        Log.w(TAG, "probe failed twice, treating the link as dead")
+        dropStaleLink()
+        return false
+    }
+
+    /** 发一条 `true` 验证链路；退出码为 0 才算可用。 */
+    private fun attemptProbe(timeoutMs: Long): Boolean {
         val attempt = execOnce("true", timeoutMs, null)
         if (attempt.result.exitCode == 0) return true
-        // 探测期间可能有命令开始跑：那条流本身说明链路是活的，别把好连接判死。
-        if (activeTracks.get() > 0) return true
         Log.w(
             TAG,
-            "probe failed exit=${attempt.result.exitCode} " +
+            "probe attempt failed exit=${attempt.result.exitCode} " +
                 "streamOpened=${attempt.streamOpened} " +
                 "err='${attempt.result.stderr.take(LOG_SNIPPET)}'",
         )
-        dropStaleLink()
         return false
     }
 
     /** 链路可用就返回 true，否则先悄悄重建一次——不配对、不弹通知。 */
     fun ensureLinked(budgetMs: Long = DISCOVERY_TIMEOUT_MS): Boolean {
         if (probe(PROBE_TIMEOUT_MS)) return true
-        return reconnectSilently(budgetMs)
+        return relinkWithCooldown(budgetMs)
+    }
+
+    /**
+     * 带冷却的自愈重连。
+     *
+     * 链路断着的时候，提权预检、聊天工具、终端会连着发好几条命令；每条都独立
+     * 去重建一次链路，就会把「掉线」拖成「卡半分钟没反应」。一分钟内的连续失败
+     * 只保留一次真正的尝试，其余直接失败返回，让上层立刻看到「没连上」。
+     */
+    private fun relinkWithCooldown(budgetMs: Long): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        if (lastRelinkFailed && now - lastRelinkAt < RELINK_COOLDOWN_MS) {
+            Log.d(TAG, "relink skipped: cooling down after a failed attempt")
+            return false
+        }
+        val linked = reconnectSilently(budgetMs)
+        lastRelinkAt = SystemClock.elapsedRealtime()
+        lastRelinkFailed = !linked
+        return linked
     }
 
     /**
@@ -162,25 +201,34 @@ internal class AdbShellChannel(
      */
     fun connectDiscovered(timeoutMs: Long = DISCOVERY_TIMEOUT_MS): Boolean {
         lastError = null
+        // 预算是调用方的，不能自己砍死：配对刚成功那一步给的就是 15 秒，
+        // 早期版本把它切成 6 秒，慢设备上 mDNS 还没解析完就被判失败。
+        val budget = timeoutMs.coerceAtLeast(MIN_DISCOVERY_BUDGET_MS)
+        val deadline = SystemClock.elapsedRealtime() + budget
+
+        // 每一段都用「还剩多少」作为上限，避免三个阶段各自满额超时。
+        fun remaining(): Long =
+            (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(MIN_PHASE_BUDGET_MS)
 
         // 1. 上次建链成功的地址：绝大多数重连都停在这一步。
+        //    先做一次短超时的 TCP 可达性探测：地址过期（换了 Wi-Fi、端口变了）时
+        //    直接跳过，别让库的 15 秒连接超时白等一轮。
         if (history.hasRememberedEndpoint &&
+            manager.canReach(history.lastHost, history.lastPort, REACH_TIMEOUT_MS) &&
             linkWith(history.lastHost, history.lastPort, remember = false)
         ) {
             return true
         }
 
         // 2. 自己发现连接端点：拿得到地址，才能把它记下来给下次用。
-        val discovered = runCatching {
-            manager.discoverConnectEndpoint(minOf(timeoutMs, DISCOVERY_CAP_MS))
-        }.getOrNull()
+        val discovered = runCatching { manager.discoverConnectEndpoint(remaining()) }.getOrNull()
         if (discovered != null && linkWith(discovered.hostString, discovered.port, remember = true)) {
             return true
         }
 
         // 3. 兜底：库自己的发现 + TLS。个别 ROM 的 NsdManager 只对库那种调用方式返回结果，
         //    走到这里说明前面的自发现没拿到端点，不能直接放弃。
-        val linked = runCatching { manager.connectDiscovered(minOf(timeoutMs, LIB_FALLBACK_MS)) }
+        val linked = runCatching { manager.connectDiscovered(remaining()) }
             .onFailure { lastError = it.javaClass.simpleName }
             .getOrDefault(false)
         if (!linked) {
@@ -205,7 +253,8 @@ internal class AdbShellChannel(
     private fun linkWith(host: String, port: Int, remember: Boolean): Boolean {
         val startedAt = SystemClock.elapsedRealtime()
         // 上一轮失败可能留下半开连接：库在「已连接」时直接返回 false，不清掉就永远连不上。
-        manager.disconnectQuietly()
+        // 没有连接时不动手，免得把别处刚建好的链路顺手掐掉。
+        if (runCatching { manager.isConnected }.getOrDefault(false)) manager.disconnectQuietly()
         val linked = runCatching { manager.connectDevice(host, port) }
             .onFailure { lastError = it.javaClass.simpleName }
             .getOrDefault(false)
@@ -221,13 +270,17 @@ internal class AdbShellChannel(
         return afterLinked(host.takeIf { remember } ?: "", port.takeIf { remember } ?: 0)
     }
 
-    /** 建链之后的固定动作：取身份、记历史；拿不到身份就算没连上。 */
+    /**
+     * 建链之后的固定动作：取身份、记历史。
+     *
+     * 取不到身份**不拆链路**：TLS 已经建成、设备也信任本机，`id -u` 没回来多半只是
+     * 设备正忙或 adbd 刚起来慢一拍。拆掉它反而把一次可用连接变成「连接失败」，
+     * 真正的死活交给下一条命令与心跳去验证。
+     */
     private fun afterLinked(host: String, port: Int): Boolean {
         identity = probeIdentity()
         if (identity <= 0L) {
-            Log.w(TAG, "linked but identity probe failed, dropping")
-            manager.disconnectQuietly()
-            return false
+            Log.w(TAG, "linked but identity probe failed, keeping the link")
         }
         history.markConnected(host, port)
         return true
@@ -255,9 +308,9 @@ internal class AdbShellChannel(
      *    执行两遍。
      */
     override fun exec(command: String, timeoutMs: Long, stdin: ByteArray?): ShellResult {
-        val release = trackActive()
+        val release = trackExec()
         try {
-            if (status() != ShellStatus.READY && !reconnectSilently(RECONNECT_BUDGET_MS)) {
+            if (status() != ShellStatus.READY && !relinkWithCooldown(RECONNECT_BUDGET_MS)) {
                 return notStarted("channel not ready")
             }
 
@@ -269,7 +322,7 @@ internal class AdbShellChannel(
                 "exec never opened its stream, reconnecting once " +
                     "(err='${first.result.stderr.take(LOG_SNIPPET)}')",
             )
-            if (!reconnectSilently(RECONNECT_BUDGET_MS)) return first.result
+            if (!relinkWithCooldown(RECONNECT_BUDGET_MS)) return first.result
             return execOnce(command, timeoutMs, stdin).result
         } finally {
             release()
@@ -554,14 +607,17 @@ internal class AdbShellChannel(
         /** mDNS 发现 `adb-tls-connect` 的等待上限。 */
         const val DISCOVERY_TIMEOUT_MS = 15_000L
 
-        /** 自己发现连接端点的上限：端点存在时通常一两秒就解析出来。 */
-        const val DISCOVERY_CAP_MS = 6_000L
+        /** 建链预算的下限，防止调用方传 0 或极小值把三段发现卡死。 */
+        const val MIN_DISCOVERY_BUDGET_MS = 3_000L
 
-        /** 库兜底连接的上限，避免整条重连链路拖太久。 */
-        const val LIB_FALLBACK_MS = 4_000L
+        /** 每段发现至少留这么多，否则最后一段会被前面耗光。 */
+        const val MIN_PHASE_BUDGET_MS = 1_500L
 
         /** 心跳探测的超时：一条 `true` 正常在几十毫秒内回来。 */
         const val PROBE_TIMEOUT_MS = 4_000L
+
+        /** 探测失败后的确认窗口，比第一次宽。 */
+        const val PROBE_RETRY_TIMEOUT_MS = 6_000L
 
         /** 命令执行途中静默重连的预算；只用来接回已经配对过的设备。 */
         const val RECONNECT_BUDGET_MS = 6_000L
@@ -571,5 +627,11 @@ internal class AdbShellChannel(
 
         /** 低于这个预算的命令不重试：重连会把调用方的时间吃光。 */
         const val MIN_RETRY_TIMEOUT_MS = 3_000L
+
+        /** 连续自愈失败的冷却窗口，防止一串命令各等一轮重连。 */
+        const val RELINK_COOLDOWN_MS = 10_000L
+
+        /** 复用记住的地址前的可达性探测上限，过期地址要在这一步露馅。 */
+        const val REACH_TIMEOUT_MS = 1_500
     }
 }
