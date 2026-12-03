@@ -135,6 +135,22 @@ internal class AdbConnectionManager(
      *
      * @return 已发现的端点；超时或发现失败返回 null，由调用方决定兜底策略。
      */
+    /**
+     * 一次性发现 `adb-tls-connect` 端点（真正的连接端口）。
+     *
+     * 自己发现而不是交给库的 `connectTls`：库只回一个布尔值，拿不到「连的是哪个
+     * 地址」，也就没法把它记下来给下次直接用。
+     */
+    fun discoverConnectEndpoint(timeoutMs: Long): InetSocketAddress? {
+        val discovery = EndpointDiscovery(appContext, AdbMdns.SERVICE_TYPE_TLS_CONNECT)
+        return try {
+            discovery.start()
+            discovery.await(timeoutMs)
+        } finally {
+            discovery.close()
+        }
+    }
+
     fun discoverPairingEndpoint(timeoutMs: Long): InetSocketAddress? {
         val discovery = startPairingDiscovery()
         return try {
@@ -210,7 +226,10 @@ internal class AdbConnectionManager(
  * `onResolveFailed` 全是空实现，不自己记下来，上层就只知道「没找到」，
  * 无法区分「配对对话框没开」和「本机 mDNS 挂了」。
  */
-internal class PairingDiscovery(context: Context) : AutoCloseable {
+internal open class EndpointDiscovery(
+    context: Context,
+    private val serviceType: String,
+) : AutoCloseable {
 
     private val latest = AtomicReference<InetSocketAddress?>(null)
 
@@ -243,7 +262,7 @@ internal class PairingDiscovery(context: Context) : AutoCloseable {
         }
     }
 
-    private val mdns = AdbMdns(context.applicationContext, AdbMdns.SERVICE_TYPE_TLS_PAIRING, listener)
+    private val mdns = AdbMdns(context.applicationContext, serviceType, listener)
 
     /** 已发现的最新端点；尚未发现时为 `null`，可随时无锁读取。 */
     val endpoint: InetSocketAddress? get() = latest.get()
@@ -251,7 +270,7 @@ internal class PairingDiscovery(context: Context) : AutoCloseable {
     /** 开始发现；系统 mDNS 直接抛异常时记原因，等待方读到 [error] 会立即返回。 */
     fun start() {
         try {
-            Log.i(TAG, "mdns start _adb-tls-pairing._tcp")
+            Log.i(TAG, "mdns start $serviceType")
             mdns.start()
         } catch (t: Throwable) {
             // 部分 ROM 的 NsdManager 会直接抛；发现失败按「没有端点」处理，不是致命错误。
@@ -310,3 +329,7 @@ internal class PairingDiscovery(context: Context) : AutoCloseable {
         const val DISCOVERY_INTERRUPTED = "discoveryInterrupted"
     }
 }
+
+/** `_adb-tls-pairing._tcp` 的持续发现：配对码会话用这条。 */
+internal class PairingDiscovery(context: Context) :
+    EndpointDiscovery(context, AdbMdns.SERVICE_TYPE_TLS_PAIRING)

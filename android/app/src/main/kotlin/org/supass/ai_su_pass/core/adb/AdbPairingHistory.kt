@@ -24,14 +24,33 @@ internal class AdbPairingHistory(context: Context) {
     /** 最近一次建链成功的时间戳（`System.currentTimeMillis()`）；0 表示从未。 */
     val lastLinkedAt: Long get() = prefs.getLong(KEY_LAST_LINKED_AT, 0L)
 
+    /**
+     * 最近一次建链成功用过的端点。
+     *
+     * 无线调试的连接端口在重启或重新开关前不会变，所以「上次连的是哪个地址」
+     * 是一条能直接复用的线索：先连它，连不上再去 mDNS 发现，绝大多数重连就不必
+     * 等一轮发现（发现本身要 1-15 秒）。
+     */
+    val lastHost: String get() = prefs.getString(KEY_LAST_HOST, "").orEmpty()
+
+    /** 最近一次建链成功用过的端口；`0` 表示没有记录。 */
+    val lastPort: Int get() = prefs.getInt(KEY_LAST_PORT, 0)
+
+    /** 是否有可复用的端点。 */
+    val hasRememberedEndpoint: Boolean get() = lastHost.isNotEmpty() && lastPort > 0
+
     /** 记录一次成功建链。只在 uid 有效时调用。 */
-    fun markConnected() {
+    fun markConnected(host: String = "", port: Int = 0) {
         val now = System.currentTimeMillis()
-        prefs.edit()
-            .putBoolean(KEY_EVER_CONNECTED, true)
-            .putLong(KEY_LAST_LINKED_AT, now)
-            .apply()
-        Log.i(TAG, "markConnected everConnected=true at=$now")
+        prefs.edit().apply {
+            putBoolean(KEY_EVER_CONNECTED, true)
+            putLong(KEY_LAST_LINKED_AT, now)
+            if (host.isNotEmpty() && port > 0) {
+                putString(KEY_LAST_HOST, host)
+                putInt(KEY_LAST_PORT, port)
+            }
+        }.apply()
+        Log.i(TAG, "markConnected everConnected=true at=$now endpoint=$host:$port")
     }
 
     /** 设备端撤销授权后调用：必须重新配对，历史不再成立。 */
@@ -39,6 +58,8 @@ internal class AdbPairingHistory(context: Context) {
         prefs.edit()
             .putBoolean(KEY_EVER_CONNECTED, false)
             .remove(KEY_LAST_LINKED_AT)
+            .remove(KEY_LAST_HOST)
+            .remove(KEY_LAST_PORT)
             .apply()
         Log.w(TAG, "markRevoked everConnected=false")
     }
@@ -48,5 +69,7 @@ internal class AdbPairingHistory(context: Context) {
         const val PREFS_NAME = "adb_state"
         const val KEY_EVER_CONNECTED = "ever_connected"
         const val KEY_LAST_LINKED_AT = "last_linked_at"
+        const val KEY_LAST_HOST = "last_host"
+        const val KEY_LAST_PORT = "last_port"
     }
 }

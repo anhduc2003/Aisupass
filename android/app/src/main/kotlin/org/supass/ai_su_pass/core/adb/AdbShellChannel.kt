@@ -152,37 +152,85 @@ internal class AdbShellChannel(
             .getOrDefault(false)
     }
 
-    /** 配对后用 mDNS（`adb-tls-connect`）发现连接端点并建立 TLS 连接。 */
+    /**
+     * 建立连接，顺序是「上次连过的地址 → mDNS 发现 → 库自带发现」。
+     *
+     * 为什么要记住端点：无线调试的连接端口在设备重启或重新开关无线调试之前不会变，
+     * 而复用上次地址通常 1 秒内就能握手完成；交给库去发现则要等 mDNS 广播解析，
+     * 1 到 15 秒不等。重连是高频动作（心跳、掉线自愈、进终端页），这里省下的是用户
+     * 每次都要盯着的等待。
+     */
     fun connectDiscovered(timeoutMs: Long = DISCOVERY_TIMEOUT_MS): Boolean {
         lastError = null
-        return runCatching { manager.connectDiscovered(timeoutMs) }
+
+        // 1. 上次建链成功的地址：绝大多数重连都停在这一步。
+        if (history.hasRememberedEndpoint &&
+            linkWith(history.lastHost, history.lastPort, remember = false)
+        ) {
+            return true
+        }
+
+        // 2. 自己发现连接端点：拿得到地址，才能把它记下来给下次用。
+        val discovered = runCatching {
+            manager.discoverConnectEndpoint(minOf(timeoutMs, DISCOVERY_CAP_MS))
+        }.getOrNull()
+        if (discovered != null && linkWith(discovered.hostString, discovered.port, remember = true)) {
+            return true
+        }
+
+        // 3. 兜底：库自己的发现 + TLS。个别 ROM 的 NsdManager 只对库那种调用方式返回结果，
+        //    走到这里说明前面的自发现没拿到端点，不能直接放弃。
+        val linked = runCatching { manager.connectDiscovered(minOf(timeoutMs, LIB_FALLBACK_MS)) }
             .onFailure { lastError = it.javaClass.simpleName }
             .getOrDefault(false)
-            .also { linked ->
-                if (linked) {
-                    identity = probeIdentity()
-                    // 只有真正拿到身份才算建链成功：仅有 TLS 通不代表设备信任本机。
-                    if (identity > 0L) history.markConnected()
-                } else {
-                    onLinkFailure()
-                }
-            }
+        if (!linked) {
+            onLinkFailure()
+            return false
+        }
+        return afterLinked(host = "", port = 0)
     }
 
-    /** 已知连接端口时直接连接（无 mDNS）。 */
+    /** 已知地址时直接连接（没有 mDNS）。成功则把地址记下来。 */
     fun connectDirect(host: String, port: Int): Boolean {
         lastError = null
-        return runCatching { manager.connectDevice(host, port) }
+        return linkWith(host, port, remember = true)
+    }
+
+    /**
+     * 连一个具体地址，并确认设备真的信任本机。
+     *
+     * 只有 TLS 通不算成功：还要能开出 shell 拿到 uid，否则后续每条命令都会失败，
+     * 早失败才能让调用方换下一个地址。
+     */
+    private fun linkWith(host: String, port: Int, remember: Boolean): Boolean {
+        val startedAt = SystemClock.elapsedRealtime()
+        // 上一轮失败可能留下半开连接：库在「已连接」时直接返回 false，不清掉就永远连不上。
+        manager.disconnectQuietly()
+        val linked = runCatching { manager.connectDevice(host, port) }
             .onFailure { lastError = it.javaClass.simpleName }
             .getOrDefault(false)
-            .also { linked ->
-                if (linked) {
-                    identity = probeIdentity()
-                    if (identity > 0L) history.markConnected()
-                } else {
-                    onLinkFailure()
-                }
-            }
+        Log.i(
+            TAG,
+            "linkWith $host:$port -> $linked (${SystemClock.elapsedRealtime() - startedAt}ms) " +
+                "remember=$remember",
+        )
+        if (!linked) {
+            onLinkFailure()
+            return false
+        }
+        return afterLinked(host.takeIf { remember } ?: "", port.takeIf { remember } ?: 0)
+    }
+
+    /** 建链之后的固定动作：取身份、记历史；拿不到身份就算没连上。 */
+    private fun afterLinked(host: String, port: Int): Boolean {
+        identity = probeIdentity()
+        if (identity <= 0L) {
+            Log.w(TAG, "linked but identity probe failed, dropping")
+            manager.disconnectQuietly()
+            return false
+        }
+        history.markConnected(host, port)
+        return true
     }
 
     /** 判定是否为「设备撤销授权」；是则复位配对历史，下次必须重新配对。 */
@@ -505,6 +553,12 @@ internal class AdbShellChannel(
 
         /** mDNS 发现 `adb-tls-connect` 的等待上限。 */
         const val DISCOVERY_TIMEOUT_MS = 15_000L
+
+        /** 自己发现连接端点的上限：端点存在时通常一两秒就解析出来。 */
+        const val DISCOVERY_CAP_MS = 6_000L
+
+        /** 库兜底连接的上限，避免整条重连链路拖太久。 */
+        const val LIB_FALLBACK_MS = 4_000L
 
         /** 心跳探测的超时：一条 `true` 正常在几十毫秒内回来。 */
         const val PROBE_TIMEOUT_MS = 4_000L
