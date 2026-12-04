@@ -5143,5 +5143,122 @@
   "susfsRawUsage": "命令列表（help）",
   "@susfsRawUsage": {
     "description": "SusFS help 原文标题"
+  },
+  "fridaTitle": "Frida",
+  "@fridaTitle": {
+    "description": "Title of the Frida page and its settings entry."
+  },
+  "fridaEntrySubtitle": "管理 frida-server、运行 hook 脚本、查看日志",
+  "@fridaEntrySubtitle": {
+    "description": "Subtitle of the Frida entry in Settings."
+  },
+  "fridaRefresh": "刷新",
+  "@fridaRefresh": {
+    "description": "Button that re-probes the device for frida-server and frida-inject."
+  },
+  "fridaProbeFailed": "探测 Frida 失败：{error}",
+  "@fridaProbeFailed": {
+    "description": "Shown when probing the device for Frida binaries fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fridaAvailable": "frida-server 已就绪",
+  "@fridaAvailable": {
+    "description": "Status line when the frida-server binary was found on the device."
+  },
+  "fridaMissing": "未找到 frida-server",
+  "@fridaMissing": {
+    "description": "Status line when no frida-server binary exists on the device."
+  },
+  "fridaMissingHint": "把与设备架构匹配的 frida-server 放进 /data/local/tmp 并 chmod 755，再回到本页刷新。应用不会自动下载或内置二进制文件——以 root 运行的来路不明的二进制等于把手机交出去。",
+  "@fridaMissingHint": {
+    "description": "Instruction shown when frida-server is missing; explains why the app does not bundle it."
+  },
+  "fridaRunning": "运行中",
+  "@fridaRunning": {
+    "description": "Badge shown when the frida-server process is running."
+  },
+  "fridaStopped": "未运行",
+  "@fridaStopped": {
+    "description": "Badge shown when the frida-server process is not running."
+  },
+  "fridaStart": "启动",
+  "@fridaStart": {
+    "description": "Button that starts frida-server as root."
+  },
+  "fridaStop": "停止",
+  "@fridaStop": {
+    "description": "Button that stops the running frida-server process."
+  },
+  "fridaServerPath": "frida-server",
+  "@fridaServerPath": {
+    "description": "Label for the probed frida-server path."
+  },
+  "fridaVersion": "版本",
+  "@fridaVersion": {
+    "description": "Label for the frida-server version reported by the binary."
+  },
+  "fridaPid": "PID",
+  "@fridaPid": {
+    "description": "Label for the running frida-server process id."
+  },
+  "fridaInjectPath": "frida-inject",
+  "@fridaInjectPath": {
+    "description": "Label for the probed frida-inject path."
+  },
+  "fridaInjectMissing": "未找到 frida-inject，需要它才能把脚本注入目标进程。",
+  "@fridaInjectMissing": {
+    "description": "Shown when the script runner binary is missing on the device."
+  },
+  "fridaTarget": "目标包名 / 进程",
+  "@fridaTarget": {
+    "description": "Label of the field naming the app or process to hook."
+  },
+  "fridaScript": "脚本（.js）",
+  "@fridaScript": {
+    "description": "Label of the JavaScript editor that holds the Frida script."
+  },
+  "fridaTemplateJava": "Java 模板",
+  "@fridaTemplateJava": {
+    "description": "Button that loads the Java hook template into the editor."
+  },
+  "fridaTemplateNative": "Native 模板",
+  "@fridaTemplateNative": {
+    "description": "Button that loads the native hook template into the editor."
+  },
+  "fridaRun": "运行脚本",
+  "@fridaRun": {
+    "description": "Button that writes the script to the device and injects it into the target."
+  },
+  "fridaConfirmTitle": "确认执行",
+  "@fridaConfirmTitle": {
+    "description": "Title of the confirmation dialog shown before running Frida as root."
+  },
+  "fridaConfirmBody": "将以 root 身份启动 frida-server 或向目标进程注入脚本。仅在你拥有或获授权的应用上使用。",
+  "@fridaConfirmBody": {
+    "description": "Body of the confirmation dialog shown before running Frida as root."
+  },
+  "fridaOutput": "输出",
+  "@fridaOutput": {
+    "description": "Title of the box showing the raw output of the last Frida command."
+  },
+  "fridaLogs": "最近日志",
+  "@fridaLogs": {
+    "description": "Title of the box that shows recent frida-server/injection output."
+  },
+  "fridaLoadLogs": "获取日志",
+  "@fridaLoadLogs": {
+    "description": "Button that fetches recent Frida output from the device."
+  },
+  "fridaNeedTarget": "先填写包名或进程名。",
+  "@fridaNeedTarget": {
+    "description": "Validation message when the user taps run without a target."
+  },
+  "fridaScriptEmpty": "脚本还是空的。",
+  "@fridaScriptEmpty": {
+    "description": "Validation message when the user taps run with an empty script."
   }
 }

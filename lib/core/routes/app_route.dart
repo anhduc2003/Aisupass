@@ -6,6 +6,7 @@ import 'package:Aisupass/features/ai/presentation/pages/ai_config_edit_page.dart
 import 'package:Aisupass/features/ai/presentation/pages/ai_config_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_agents_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_page.dart';
+import 'package:Aisupass/features/frida/presentation/pages/frida_page.dart';
 import 'package:Aisupass/features/susfs/presentation/pages/susfs_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_skills_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/in_app_browser_page.dart';
@@ -31,6 +32,9 @@ class AppRoute {
 
   // SusFS 控制（root 隐藏）
   static const susfs = '/susfs';
+
+  // Frida 管理（hook 脚本）
+  static const frida = '/frida';
 
   // 技能与文档（拼进对话系统提示词）
   static const chatSkills = '/chatSkills';
@@ -137,6 +141,7 @@ final List<GoRoute> appRoutes = [
     builder: (context, state) => const ChatAgentsPage(),
   ),
   GoRoute(path: AppRoute.susfs, builder: (context, state) => const SusfsPage()),
+  GoRoute(path: AppRoute.frida, builder: (context, state) => const FridaPage()),
   GoRoute(
     path: AppRoute.aiConfig,
     builder: (context, state) => const AiConfigPage(),

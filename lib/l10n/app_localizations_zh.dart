@@ -4054,4 +4054,92 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get susfsRawUsage => '命令列表（help）';
+
+  @override
+  String get fridaTitle => 'Frida';
+
+  @override
+  String get fridaEntrySubtitle => '管理 frida-server、运行 hook 脚本、查看日志';
+
+  @override
+  String get fridaRefresh => '刷新';
+
+  @override
+  String fridaProbeFailed(String error) {
+    return '探测 Frida 失败：$error';
+  }
+
+  @override
+  String get fridaAvailable => 'frida-server 已就绪';
+
+  @override
+  String get fridaMissing => '未找到 frida-server';
+
+  @override
+  String get fridaMissingHint =>
+      '把与设备架构匹配的 frida-server 放进 /data/local/tmp 并 chmod 755，再回到本页刷新。应用不会自动下载或内置二进制文件——以 root 运行的来路不明的二进制等于把手机交出去。';
+
+  @override
+  String get fridaRunning => '运行中';
+
+  @override
+  String get fridaStopped => '未运行';
+
+  @override
+  String get fridaStart => '启动';
+
+  @override
+  String get fridaStop => '停止';
+
+  @override
+  String get fridaServerPath => 'frida-server';
+
+  @override
+  String get fridaVersion => '版本';
+
+  @override
+  String get fridaPid => 'PID';
+
+  @override
+  String get fridaInjectPath => 'frida-inject';
+
+  @override
+  String get fridaInjectMissing => '未找到 frida-inject，需要它才能把脚本注入目标进程。';
+
+  @override
+  String get fridaTarget => '目标包名 / 进程';
+
+  @override
+  String get fridaScript => '脚本（.js）';
+
+  @override
+  String get fridaTemplateJava => 'Java 模板';
+
+  @override
+  String get fridaTemplateNative => 'Native 模板';
+
+  @override
+  String get fridaRun => '运行脚本';
+
+  @override
+  String get fridaConfirmTitle => '确认执行';
+
+  @override
+  String get fridaConfirmBody =>
+      '将以 root 身份启动 frida-server 或向目标进程注入脚本。仅在你拥有或获授权的应用上使用。';
+
+  @override
+  String get fridaOutput => '输出';
+
+  @override
+  String get fridaLogs => '最近日志';
+
+  @override
+  String get fridaLoadLogs => '获取日志';
+
+  @override
+  String get fridaNeedTarget => '先填写包名或进程名。';
+
+  @override
+  String get fridaScriptEmpty => '脚本还是空的。';
 }

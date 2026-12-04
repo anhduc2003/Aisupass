@@ -4342,4 +4342,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get susfsRawUsage => 'Command list (help)';
+
+  @override
+  String get fridaTitle => 'Frida';
+
+  @override
+  String get fridaEntrySubtitle =>
+      'Manage frida-server, run hook scripts, read logs';
+
+  @override
+  String get fridaRefresh => 'Refresh';
+
+  @override
+  String fridaProbeFailed(String error) {
+    return 'Frida probe failed: $error';
+  }
+
+  @override
+  String get fridaAvailable => 'frida-server is ready';
+
+  @override
+  String get fridaMissing => 'frida-server not found';
+
+  @override
+  String get fridaMissingHint =>
+      'Copy a frida-server build that matches the device architecture into /data/local/tmp, chmod 755 it, then refresh this page. The app never downloads or bundles binaries: an unknown binary running as root is handing over the phone.';
+
+  @override
+  String get fridaRunning => 'Running';
+
+  @override
+  String get fridaStopped => 'Stopped';
+
+  @override
+  String get fridaStart => 'Start';
+
+  @override
+  String get fridaStop => 'Stop';
+
+  @override
+  String get fridaServerPath => 'frida-server';
+
+  @override
+  String get fridaVersion => 'Version';
+
+  @override
+  String get fridaPid => 'PID';
+
+  @override
+  String get fridaInjectPath => 'frida-inject';
+
+  @override
+  String get fridaInjectMissing =>
+      'frida-inject not found; it is required to inject a script into the target process.';
+
+  @override
+  String get fridaTarget => 'Target package / process';
+
+  @override
+  String get fridaScript => 'Script (.js)';
+
+  @override
+  String get fridaTemplateJava => 'Java template';
+
+  @override
+  String get fridaTemplateNative => 'Native template';
+
+  @override
+  String get fridaRun => 'Run script';
+
+  @override
+  String get fridaConfirmTitle => 'Confirm';
+
+  @override
+  String get fridaConfirmBody =>
+      'This starts frida-server as root or injects a script into the target process. Use it only on apps you own or are authorized to test.';
+
+  @override
+  String get fridaOutput => 'Output';
+
+  @override
+  String get fridaLogs => 'Recent logs';
+
+  @override
+  String get fridaLoadLogs => 'Load logs';
+
+  @override
+  String get fridaNeedTarget => 'Enter a package or process name first.';
+
+  @override
+  String get fridaScriptEmpty => 'The script is empty.';
 }

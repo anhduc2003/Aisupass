@@ -7515,6 +7515,174 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'命令列表（help）'**
   String get susfsRawUsage;
+
+  /// Title of the Frida page and its settings entry.
+  ///
+  /// In zh, this message translates to:
+  /// **'Frida'**
+  String get fridaTitle;
+
+  /// Subtitle of the Frida entry in Settings.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理 frida-server、运行 hook 脚本、查看日志'**
+  String get fridaEntrySubtitle;
+
+  /// Button that re-probes the device for frida-server and frida-inject.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新'**
+  String get fridaRefresh;
+
+  /// Shown when probing the device for Frida binaries fails.
+  ///
+  /// In zh, this message translates to:
+  /// **'探测 Frida 失败：{error}'**
+  String fridaProbeFailed(String error);
+
+  /// Status line when the frida-server binary was found on the device.
+  ///
+  /// In zh, this message translates to:
+  /// **'frida-server 已就绪'**
+  String get fridaAvailable;
+
+  /// Status line when no frida-server binary exists on the device.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到 frida-server'**
+  String get fridaMissing;
+
+  /// Instruction shown when frida-server is missing; explains why the app does not bundle it.
+  ///
+  /// In zh, this message translates to:
+  /// **'把与设备架构匹配的 frida-server 放进 /data/local/tmp 并 chmod 755，再回到本页刷新。应用不会自动下载或内置二进制文件——以 root 运行的来路不明的二进制等于把手机交出去。'**
+  String get fridaMissingHint;
+
+  /// Badge shown when the frida-server process is running.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行中'**
+  String get fridaRunning;
+
+  /// Badge shown when the frida-server process is not running.
+  ///
+  /// In zh, this message translates to:
+  /// **'未运行'**
+  String get fridaStopped;
+
+  /// Button that starts frida-server as root.
+  ///
+  /// In zh, this message translates to:
+  /// **'启动'**
+  String get fridaStart;
+
+  /// Button that stops the running frida-server process.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止'**
+  String get fridaStop;
+
+  /// Label for the probed frida-server path.
+  ///
+  /// In zh, this message translates to:
+  /// **'frida-server'**
+  String get fridaServerPath;
+
+  /// Label for the frida-server version reported by the binary.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本'**
+  String get fridaVersion;
+
+  /// Label for the running frida-server process id.
+  ///
+  /// In zh, this message translates to:
+  /// **'PID'**
+  String get fridaPid;
+
+  /// Label for the probed frida-inject path.
+  ///
+  /// In zh, this message translates to:
+  /// **'frida-inject'**
+  String get fridaInjectPath;
+
+  /// Shown when the script runner binary is missing on the device.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到 frida-inject，需要它才能把脚本注入目标进程。'**
+  String get fridaInjectMissing;
+
+  /// Label of the field naming the app or process to hook.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标包名 / 进程'**
+  String get fridaTarget;
+
+  /// Label of the JavaScript editor that holds the Frida script.
+  ///
+  /// In zh, this message translates to:
+  /// **'脚本（.js）'**
+  String get fridaScript;
+
+  /// Button that loads the Java hook template into the editor.
+  ///
+  /// In zh, this message translates to:
+  /// **'Java 模板'**
+  String get fridaTemplateJava;
+
+  /// Button that loads the native hook template into the editor.
+  ///
+  /// In zh, this message translates to:
+  /// **'Native 模板'**
+  String get fridaTemplateNative;
+
+  /// Button that writes the script to the device and injects it into the target.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行脚本'**
+  String get fridaRun;
+
+  /// Title of the confirmation dialog shown before running Frida as root.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认执行'**
+  String get fridaConfirmTitle;
+
+  /// Body of the confirmation dialog shown before running Frida as root.
+  ///
+  /// In zh, this message translates to:
+  /// **'将以 root 身份启动 frida-server 或向目标进程注入脚本。仅在你拥有或获授权的应用上使用。'**
+  String get fridaConfirmBody;
+
+  /// Title of the box showing the raw output of the last Frida command.
+  ///
+  /// In zh, this message translates to:
+  /// **'输出'**
+  String get fridaOutput;
+
+  /// Title of the box that shows recent frida-server/injection output.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近日志'**
+  String get fridaLogs;
+
+  /// Button that fetches recent Frida output from the device.
+  ///
+  /// In zh, this message translates to:
+  /// **'获取日志'**
+  String get fridaLoadLogs;
+
+  /// Validation message when the user taps run without a target.
+  ///
+  /// In zh, this message translates to:
+  /// **'先填写包名或进程名。'**
+  String get fridaNeedTarget;
+
+  /// Validation message when the user taps run with an empty script.
+  ///
+  /// In zh, this message translates to:
+  /// **'脚本还是空的。'**
+  String get fridaScriptEmpty;
 }
 
 class _AppLocalizationsDelegate

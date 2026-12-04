@@ -4361,4 +4361,94 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get susfsRawUsage => 'Danh sách lệnh (help)';
+
+  @override
+  String get fridaTitle => 'Frida';
+
+  @override
+  String get fridaEntrySubtitle =>
+      'Quản lý frida-server, chạy script hook, xem log';
+
+  @override
+  String get fridaRefresh => 'Làm mới';
+
+  @override
+  String fridaProbeFailed(String error) {
+    return 'Không dò được Frida: $error';
+  }
+
+  @override
+  String get fridaAvailable => 'frida-server đã sẵn sàng';
+
+  @override
+  String get fridaMissing => 'Không thấy frida-server';
+
+  @override
+  String get fridaMissingHint =>
+      'Chép frida-server đúng kiến trúc máy vào /data/local/tmp, chmod 755 rồi quay lại trang này làm mới. Ứng dụng không tự tải hay đóng gói binary: một binary lạ chạy bằng root là trao cả máy cho người khác.';
+
+  @override
+  String get fridaRunning => 'Đang chạy';
+
+  @override
+  String get fridaStopped => 'Chưa chạy';
+
+  @override
+  String get fridaStart => 'Khởi động';
+
+  @override
+  String get fridaStop => 'Dừng';
+
+  @override
+  String get fridaServerPath => 'frida-server';
+
+  @override
+  String get fridaVersion => 'Phiên bản';
+
+  @override
+  String get fridaPid => 'PID';
+
+  @override
+  String get fridaInjectPath => 'frida-inject';
+
+  @override
+  String get fridaInjectMissing =>
+      'Không thấy frida-inject, cần nó để tiêm script vào tiến trình đích.';
+
+  @override
+  String get fridaTarget => 'Gói / tiến trình đích';
+
+  @override
+  String get fridaScript => 'Script (.js)';
+
+  @override
+  String get fridaTemplateJava => 'Mẫu Java';
+
+  @override
+  String get fridaTemplateNative => 'Mẫu native';
+
+  @override
+  String get fridaRun => 'Chạy script';
+
+  @override
+  String get fridaConfirmTitle => 'Xác nhận chạy';
+
+  @override
+  String get fridaConfirmBody =>
+      'Thao tác này khởi động frida-server bằng root hoặc tiêm script vào tiến trình đích. Chỉ dùng trên ứng dụng bạn sở hữu hoặc được phép kiểm thử.';
+
+  @override
+  String get fridaOutput => 'Kết quả';
+
+  @override
+  String get fridaLogs => 'Log gần đây';
+
+  @override
+  String get fridaLoadLogs => 'Lấy log';
+
+  @override
+  String get fridaNeedTarget => 'Nhập tên gói hoặc tiến trình trước.';
+
+  @override
+  String get fridaScriptEmpty => 'Script đang trống.';
 }
