@@ -10,6 +10,7 @@ import 'package:Aisupass/common/widgets/app_theme_mode_switch.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/ai/presentation/widgets/ai_config_entry.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat_agents_entry.dart';
+import 'package:Aisupass/features/susfs/presentation/widgets/susfs_entry.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat_skills_entry.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/dirty_frag_boot_switch.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/ghost_key_setting_section.dart';
@@ -71,6 +72,11 @@ class SettingTab extends HookWidget {
         AppSettingsSection(
           title: context.l10n.settingsGhostKeySection,
           children: const <Widget>[GhostKeySettingSection()],
+        ),
+        SizedBox(height: 20.h),
+        AppSettingsSection(
+          title: context.l10n.susfsSectionTitle,
+          children: const <Widget>[SusfsEntry()],
         ),
         SizedBox(height: 20.h),
         AppSettingsSection(

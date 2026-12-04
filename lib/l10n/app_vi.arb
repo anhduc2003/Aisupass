@@ -1973,5 +1973,53 @@
   "chatAgentsAddBuiltin": "Agent có sẵn",
   "chatAgentsAddBuiltinHint": "ReAct, sửa lỗi, kiểm tra máy, nghiên cứu",
   "chatSkillKindAgent": "Agent",
-  "chatAgentsComposerTooltip": "Chọn agent"
+  "chatAgentsComposerTooltip": "Chọn agent",
+  "susfsTitle": "SusFS",
+  "susfsSectionTitle": "Công cụ ROOT",
+  "susfsEntrySubtitle": "Xem và điều khiển susfs",
+  "susfsRefresh": "Làm mới",
+  "susfsProbeFailed": "Đọc thất bại: {error}",
+  "@susfsProbeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "susfsAvailable": "SusFS đã sẵn sàng",
+  "susfsUnavailable": "Không thấy SusFS",
+  "susfsProbeError": "Kênh lệnh chưa sẵn sàng",
+  "susfsEnabled": "Đang bật",
+  "susfsDisabled": "Đang tắt",
+  "susfsBinary": "ksu_susfs",
+  "susfsKernelVersion": "Bản kernel",
+  "susfsToolVersion": "Bản công cụ",
+  "susfsCommands": "Lệnh hỗ trợ",
+  "susfsMissingHint": "Kernel này chưa có susfs, hoặc chưa cài module ksu_susfs. Muốn điều khiển cần kernel đã vá susfs và module userspace cung cấp ksu_susfs.",
+  "susfsToggles": "Bật/tắt nhanh",
+  "susfsEnableLog": "Ghi log",
+  "susfsHideMounts": "Ẩn mount cho mọi tiến trình",
+  "susfsAvcSpoof": "Giả log AVC",
+  "susfsOn": "Bật",
+  "susfsOff": "Tắt",
+  "susfsUnameSpoof": "Giả chuỗi uname",
+  "susfsUnameHint": "Nhập kernel release và version muốn giả, có hiệu lực tới khi khởi động lại.",
+  "susfsUnameRelease": "uname release",
+  "susfsUnameVersion": "uname version",
+  "susfsApply": "Áp dụng",
+  "susfsSusPath": "Ẩn đường dẫn",
+  "susfsPathHint": "Điền đường dẫn tuyệt đối; chỉ ẩn khỏi tiến trình không có root.",
+  "susfsPathField": "Đường dẫn",
+  "susfsConfirmTitle": "Chạy bằng root?",
+  "susfsConfirmBody": "Sẽ chạy: {command}",
+  "@susfsConfirmBody": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "susfsApplied": "Đã chạy xong",
+  "susfsRawShow": "ksu_susfs show",
+  "susfsRawUsage": "Danh sách lệnh (help)"
 }

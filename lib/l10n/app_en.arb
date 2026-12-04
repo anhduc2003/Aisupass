@@ -2215,5 +2215,53 @@
   "chatAgentsAddBuiltin": "Built-in agents",
   "chatAgentsAddBuiltinHint": "ReAct, bug fixing, device checks, research",
   "chatSkillKindAgent": "Agent",
-  "chatAgentsComposerTooltip": "Choose agent"
+  "chatAgentsComposerTooltip": "Choose agent",
+  "susfsTitle": "SusFS",
+  "susfsSectionTitle": "ROOT toolbox",
+  "susfsEntrySubtitle": "Inspect and control kernel susfs",
+  "susfsRefresh": "Refresh",
+  "susfsProbeFailed": "Probe failed: {error}",
+  "@susfsProbeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "susfsAvailable": "SusFS is available",
+  "susfsUnavailable": "SusFS not found",
+  "susfsProbeError": "Command channel unavailable",
+  "susfsEnabled": "Enabled",
+  "susfsDisabled": "Disabled",
+  "susfsBinary": "ksu_susfs",
+  "susfsKernelVersion": "Kernel version",
+  "susfsToolVersion": "Tool version",
+  "susfsCommands": "Supported commands",
+  "susfsMissingHint": "This kernel has no susfs, or the ksu_susfs module is missing. Controlling it needs a susfs-patched kernel plus the userspace module that ships ksu_susfs.",
+  "susfsToggles": "Quick toggles",
+  "susfsEnableLog": "Logging",
+  "susfsHideMounts": "Hide mounts for all processes",
+  "susfsAvcSpoof": "AVC log spoofing",
+  "susfsOn": "On",
+  "susfsOff": "Off",
+  "susfsUnameSpoof": "Spoof uname",
+  "susfsUnameHint": "Set the kernel release and version to report, valid until reboot.",
+  "susfsUnameRelease": "uname release",
+  "susfsUnameVersion": "uname version",
+  "susfsApply": "Apply",
+  "susfsSusPath": "Hide a path",
+  "susfsPathHint": "Absolute path; only hides from processes without root.",
+  "susfsPathField": "Path",
+  "susfsConfirmTitle": "Run as root?",
+  "susfsConfirmBody": "Will run: {command}",
+  "@susfsConfirmBody": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "susfsApplied": "Done",
+  "susfsRawShow": "ksu_susfs show",
+  "susfsRawUsage": "Command list (help)"
 }

@@ -4997,5 +4997,151 @@
   "chatAgentsComposerTooltip": "选择 Agent",
   "@chatAgentsComposerTooltip": {
     "description": "输入栏 Agent 按钮"
+  },
+  "susfsTitle": "SusFS",
+  "@susfsTitle": {
+    "description": "SusFS 页标题（产品名）"
+  },
+  "susfsSectionTitle": "ROOT 工具",
+  "@susfsSectionTitle": {
+    "description": "设置页 ROOT 工具分组"
+  },
+  "susfsEntrySubtitle": "查看并控制内核 susfs",
+  "@susfsEntrySubtitle": {
+    "description": "设置页 SusFS 入口副标题"
+  },
+  "susfsRefresh": "刷新",
+  "@susfsRefresh": {
+    "description": "SusFS 刷新按钮"
+  },
+  "susfsProbeFailed": "读取失败：{error}",
+  "@susfsProbeFailed": {
+    "description": "SusFS 探测失败",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "susfsAvailable": "SusFS 已就绪",
+  "@susfsAvailable": {
+    "description": "SusFS 可用状态"
+  },
+  "susfsUnavailable": "未找到 SusFS",
+  "@susfsUnavailable": {
+    "description": "SusFS 不可用状态"
+  },
+  "susfsProbeError": "命令通道未就绪",
+  "@susfsProbeError": {
+    "description": "SusFS 命令通道未连接"
+  },
+  "susfsEnabled": "已启用",
+  "@susfsEnabled": {
+    "description": "SusFS 启用徽标"
+  },
+  "susfsDisabled": "已停用",
+  "@susfsDisabled": {
+    "description": "SusFS 停用徽标"
+  },
+  "susfsBinary": "ksu_susfs",
+  "@susfsBinary": {
+    "description": "SusFS 工具路径标签"
+  },
+  "susfsKernelVersion": "内核版本",
+  "@susfsKernelVersion": {
+    "description": "SusFS 内核版本标签"
+  },
+  "susfsToolVersion": "工具版本",
+  "@susfsToolVersion": {
+    "description": "SusFS 工具版本标签"
+  },
+  "susfsCommands": "支持的子命令",
+  "@susfsCommands": {
+    "description": "SusFS 支持的命令列表标签"
+  },
+  "susfsMissingHint": "这个内核没有 susfs，或还没装 ksu_susfs 模块。需要打过 susfs 补丁的内核，加上提供 ksu_susfs 的用户空间模块，才有可控制的对象。",
+  "@susfsMissingHint": {
+    "description": "SusFS 不可用说明"
+  },
+  "susfsToggles": "快捷开关",
+  "@susfsToggles": {
+    "description": "SusFS 开关分组标题"
+  },
+  "susfsEnableLog": "记录日志",
+  "@susfsEnableLog": {
+    "description": "SusFS enable_log 开关"
+  },
+  "susfsHideMounts": "对所有进程隐藏挂载",
+  "@susfsHideMounts": {
+    "description": "SusFS hide_sus_mnts_for_all_procs 开关"
+  },
+  "susfsAvcSpoof": "伪装 AVC 日志",
+  "@susfsAvcSpoof": {
+    "description": "SusFS avc_log_spoofing 开关"
+  },
+  "susfsOn": "开",
+  "@susfsOn": {
+    "description": "SusFS 开关-启用"
+  },
+  "susfsOff": "关",
+  "@susfsOff": {
+    "description": "SusFS 开关-关闭"
+  },
+  "susfsUnameSpoof": "伪装 uname",
+  "@susfsUnameSpoof": {
+    "description": "SusFS set_uname 分组"
+  },
+  "susfsUnameHint": "填要伪装的 kernel release 与 version，重启后失效。",
+  "@susfsUnameHint": {
+    "description": "SusFS uname 说明"
+  },
+  "susfsUnameRelease": "uname release",
+  "@susfsUnameRelease": {
+    "description": "SusFS uname release 输入框"
+  },
+  "susfsUnameVersion": "uname version",
+  "@susfsUnameVersion": {
+    "description": "SusFS uname version 输入框"
+  },
+  "susfsApply": "应用",
+  "@susfsApply": {
+    "description": "SusFS 执行按钮"
+  },
+  "susfsSusPath": "隐藏路径",
+  "@susfsSusPath": {
+    "description": "SusFS add_sus_path 分组"
+  },
+  "susfsPathHint": "填绝对路径；只对没有 root 授权的进程生效。",
+  "@susfsPathHint": {
+    "description": "SusFS 路径说明"
+  },
+  "susfsPathField": "路径",
+  "@susfsPathField": {
+    "description": "SusFS 路径输入框"
+  },
+  "susfsConfirmTitle": "以 root 执行？",
+  "@susfsConfirmTitle": {
+    "description": "SusFS 执行确认标题"
+  },
+  "susfsConfirmBody": "将执行：{command}",
+  "@susfsConfirmBody": {
+    "description": "SusFS 执行确认内容",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "susfsApplied": "已执行",
+  "@susfsApplied": {
+    "description": "SusFS 执行完成提示"
+  },
+  "susfsRawShow": "ksu_susfs show",
+  "@susfsRawShow": {
+    "description": "SusFS show 原文标题"
+  },
+  "susfsRawUsage": "命令列表（help）",
+  "@susfsRawUsage": {
+    "description": "SusFS help 原文标题"
   }
 }

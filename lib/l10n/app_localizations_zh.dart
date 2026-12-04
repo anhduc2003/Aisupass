@@ -3947,4 +3947,111 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatAgentsComposerTooltip => '选择 Agent';
+
+  @override
+  String get susfsTitle => 'SusFS';
+
+  @override
+  String get susfsSectionTitle => 'ROOT 工具';
+
+  @override
+  String get susfsEntrySubtitle => '查看并控制内核 susfs';
+
+  @override
+  String get susfsRefresh => '刷新';
+
+  @override
+  String susfsProbeFailed(String error) {
+    return '读取失败：$error';
+  }
+
+  @override
+  String get susfsAvailable => 'SusFS 已就绪';
+
+  @override
+  String get susfsUnavailable => '未找到 SusFS';
+
+  @override
+  String get susfsProbeError => '命令通道未就绪';
+
+  @override
+  String get susfsEnabled => '已启用';
+
+  @override
+  String get susfsDisabled => '已停用';
+
+  @override
+  String get susfsBinary => 'ksu_susfs';
+
+  @override
+  String get susfsKernelVersion => '内核版本';
+
+  @override
+  String get susfsToolVersion => '工具版本';
+
+  @override
+  String get susfsCommands => '支持的子命令';
+
+  @override
+  String get susfsMissingHint =>
+      '这个内核没有 susfs，或还没装 ksu_susfs 模块。需要打过 susfs 补丁的内核，加上提供 ksu_susfs 的用户空间模块，才有可控制的对象。';
+
+  @override
+  String get susfsToggles => '快捷开关';
+
+  @override
+  String get susfsEnableLog => '记录日志';
+
+  @override
+  String get susfsHideMounts => '对所有进程隐藏挂载';
+
+  @override
+  String get susfsAvcSpoof => '伪装 AVC 日志';
+
+  @override
+  String get susfsOn => '开';
+
+  @override
+  String get susfsOff => '关';
+
+  @override
+  String get susfsUnameSpoof => '伪装 uname';
+
+  @override
+  String get susfsUnameHint => '填要伪装的 kernel release 与 version，重启后失效。';
+
+  @override
+  String get susfsUnameRelease => 'uname release';
+
+  @override
+  String get susfsUnameVersion => 'uname version';
+
+  @override
+  String get susfsApply => '应用';
+
+  @override
+  String get susfsSusPath => '隐藏路径';
+
+  @override
+  String get susfsPathHint => '填绝对路径；只对没有 root 授权的进程生效。';
+
+  @override
+  String get susfsPathField => '路径';
+
+  @override
+  String get susfsConfirmTitle => '以 root 执行？';
+
+  @override
+  String susfsConfirmBody(String command) {
+    return '将执行：$command';
+  }
+
+  @override
+  String get susfsApplied => '已执行';
+
+  @override
+  String get susfsRawShow => 'ksu_susfs show';
+
+  @override
+  String get susfsRawUsage => '命令列表（help）';
 }

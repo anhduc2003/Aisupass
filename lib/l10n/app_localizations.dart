@@ -7311,6 +7311,210 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'选择 Agent'**
   String get chatAgentsComposerTooltip;
+
+  /// SusFS 页标题（产品名）
+  ///
+  /// In zh, this message translates to:
+  /// **'SusFS'**
+  String get susfsTitle;
+
+  /// 设置页 ROOT 工具分组
+  ///
+  /// In zh, this message translates to:
+  /// **'ROOT 工具'**
+  String get susfsSectionTitle;
+
+  /// 设置页 SusFS 入口副标题
+  ///
+  /// In zh, this message translates to:
+  /// **'查看并控制内核 susfs'**
+  String get susfsEntrySubtitle;
+
+  /// SusFS 刷新按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新'**
+  String get susfsRefresh;
+
+  /// SusFS 探测失败
+  ///
+  /// In zh, this message translates to:
+  /// **'读取失败：{error}'**
+  String susfsProbeFailed(String error);
+
+  /// SusFS 可用状态
+  ///
+  /// In zh, this message translates to:
+  /// **'SusFS 已就绪'**
+  String get susfsAvailable;
+
+  /// SusFS 不可用状态
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到 SusFS'**
+  String get susfsUnavailable;
+
+  /// SusFS 命令通道未连接
+  ///
+  /// In zh, this message translates to:
+  /// **'命令通道未就绪'**
+  String get susfsProbeError;
+
+  /// SusFS 启用徽标
+  ///
+  /// In zh, this message translates to:
+  /// **'已启用'**
+  String get susfsEnabled;
+
+  /// SusFS 停用徽标
+  ///
+  /// In zh, this message translates to:
+  /// **'已停用'**
+  String get susfsDisabled;
+
+  /// SusFS 工具路径标签
+  ///
+  /// In zh, this message translates to:
+  /// **'ksu_susfs'**
+  String get susfsBinary;
+
+  /// SusFS 内核版本标签
+  ///
+  /// In zh, this message translates to:
+  /// **'内核版本'**
+  String get susfsKernelVersion;
+
+  /// SusFS 工具版本标签
+  ///
+  /// In zh, this message translates to:
+  /// **'工具版本'**
+  String get susfsToolVersion;
+
+  /// SusFS 支持的命令列表标签
+  ///
+  /// In zh, this message translates to:
+  /// **'支持的子命令'**
+  String get susfsCommands;
+
+  /// SusFS 不可用说明
+  ///
+  /// In zh, this message translates to:
+  /// **'这个内核没有 susfs，或还没装 ksu_susfs 模块。需要打过 susfs 补丁的内核，加上提供 ksu_susfs 的用户空间模块，才有可控制的对象。'**
+  String get susfsMissingHint;
+
+  /// SusFS 开关分组标题
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷开关'**
+  String get susfsToggles;
+
+  /// SusFS enable_log 开关
+  ///
+  /// In zh, this message translates to:
+  /// **'记录日志'**
+  String get susfsEnableLog;
+
+  /// SusFS hide_sus_mnts_for_all_procs 开关
+  ///
+  /// In zh, this message translates to:
+  /// **'对所有进程隐藏挂载'**
+  String get susfsHideMounts;
+
+  /// SusFS avc_log_spoofing 开关
+  ///
+  /// In zh, this message translates to:
+  /// **'伪装 AVC 日志'**
+  String get susfsAvcSpoof;
+
+  /// SusFS 开关-启用
+  ///
+  /// In zh, this message translates to:
+  /// **'开'**
+  String get susfsOn;
+
+  /// SusFS 开关-关闭
+  ///
+  /// In zh, this message translates to:
+  /// **'关'**
+  String get susfsOff;
+
+  /// SusFS set_uname 分组
+  ///
+  /// In zh, this message translates to:
+  /// **'伪装 uname'**
+  String get susfsUnameSpoof;
+
+  /// SusFS uname 说明
+  ///
+  /// In zh, this message translates to:
+  /// **'填要伪装的 kernel release 与 version，重启后失效。'**
+  String get susfsUnameHint;
+
+  /// SusFS uname release 输入框
+  ///
+  /// In zh, this message translates to:
+  /// **'uname release'**
+  String get susfsUnameRelease;
+
+  /// SusFS uname version 输入框
+  ///
+  /// In zh, this message translates to:
+  /// **'uname version'**
+  String get susfsUnameVersion;
+
+  /// SusFS 执行按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'应用'**
+  String get susfsApply;
+
+  /// SusFS add_sus_path 分组
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏路径'**
+  String get susfsSusPath;
+
+  /// SusFS 路径说明
+  ///
+  /// In zh, this message translates to:
+  /// **'填绝对路径；只对没有 root 授权的进程生效。'**
+  String get susfsPathHint;
+
+  /// SusFS 路径输入框
+  ///
+  /// In zh, this message translates to:
+  /// **'路径'**
+  String get susfsPathField;
+
+  /// SusFS 执行确认标题
+  ///
+  /// In zh, this message translates to:
+  /// **'以 root 执行？'**
+  String get susfsConfirmTitle;
+
+  /// SusFS 执行确认内容
+  ///
+  /// In zh, this message translates to:
+  /// **'将执行：{command}'**
+  String susfsConfirmBody(String command);
+
+  /// SusFS 执行完成提示
+  ///
+  /// In zh, this message translates to:
+  /// **'已执行'**
+  String get susfsApplied;
+
+  /// SusFS show 原文标题
+  ///
+  /// In zh, this message translates to:
+  /// **'ksu_susfs show'**
+  String get susfsRawShow;
+
+  /// SusFS help 原文标题
+  ///
+  /// In zh, this message translates to:
+  /// **'命令列表（help）'**
+  String get susfsRawUsage;
 }
 
 class _AppLocalizationsDelegate

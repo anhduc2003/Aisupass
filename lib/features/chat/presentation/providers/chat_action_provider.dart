@@ -43,6 +43,7 @@ import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/local_fil
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/ota_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/run_log_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/stellar_tools.dart';
+import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/susfs_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/web_search_tools.dart';
 import 'package:flutter/foundation.dart';
@@ -199,6 +200,7 @@ List<ChatToolDefinition> chatTools(Ref ref) => <ChatToolDefinition>[
       });
     },
   ),
+  ...susfsTools(ref),
   ChatToolDefinition(
     name: 'get_root_status',
     description:

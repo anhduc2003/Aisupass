@@ -9,6 +9,7 @@ import 'package:Aisupass/common/widgets/app_theme_mode_switch.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/ai/presentation/widgets/ai_config_entry.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat_agents_entry.dart';
+import 'package:Aisupass/features/susfs/presentation/widgets/susfs_entry.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat_skills_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -55,6 +56,11 @@ class PcSettingTab extends HookWidget {
             AppSettingsSection(
               title: context.l10n.settingsFollowAuthorSection,
               children: const <Widget>[FollowAuthorSettingSection()],
+            ),
+            SizedBox(height: 20.h),
+            AppSettingsSection(
+              title: context.l10n.susfsSectionTitle,
+              children: const <Widget>[SusfsEntry()],
             ),
             SizedBox(height: 20.h),
             AppSettingsSection(

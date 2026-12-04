@@ -4233,4 +4233,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatAgentsComposerTooltip => 'Choose agent';
+
+  @override
+  String get susfsTitle => 'SusFS';
+
+  @override
+  String get susfsSectionTitle => 'ROOT toolbox';
+
+  @override
+  String get susfsEntrySubtitle => 'Inspect and control kernel susfs';
+
+  @override
+  String get susfsRefresh => 'Refresh';
+
+  @override
+  String susfsProbeFailed(String error) {
+    return 'Probe failed: $error';
+  }
+
+  @override
+  String get susfsAvailable => 'SusFS is available';
+
+  @override
+  String get susfsUnavailable => 'SusFS not found';
+
+  @override
+  String get susfsProbeError => 'Command channel unavailable';
+
+  @override
+  String get susfsEnabled => 'Enabled';
+
+  @override
+  String get susfsDisabled => 'Disabled';
+
+  @override
+  String get susfsBinary => 'ksu_susfs';
+
+  @override
+  String get susfsKernelVersion => 'Kernel version';
+
+  @override
+  String get susfsToolVersion => 'Tool version';
+
+  @override
+  String get susfsCommands => 'Supported commands';
+
+  @override
+  String get susfsMissingHint =>
+      'This kernel has no susfs, or the ksu_susfs module is missing. Controlling it needs a susfs-patched kernel plus the userspace module that ships ksu_susfs.';
+
+  @override
+  String get susfsToggles => 'Quick toggles';
+
+  @override
+  String get susfsEnableLog => 'Logging';
+
+  @override
+  String get susfsHideMounts => 'Hide mounts for all processes';
+
+  @override
+  String get susfsAvcSpoof => 'AVC log spoofing';
+
+  @override
+  String get susfsOn => 'On';
+
+  @override
+  String get susfsOff => 'Off';
+
+  @override
+  String get susfsUnameSpoof => 'Spoof uname';
+
+  @override
+  String get susfsUnameHint =>
+      'Set the kernel release and version to report, valid until reboot.';
+
+  @override
+  String get susfsUnameRelease => 'uname release';
+
+  @override
+  String get susfsUnameVersion => 'uname version';
+
+  @override
+  String get susfsApply => 'Apply';
+
+  @override
+  String get susfsSusPath => 'Hide a path';
+
+  @override
+  String get susfsPathHint =>
+      'Absolute path; only hides from processes without root.';
+
+  @override
+  String get susfsPathField => 'Path';
+
+  @override
+  String get susfsConfirmTitle => 'Run as root?';
+
+  @override
+  String susfsConfirmBody(String command) {
+    return 'Will run: $command';
+  }
+
+  @override
+  String get susfsApplied => 'Done';
+
+  @override
+  String get susfsRawShow => 'ksu_susfs show';
+
+  @override
+  String get susfsRawUsage => 'Command list (help)';
 }

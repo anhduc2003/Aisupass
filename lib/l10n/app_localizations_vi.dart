@@ -4252,4 +4252,113 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chatAgentsComposerTooltip => 'Chọn agent';
+
+  @override
+  String get susfsTitle => 'SusFS';
+
+  @override
+  String get susfsSectionTitle => 'Công cụ ROOT';
+
+  @override
+  String get susfsEntrySubtitle => 'Xem và điều khiển susfs';
+
+  @override
+  String get susfsRefresh => 'Làm mới';
+
+  @override
+  String susfsProbeFailed(String error) {
+    return 'Đọc thất bại: $error';
+  }
+
+  @override
+  String get susfsAvailable => 'SusFS đã sẵn sàng';
+
+  @override
+  String get susfsUnavailable => 'Không thấy SusFS';
+
+  @override
+  String get susfsProbeError => 'Kênh lệnh chưa sẵn sàng';
+
+  @override
+  String get susfsEnabled => 'Đang bật';
+
+  @override
+  String get susfsDisabled => 'Đang tắt';
+
+  @override
+  String get susfsBinary => 'ksu_susfs';
+
+  @override
+  String get susfsKernelVersion => 'Bản kernel';
+
+  @override
+  String get susfsToolVersion => 'Bản công cụ';
+
+  @override
+  String get susfsCommands => 'Lệnh hỗ trợ';
+
+  @override
+  String get susfsMissingHint =>
+      'Kernel này chưa có susfs, hoặc chưa cài module ksu_susfs. Muốn điều khiển cần kernel đã vá susfs và module userspace cung cấp ksu_susfs.';
+
+  @override
+  String get susfsToggles => 'Bật/tắt nhanh';
+
+  @override
+  String get susfsEnableLog => 'Ghi log';
+
+  @override
+  String get susfsHideMounts => 'Ẩn mount cho mọi tiến trình';
+
+  @override
+  String get susfsAvcSpoof => 'Giả log AVC';
+
+  @override
+  String get susfsOn => 'Bật';
+
+  @override
+  String get susfsOff => 'Tắt';
+
+  @override
+  String get susfsUnameSpoof => 'Giả chuỗi uname';
+
+  @override
+  String get susfsUnameHint =>
+      'Nhập kernel release và version muốn giả, có hiệu lực tới khi khởi động lại.';
+
+  @override
+  String get susfsUnameRelease => 'uname release';
+
+  @override
+  String get susfsUnameVersion => 'uname version';
+
+  @override
+  String get susfsApply => 'Áp dụng';
+
+  @override
+  String get susfsSusPath => 'Ẩn đường dẫn';
+
+  @override
+  String get susfsPathHint =>
+      'Điền đường dẫn tuyệt đối; chỉ ẩn khỏi tiến trình không có root.';
+
+  @override
+  String get susfsPathField => 'Đường dẫn';
+
+  @override
+  String get susfsConfirmTitle => 'Chạy bằng root?';
+
+  @override
+  String susfsConfirmBody(String command) {
+    return 'Sẽ chạy: $command';
+  }
+
+  @override
+  String get susfsApplied => 'Đã chạy xong';
+
+  @override
+  String get susfsRawShow => 'ksu_susfs show';
+
+  @override
+  String get susfsRawUsage => 'Danh sách lệnh (help)';
 }
