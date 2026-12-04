@@ -447,7 +447,7 @@ Future<void> _openAddSheet(BuildContext context, WidgetRef ref) {
               subtitle: l10n.chatSkillsAddBuiltinHint,
               onTap: () {
                 Navigator.of(sheetContext).pop();
-                _openBuiltinSheet(context, ref);
+                _openBuiltinSheet(context);
               },
             ),
             _AddTile(
@@ -531,7 +531,7 @@ class _AddTile extends StatelessWidget {
 }
 
 /// 内置技能目录：已经加过的置灰。
-Future<void> _openBuiltinSheet(BuildContext context, WidgetRef ref) {
+Future<void> _openBuiltinSheet(BuildContext context) {
   final AppLocalizations l10n = context.l10n;
   return showModalBottomSheet<void>(
     context: context,
@@ -636,12 +636,20 @@ Future<void> _importFiles(BuildContext context, WidgetRef ref) async {
     type: FileType.custom,
     allowedExtensions: <String>['md', 'markdown', 'txt'],
     allowMultiple: true,
-    withData: true,
   );
   if (picked == null || picked.files.isEmpty) return;
 
   int added = 0;
   for (final PlatformFile file in picked.files) {
+    // 按 UTF-8 最坏情况先卡体积：几十 MB 的日志读进内存再拒绝没有意义。
+    if (file.size > maxChatSkillChars * 4) {
+      if (context.mounted) {
+        ToastMessage.error(
+          _describeFailure(l10n, ChatSkillAddFailure.tooLarge),
+        );
+      }
+      continue;
+    }
     final String? content = await _readTextFile(file);
     if (content == null) {
       if (context.mounted) {
@@ -735,16 +743,17 @@ Future<void> _importFromLink(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// 读文本文件：优先用选择器给的内存字节，桌面端再退回按路径读。
+/// 读文本文件：按路径逐字节读，避免把整个文件先复制进内存。
 Future<String?> _readTextFile(PlatformFile file) async {
   try {
-    final List<int>? bytes = file.bytes;
-    if (bytes != null && bytes.isNotEmpty) {
-      return utf8.decode(bytes, allowMalformed: true);
-    }
     final String path = file.path ?? '';
-    if (path.isEmpty) return null;
-    return await File(path).readAsString();
+    if (path.isNotEmpty) {
+      final File local = File(path);
+      return await local.readAsString();
+    }
+    final List<int>? bytes = file.bytes;
+    if (bytes == null || bytes.isEmpty) return null;
+    return utf8.decode(bytes, allowMalformed: true);
   } catch (_) {
     return null;
   }
