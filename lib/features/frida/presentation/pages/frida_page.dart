@@ -60,7 +60,8 @@ class FridaPage extends HookConsumerWidget {
               children: <Widget>[
                 _ServerCard(status: status),
                 SizedBox(height: 16.h),
-                if (!status.serverAvailable || !status.canInject) ...<Widget>[
+                if (!status.failed &&
+                    (!status.serverAvailable || !status.canInject)) ...<Widget>[
                   if (!status.serverAvailable)
                     _Hint(l10n.fridaMissingHint)
                   else
@@ -319,6 +320,7 @@ String _installErrorText(AppLocalizations l10n, String error) {
   final String detail = split == -1 ? '' : error.substring(split + 1).trim();
   final String suffix = detail.isEmpty ? error : detail;
   return switch (code) {
+    'channelUnavailable' => l10n.susfsProbeError,
     'unknownArch' => l10n.fridaInstallUnknownArch,
     'downloadFailed' => l10n.fridaInstallDownloadFailed(suffix),
     'decompressFailed' || 'notElf' => l10n.fridaInstallNotElf,

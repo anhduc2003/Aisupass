@@ -147,6 +147,29 @@ void main() {
       expect(calls, 2);
     });
 
+    test('reports channelUnavailable instead of blaming the device', () {
+      final FridaInstallDatasource datasource = FridaInstallDatasource(
+        exec: (String command, int timeoutMs) async =>
+            _result('', exitCode: -1),
+        execWithStdin: (
+          String command,
+          int timeoutMs,
+          Uint8List? stdin,
+        ) async => _result(''),
+      );
+
+      expect(
+        () => datasource.detectArch(),
+        throwsA(
+          isA<FridaInstallException>().having(
+            (FridaInstallException error) => error.code,
+            'code',
+            'channelUnavailable',
+          ),
+        ),
+      );
+    });
+
     test('throws unknownArch with the raw values when nothing matches', () {
       final FridaInstallDatasource datasource = FridaInstallDatasource(
         exec: (String command, int timeoutMs) async =>

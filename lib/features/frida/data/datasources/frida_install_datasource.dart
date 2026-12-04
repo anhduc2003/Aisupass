@@ -58,18 +58,15 @@ class FridaInstallDatasource {
   final Dio _dio;
 
   /// 读设备 ABI；`getprop` 读不到时退回 `uname -m`。
+  ///
+  /// 命令通道本身没连上时直接报 `channelUnavailable`：这时候说「认不出架构」
+  /// 是在甩锅给设备，实际是应用连不上它。
   Future<String> detectArch() async {
-    final String abi = await _stdout(
-      'getprop ro.product.cpu.abi 2>/dev/null',
-      timeoutMs: 15000,
-    );
+    final String abi = await _output('getprop ro.product.cpu.abi 2>/dev/null');
     final String? fromAbi = fridaArchForAbi(abi);
     if (fromAbi != null) return fromAbi;
 
-    final String machine = await _stdout(
-      'uname -m 2>/dev/null',
-      timeoutMs: 15000,
-    );
+    final String machine = await _output('uname -m 2>/dev/null');
     final String? fromUname = fridaArchForUname(machine);
     if (fromUname != null) return fromUname;
 
@@ -212,10 +209,7 @@ class FridaInstallDatasource {
       offset = end;
     }
 
-    final String size = await _stdout(
-      'stat -c %s "$path" 2>/dev/null',
-      timeoutMs: 15000,
-    );
+    final String size = await _output('stat -c %s "$path" 2>/dev/null');
     if (size.isNotEmpty && size != '${bytes.length}') {
       throw FridaInstallException(
         'pushFailed',
@@ -232,8 +226,15 @@ class FridaInstallDatasource {
     }
   }
 
-  Future<String> _stdout(String command, {required int timeoutMs}) async {
-    final pigeon.ShellExecResult result = await _exec(command, timeoutMs);
+  /// 跑一条只读命令并取 stdout；通道没起来就抛 `channelUnavailable`。
+  Future<String> _output(String command) async {
+    final pigeon.ShellExecResult result = await _exec(command, 15000);
+    if (result.exitCode == -1) {
+      throw FridaInstallException(
+        'channelUnavailable',
+        detail: result.stderr.trim(),
+      );
+    }
     return result.stdout.trim();
   }
 
