@@ -4073,4 +4073,32 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get promptExpandOutputEvidence =>
       'Nêu đã kiểm tra gì và còn thiếu gì.';
+
+  @override
+  String get aiPresetTitle => 'Mẫu nhà cung cấp miễn phí';
+
+  @override
+  String get aiPresetHint =>
+      'Chọn mẫu sẽ điền sẵn địa chỉ, giao thức và mô hình gợi ý; bạn chỉ cần thêm API Key. Hạn mức do nhà cung cấp quy định, nút làm mới sẽ lấy danh sách mô hình hiện tại.';
+
+  @override
+  String get aiPresetGetKey => 'Lấy API Key';
+
+  @override
+  String get aiPresetKindFreeNoCard => 'Miễn phí, không cần thẻ';
+
+  @override
+  String get aiPresetKindFreeTier => 'Hạn mức miễn phí';
+
+  @override
+  String get aiPresetKindSelfHosted => 'Cổng tự host';
+
+  @override
+  String get aiPresetLocalHint =>
+      'Chạy 9router trên máy tính và kết nối Kiro trước, rồi thay localhost bằng IP LAN của máy tính, ví dụ http://192.168.1.10:20128/v1';
+
+  @override
+  String aiPresetLimits(String limits) {
+    return 'Hạn mức: $limits';
+  }
 }

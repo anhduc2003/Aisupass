@@ -3777,4 +3777,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get promptExpandOutputEvidence => '说明已核对什么、还缺什么。';
+
+  @override
+  String get aiPresetTitle => '免费渠道模板';
+
+  @override
+  String get aiPresetHint =>
+      '点选模板会填好地址、协议与推荐模型，只需要再填 API Key。额度以服务方为准，可点右侧刷新拉取最新模型。';
+
+  @override
+  String get aiPresetGetKey => '获取 API Key';
+
+  @override
+  String get aiPresetKindFreeNoCard => '免费，无需信用卡';
+
+  @override
+  String get aiPresetKindFreeTier => '免费额度';
+
+  @override
+  String get aiPresetKindSelfHosted => '自建网关';
+
+  @override
+  String get aiPresetLocalHint =>
+      '先在本机运行 9router 并连接 Kiro，再把 localhost 换成本机的局域网 IP，例如 http://192.168.1.10:20128/v1';
+
+  @override
+  String aiPresetLimits(String limits) {
+    return '额度：$limits';
+  }
 }

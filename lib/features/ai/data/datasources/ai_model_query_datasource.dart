@@ -315,14 +315,13 @@ class AiModelQueryDatasource {
 
   /// 把用户填写的地址补全成模型目录地址。
   ///
-  /// 兼容 `https://host`、`https://host/v1`、`https://host/v1/chat/completions`
-  /// 以及已经写到 `/models` 的几种写法。
+  /// 兼容 `https://host`、`https://host/v1`、`https://host/v1/chat/completions`、
+  /// 已经写到 `/models` 的写法，以及自带版本段或厂商前缀的地址
+  /// （如 `.../v1beta/openai`、`.../api/paas/v4`）。
   static String resolveModelsUrl(String raw) {
     final String base = _normalizeBase(raw);
     if (base.isEmpty) return '';
-    if (base.endsWith('/models')) return base;
-    if (base.endsWith('/v1')) return '$base/models';
-    return '$base/v1/models';
+    return _appendPath(base, '/models');
   }
 
   /// 把用户填写的地址补全成对话地址，端点按协议区分。
@@ -334,9 +333,23 @@ class AiModelQueryDatasource {
       AiApiType.openaiResponses => '/responses',
       AiApiType.anthropic => '/messages',
     };
-    if (base.endsWith(endpoint)) return base;
-    if (base.endsWith('/v1')) return '$base$endpoint';
-    return '$base/v1$endpoint';
+    return _appendPath(base, endpoint);
+  }
+
+  /// 在 base 后补上端点路径。
+  ///
+  /// 地址里已经带版本段（`/v1`、`/v1beta`、`/api/paas/v4` 等）时，说明用户或
+  /// 预置渠道给的就是完整前缀，再补一层 `/v1` 只会拼出必然 404 的地址。
+  static String _appendPath(String base, String path) {
+    if (base.endsWith(path)) return base;
+    if (_hasVersionSegment(base)) return '$base$path';
+    return '$base/v1$path';
+  }
+
+  /// 判断地址的路径里是否已经有版本段，例如 `v1`、`v1beta`、`v4`。
+  static bool _hasVersionSegment(String base) {
+    final String path = Uri.tryParse(base)?.path ?? '';
+    return RegExp(r'/v\d+[a-z]*\d*(/|$)').hasMatch(path);
   }
 
   /// 去掉末尾斜杠与已写死的对话端点，得到 base。

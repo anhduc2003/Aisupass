@@ -1854,5 +1854,20 @@
   "promptExpandConstraintNoExternal": "Không đề xuất công cụ hay phương pháp nằm ngoài danh sách công cụ có sẵn.",
   "promptExpandConstraintBrief": "Không lan man, không nhắc lại yêu cầu.",
   "promptExpandOutputConclusion": "Kết luận trước, chi tiết sau.",
-  "promptExpandOutputEvidence": "Nêu đã kiểm tra gì và còn thiếu gì."
+  "promptExpandOutputEvidence": "Nêu đã kiểm tra gì và còn thiếu gì.",
+  "aiPresetTitle": "Mẫu nhà cung cấp miễn phí",
+  "aiPresetHint": "Chọn mẫu sẽ điền sẵn địa chỉ, giao thức và mô hình gợi ý; bạn chỉ cần thêm API Key. Hạn mức do nhà cung cấp quy định, nút làm mới sẽ lấy danh sách mô hình hiện tại.",
+  "aiPresetGetKey": "Lấy API Key",
+  "aiPresetKindFreeNoCard": "Miễn phí, không cần thẻ",
+  "aiPresetKindFreeTier": "Hạn mức miễn phí",
+  "aiPresetKindSelfHosted": "Cổng tự host",
+  "aiPresetLocalHint": "Chạy 9router trên máy tính và kết nối Kiro trước, rồi thay localhost bằng IP LAN của máy tính, ví dụ http://192.168.1.10:20128/v1",
+  "aiPresetLimits": "Hạn mức: {limits}",
+  "@aiPresetLimits": {
+    "placeholders": {
+      "limits": {
+        "type": "String"
+      }
+    }
+  }
 }

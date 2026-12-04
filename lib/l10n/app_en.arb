@@ -2097,5 +2097,20 @@
   "promptExpandConstraintNoExternal": "Never suggest tools or flashing methods outside the provided tool list.",
   "promptExpandConstraintBrief": "No filler, and do not restate the request.",
   "promptExpandOutputConclusion": "Conclusion first, details after.",
-  "promptExpandOutputEvidence": "Say what was checked and what is still unknown."
+  "promptExpandOutputEvidence": "Say what was checked and what is still unknown.",
+  "aiPresetTitle": "Free provider presets",
+  "aiPresetHint": "Picking a preset fills in the URL, protocol and suggested models; you only add the API key. Quotas are set by the provider, and the refresh button pulls the current model list.",
+  "aiPresetGetKey": "Get API key",
+  "aiPresetKindFreeNoCard": "Free, no card",
+  "aiPresetKindFreeTier": "Free tier",
+  "aiPresetKindSelfHosted": "Self-hosted gateway",
+  "aiPresetLocalHint": "Run 9router on your computer and connect Kiro first, then replace localhost with your computer LAN IP, for example http://192.168.1.10:20128/v1",
+  "aiPresetLimits": "Limits: {limits}",
+  "@aiPresetLimits": {
+    "placeholders": {
+      "limits": {
+        "type": "String"
+      }
+    }
+  }
 }

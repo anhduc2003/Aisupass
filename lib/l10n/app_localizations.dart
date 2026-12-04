@@ -7011,6 +7011,54 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'说明已核对什么、还缺什么。'**
   String get promptExpandOutputEvidence;
+
+  /// 新建配置页-免费渠道模板分组标题
+  ///
+  /// In zh, this message translates to:
+  /// **'免费渠道模板'**
+  String get aiPresetTitle;
+
+  /// 新建配置页-免费渠道模板说明
+  ///
+  /// In zh, this message translates to:
+  /// **'点选模板会填好地址、协议与推荐模型，只需要再填 API Key。额度以服务方为准，可点右侧刷新拉取最新模型。'**
+  String get aiPresetHint;
+
+  /// 预置渠道-跳转获取 API Key
+  ///
+  /// In zh, this message translates to:
+  /// **'获取 API Key'**
+  String get aiPresetGetKey;
+
+  /// 预置渠道徽标-无需信用卡
+  ///
+  /// In zh, this message translates to:
+  /// **'免费，无需信用卡'**
+  String get aiPresetKindFreeNoCard;
+
+  /// 预置渠道徽标-有免费额度但有限制
+  ///
+  /// In zh, this message translates to:
+  /// **'免费额度'**
+  String get aiPresetKindFreeTier;
+
+  /// 预置渠道徽标-需要自建网关
+  ///
+  /// In zh, this message translates to:
+  /// **'自建网关'**
+  String get aiPresetKindSelfHosted;
+
+  /// 预置渠道-自建网关地址提示
+  ///
+  /// In zh, this message translates to:
+  /// **'先在本机运行 9router 并连接 Kiro，再把 localhost 换成本机的局域网 IP，例如 http://192.168.1.10:20128/v1'**
+  String get aiPresetLocalHint;
+
+  /// 预置渠道的额度提示
+  ///
+  /// In zh, this message translates to:
+  /// **'额度：{limits}'**
+  String aiPresetLimits(String limits);
 }
 
 class _AppLocalizationsDelegate

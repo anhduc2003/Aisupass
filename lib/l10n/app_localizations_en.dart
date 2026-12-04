@@ -4056,4 +4056,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get promptExpandOutputEvidence =>
       'Say what was checked and what is still unknown.';
+
+  @override
+  String get aiPresetTitle => 'Free provider presets';
+
+  @override
+  String get aiPresetHint =>
+      'Picking a preset fills in the URL, protocol and suggested models; you only add the API key. Quotas are set by the provider, and the refresh button pulls the current model list.';
+
+  @override
+  String get aiPresetGetKey => 'Get API key';
+
+  @override
+  String get aiPresetKindFreeNoCard => 'Free, no card';
+
+  @override
+  String get aiPresetKindFreeTier => 'Free tier';
+
+  @override
+  String get aiPresetKindSelfHosted => 'Self-hosted gateway';
+
+  @override
+  String get aiPresetLocalHint =>
+      'Run 9router on your computer and connect Kiro first, then replace localhost with your computer LAN IP, for example http://192.168.1.10:20128/v1';
+
+  @override
+  String aiPresetLimits(String limits) {
+    return 'Limits: $limits';
+  }
 }

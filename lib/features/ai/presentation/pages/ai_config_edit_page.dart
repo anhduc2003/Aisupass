@@ -5,10 +5,12 @@ import 'package:Aisupass/core/network/api_exception.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:Aisupass/features/ai/data/datasources/ai_model_query_datasource.dart';
+import 'package:Aisupass/features/ai/domain/constants/ai_provider_presets.dart';
 import 'package:Aisupass/features/ai/domain/constants/builtin_ai_config.dart';
 import 'package:Aisupass/features/ai/domain/enums/ai_api_type.dart';
 import 'package:Aisupass/features/ai/domain/models/ai_builtin_group.dart';
 import 'package:Aisupass/features/ai/domain/models/ai_config.dart';
+import 'package:Aisupass/features/ai/domain/models/ai_provider_preset.dart';
 import 'package:Aisupass/features/ai/presentation/providers/ai_builtin_action_provider.dart';
 import 'package:Aisupass/features/ai/presentation/providers/ai_builtin_query_provider.dart';
 import 'package:Aisupass/features/ai/presentation/providers/ai_config_action_provider.dart';
@@ -107,6 +109,10 @@ class AiConfigEditPage extends HookConsumerWidget {
     final ValueNotifier<bool> saving = useState<bool>(false);
     final ValueNotifier<bool> advancedOpen = useState<bool>(false);
     final ValueNotifier<bool> changingGroup = useState<bool>(false);
+
+    // 新建配置时选中的预置渠道，只用于填好表单与展示说明。
+    final ValueNotifier<AiProviderPreset?> preset =
+        useState<AiProviderPreset?>(null);
     final ValueNotifier<Map<String, String>> errors =
         useState<Map<String, String>>(const <String, String>{});
     final ValueNotifier<_ConnState> connState = useState<_ConnState>(
@@ -134,6 +140,17 @@ class AiConfigEditPage extends HookConsumerWidget {
     void clearFieldError(String key) {
       if (!errors.value.containsKey(key)) return;
       errors.value = <String, String>{...errors.value}..remove(key);
+    }
+
+    /// 套用预置渠道：地址、协议与推荐模型一次填好，API Key 仍由用户自己填。
+    void applyPreset(AiProviderPreset value) {
+      preset.value = value;
+      nameController.text = value.name;
+      urlController.text = value.baseUrl;
+      apiType.value = value.apiType;
+      model.value = value.defaultModel;
+      models.value = value.models;
+      errors.value = const <String, String>{};
     }
 
     AiConfig buildConfig() => isBuiltinEditing
@@ -717,6 +734,38 @@ class AiConfigEditPage extends HookConsumerWidget {
       ],
     );
 
+    final Widget presetCard = AiSectionCard(
+      title: l10n.aiPresetTitle,
+      icon: Icons.auto_awesome_rounded,
+      children: <Widget>[
+        Text(
+          l10n.aiPresetHint,
+          style: TextStyle(
+            fontSize: 11.5.sp,
+            height: 1.4,
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        SizedBox(height: 10.h),
+        Wrap(
+          spacing: 8.w,
+          runSpacing: 8.h,
+          children: <Widget>[
+            for (final AiProviderPreset item in aiProviderPresets)
+              ChoiceChip(
+                label: Text(item.name, style: TextStyle(fontSize: 12.sp)),
+                selected: preset.value?.id == item.id,
+                onSelected: (bool _) => applyPreset(item),
+              ),
+          ],
+        ),
+        if (preset.value != null) ...<Widget>[
+          SizedBox(height: 12.h),
+          _PresetNote(preset: preset.value!),
+        ],
+      ],
+    );
+
     final Widget body = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -727,6 +776,12 @@ class AiConfigEditPage extends HookConsumerWidget {
               ? const EdgeInsets.fromLTRB(28, 6, 28, 24)
               : EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
           children: <Widget>[
+            // 新建时先给免费渠道模板：地址、协议、模型一次填好，
+            // 用户只剩「拿 Key」这一步。
+            if (existing == null) ...<Widget>[
+              presetCard,
+              SizedBox(height: isDesktop ? 16 : 16.h),
+            ],
             // 额度只在已走通网页流程（有绑定分组）时展示，避免仅手工填 Key
             // 的用户被一次必然失败的额度查询打扰。
             if (isBuiltinEditing && builtinGroupName.isNotEmpty) ...<Widget>[
@@ -1116,6 +1171,98 @@ class _ConnStatus extends HookWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 预置渠道的说明条：免费类型、服务方额度与获取 API Key 的入口。
+///
+/// 自建网关（例如 Kiro 走 9router）跑在电脑上，手机端必须换成本机局域网
+/// 地址；这句话直接写在选中模板下面，否则用户按默认的 localhost 保存必然连不通。
+class _PresetNote extends StatelessWidget {
+  const _PresetNote({required this.preset});
+
+  final AiProviderPreset preset;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final ColorScheme scheme = context.colorScheme;
+    final bool isDark = context.isDark;
+    final String kindLabel = switch (preset.kind) {
+      AiProviderPresetKind.freeNoCard => l10n.aiPresetKindFreeNoCard,
+      AiProviderPresetKind.freeTier => l10n.aiPresetKindFreeTier,
+      AiProviderPresetKind.selfHosted => l10n.aiPresetKindSelfHosted,
+    };
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(12.w, 10.h, 8.w, 4.h),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: isDark ? 0.12 : 0.06),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(6.r),
+                ),
+                child: Text(
+                  kindLabel,
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.primary,
+                  ),
+                ),
+              ),
+              if (preset.limits.isNotEmpty) ...<Widget>[
+                SizedBox(width: 8.w),
+                Expanded(
+                  child: Text(
+                    l10n.aiPresetLimits(preset.limits),
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (preset.isLocal) ...<Widget>[
+            SizedBox(height: 8.h),
+            Text(
+              l10n.aiPresetLocalHint,
+              style: TextStyle(
+                fontSize: 11.5.sp,
+                height: 1.45,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => launchUrl(
+                Uri.parse(preset.keyUrl),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: Icon(Icons.open_in_new_rounded, size: 14.sp),
+              label: Text(
+                l10n.aiPresetGetKey,
+                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
