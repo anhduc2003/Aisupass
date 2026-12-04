@@ -593,26 +593,6 @@
   "chatPromptContentHint": "Nhập prompt để gửi cho AI",
   "chatPromptContentRequired": "Nội dung prompt không được để trống",
   "chatAttachTitle": "Thêm tệp đính kèm",
-  "chatAttachImage": "Chọn ảnh",
-  "chatAttachText": "Chọn tệp văn bản",
-  "chatAttachBinary": "Chọn image/gói nén",
-  "chatAttachNoPath": "Không lấy được đường dẫn cục bộ của {name}",
-  "@chatAttachNoPath": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "chatAttachUnsupported": "Không hỗ trợ loại tệp này",
-  "chatAttachTooLarge": "Tệp quá lớn: {name}",
-  "@chatAttachTooLarge": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "chatAttachFailed": "Thêm tệp đính kèm thất bại",
   "chatAttachLimit": "Mỗi tin nhắn chỉ được thêm tối đa {count} tệp đính kèm",
   "@chatAttachLimit": {

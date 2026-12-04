@@ -572,7 +572,7 @@
   "@chatToolResult": {
     "description": "Tool call result section title"
   },
-  "chatCopied": "Copied",
+  "chatCopied": "Copied to clipboard",
   "@chatCopied": {
     "description": "Copy success toast"
   },
@@ -1027,7 +1027,6 @@
   "chatActionCopy": "Copy",
   "chatActionShare": "Share",
   "chatActionRegenerate": "Regenerate",
-  "chatCopied": "Copied to clipboard",
   "chatShareFailed": "Share failed, please try again",
   "chatPromptTitle": "Prompt library",
   "chatPromptLoading": "Loading prompts…",
@@ -1052,26 +1051,6 @@
   "chatPromptContentHint": "Enter the prompt to send to the AI",
   "chatPromptContentRequired": "Prompt content cannot be empty",
   "chatAttachTitle": "Add attachment",
-  "chatAttachImage": "Choose images",
-  "chatAttachText": "Choose text files",
-  "chatAttachBinary": "Choose firmware or archive",
-  "chatAttachNoPath": "Cannot resolve the local path of {name}",
-  "@chatAttachNoPath": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "chatAttachUnsupported": "Unsupported file type",
-  "chatAttachTooLarge": "File is too large: {name}",
-  "@chatAttachTooLarge": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "chatAttachFailed": "Failed to add attachment",
   "chatAttachLimit": "Up to {count} attachments per message",
   "@chatAttachLimit": {

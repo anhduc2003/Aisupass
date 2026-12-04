@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' show log;
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:Aisupass/features/ai/data/datasources/ai_model_query_datasource.dart';
 import 'package:Aisupass/features/ai/data/models/ai_config_dto.dart';
 import 'package:Aisupass/features/ai/domain/enums/ai_api_type.dart';
 import 'package:Aisupass/features/chat/data/datasources/chat_attachment_store.dart';
+import 'package:Aisupass/features/chat/domain/chat_attachment_text.dart';
 import 'package:Aisupass/features/chat/domain/constants/chat_system_prompt.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_tool_status.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_attachment.dart';
@@ -747,31 +750,87 @@ class ChatActionDatasource {
       if (!turn.isUser) continue;
       for (final ChatAttachment attachment in turn.attachments) {
         if (payloads.containsKey(attachment.id)) continue;
-        // 只传路径的附件不读盘，路径可能指向外部存储里的大文件。
-        if (attachment.isBinary) {
-          payloads[attachment.id] = _AttachmentPayload(
-            reference: _attachmentReference(attachment),
-          );
-          continue;
-        }
         final File file = File(attachment.path);
         if (!await file.exists()) continue;
         final int length = await file.length();
         if (length <= 0) continue;
+
         if (attachment.isImage) {
-          if (length > maxChatImageBytes) continue;
-          payloads[attachment.id] = _AttachmentPayload(
-            base64: base64Encode(await file.readAsBytes()),
-          );
-        } else {
-          if (length > maxChatTextBytes) continue;
-          payloads[attachment.id] = _AttachmentPayload(
-            text: utf8.decode(await file.readAsBytes(), allowMalformed: true),
-          );
+          // 超大的图片先缩到 2048 宽再发，不再因为体积整份丢掉。
+          final _AttachmentPayload? image = await _imagePayload(file, length);
+          if (image != null) payloads[attachment.id] = image;
+          continue;
         }
+        if (attachment.isBinary) {
+          payloads[attachment.id] = _AttachmentPayload(
+            reference: formatAttachmentReference(
+              name: attachment.name,
+              path: attachment.path,
+              size: attachment.size,
+            ),
+          );
+          continue;
+        }
+        payloads[attachment.id] = await _textPayload(file, length);
       }
     }
     return payloads;
+  }
+
+  /// 图片负载：小图直接 base64，大图重新编码成 PNG 再发。
+  Future<_AttachmentPayload?> _imagePayload(File file, int length) async {
+    final Uint8List bytes = await file.readAsBytes();
+    if (length <= maxChatImageBytes) {
+      return _AttachmentPayload(base64: base64Encode(bytes));
+    }
+    final Uint8List? shrunk = await _shrinkImage(bytes);
+    if (shrunk == null) return null;
+    return _AttachmentPayload(base64: base64Encode(shrunk), mime: 'image/png');
+  }
+
+  /// 文本负载：只读开头一段，超出的部分留给 `local_file_inspect` 分页读。
+  Future<_AttachmentPayload> _textPayload(File file, int length) async {
+    final int take = length <= maxChatInlineTextBytes
+        ? length
+        : maxChatInlineTextBytes;
+    final RandomAccessFile reader = await file.open();
+    final List<int> bytes;
+    try {
+      bytes = await reader.read(take);
+    } finally {
+      await reader.close();
+    }
+    return _AttachmentPayload(
+      text: utf8.decode(bytes, allowMalformed: true),
+      truncatedBytes: length > take ? length : null,
+      inlineBytes: take,
+      path: file.path,
+    );
+  }
+
+  /// 把大图缩到 1568 宽：相机原图动辄几十 MB，直传只会被服务端拒绝，
+  /// 而多数服务方对单图边长与体积都有上限。
+  Future<Uint8List?> _shrinkImage(Uint8List bytes) async {
+    ui.Codec? codec;
+    ui.Image? image;
+    try {
+      codec = await ui.instantiateImageCodec(
+        bytes,
+        targetWidth: 1568,
+        allowUpscaling: false,
+      );
+      final ui.FrameInfo frame = await codec.getNextFrame();
+      image = frame.image;
+      final ByteData? data = await image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      return data?.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    } finally {
+      image?.dispose();
+      codec?.dispose();
+    }
   }
 
   Map<String, dynamic>? _openAiAttachmentBlock(
@@ -782,9 +841,7 @@ class ChatActionDatasource {
     if (attachment.isImage && payload.base64 != null) {
       return <String, dynamic>{
         'type': 'image_url',
-        'image_url': <String, dynamic>{
-          'url': _dataUrl(attachment, payload.base64!),
-        },
+        'image_url': <String, dynamic>{'url': _dataUrl(attachment, payload)},
       };
     }
     final String? text = _blockText(attachment, payload);
@@ -801,7 +858,7 @@ class ChatActionDatasource {
     if (attachment.isImage && payload.base64 != null) {
       return <String, dynamic>{
         'type': 'input_image',
-        'image_url': _dataUrl(attachment, payload.base64!),
+        'image_url': _dataUrl(attachment, payload),
       };
     }
     final String? text = _blockText(attachment, payload);
@@ -820,7 +877,7 @@ class ChatActionDatasource {
         'type': 'image',
         'source': <String, dynamic>{
           'type': 'base64',
-          'media_type': attachment.mimeType,
+          'media_type': payload.mime ?? attachment.mimeType,
           'data': payload.base64,
         },
       };
@@ -836,40 +893,18 @@ class ChatActionDatasource {
     final String? reference = payload.reference;
     if (reference != null) return reference;
     final String? text = payload.text;
-    return text == null ? null : _attachmentText(attachment, text);
+    if (text == null) return null;
+    return formatAttachmentText(
+      name: attachment.name,
+      content: text,
+      totalBytes: payload.truncatedBytes,
+      inlineBytes: payload.inlineBytes,
+      path: payload.path,
+    );
   }
 
-  String _dataUrl(ChatAttachment attachment, String base64) =>
-      'data:${attachment.mimeType};base64,$base64';
-
-  /// 文本附件统一用围栏包起来，让模型能区分文件和正文。
-  String _attachmentText(ChatAttachment attachment, String content) =>
-      '文件 ${attachment.name}：\n```\n$content\n```';
-
-  /// 镜像与压缩包只给路径，并说明沙箱限制与对应解析工具。
-  ///
-  /// 这些文件位于应用私有目录，adb shell（uid 2000）无权读取，
-  /// 必须交给应用内的流式解析工具处理。
-  String _attachmentReference(ChatAttachment attachment) =>
-      '本地文件 ${attachment.name}（路径：${attachment.path}，'
-      '${_formatSize(attachment.size)}）。'
-      '该路径在应用沙箱内，adb shell（uid 2000）没有读取权限，'
-      '不要用 adb_shell_exec 探测它。'
-      '先用 local_file_inspect 确认容器格式，'
-      'payload.bin 或 OTA 压缩包用 ghost_lock_probe_profile 流式切分，'
-      '单个 boot.img 才用 kernel_profile_import_start（上限 512 MiB）。';
-
-  String _formatSize(int bytes) {
-    if (bytes <= 0) return '大小未知';
-    if (bytes >= 1 << 30) {
-      return '${(bytes / (1 << 30)).toStringAsFixed(2)} GB';
-    }
-    if (bytes >= 1 << 20) {
-      return '${(bytes / (1 << 20)).toStringAsFixed(1)} MB';
-    }
-    if (bytes >= 1 << 10) return '${(bytes / (1 << 10)).toStringAsFixed(1)} KB';
-    return '$bytes B';
-  }
+  String _dataUrl(ChatAttachment attachment, _AttachmentPayload payload) =>
+      'data:${payload.mime ?? attachment.mimeType};base64,${payload.base64}';
 
   /// 参数 JSON 必须是合法对象，空串或非法内容统一退化成 `{}`。
   String _normalizeArguments(String raw) {
@@ -1253,11 +1288,31 @@ class _ResponseLog {
 
 /// 已读取的附件内容：图片带 base64，文本带正文，路径引用带说明文本。
 class _AttachmentPayload {
-  const _AttachmentPayload({this.base64, this.text, this.reference});
+  const _AttachmentPayload({
+    this.base64,
+    this.text,
+    this.reference,
+    this.mime,
+    this.truncatedBytes,
+    this.inlineBytes,
+    this.path,
+  });
 
   final String? base64;
   final String? text;
   final String? reference;
+
+  /// 重新编码后的图片类型，未压缩时沿用附件自身的 mime。
+  final String? mime;
+
+  /// 文本被截断时文件的总字节数。
+  final int? truncatedBytes;
+
+  /// 实际内联的字节数。
+  final int? inlineBytes;
+
+  /// 文本附件的磁盘路径，截断时告诉模型去哪里继续读。
+  final String? path;
 }
 
 /// 一个 SSE 事件：`data` 已按行拼好，其余为可选元字段。

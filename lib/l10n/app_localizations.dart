@@ -2194,42 +2194,6 @@ abstract class AppLocalizations {
   /// **'添加附件'**
   String get chatAttachTitle;
 
-  /// 附件选择弹层-图片入口
-  ///
-  /// In zh, this message translates to:
-  /// **'选择图片'**
-  String get chatAttachImage;
-
-  /// 附件选择弹层-文本文件入口
-  ///
-  /// In zh, this message translates to:
-  /// **'选择文本文件'**
-  String get chatAttachText;
-
-  /// 附件选择弹层-镜像与压缩包入口
-  ///
-  /// In zh, this message translates to:
-  /// **'选择镜像/压缩包'**
-  String get chatAttachBinary;
-
-  /// 选中文件拿不到真实路径时的提示
-  ///
-  /// In zh, this message translates to:
-  /// **'无法获取 {name} 的本地路径'**
-  String chatAttachNoPath(String name);
-
-  /// 选中文件类型不在允许列表时的提示
-  ///
-  /// In zh, this message translates to:
-  /// **'不支持该文件类型'**
-  String get chatAttachUnsupported;
-
-  /// 附件超过大小上限时的提示
-  ///
-  /// In zh, this message translates to:
-  /// **'文件过大：{name}'**
-  String chatAttachTooLarge(String name);
-
   /// 附件复制或读取失败时的提示
   ///
   /// In zh, this message translates to:

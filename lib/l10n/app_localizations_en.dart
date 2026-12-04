@@ -1165,28 +1165,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAttachTitle => 'Add attachment';
 
   @override
-  String get chatAttachImage => 'Choose images';
-
-  @override
-  String get chatAttachText => 'Choose text files';
-
-  @override
-  String get chatAttachBinary => 'Choose firmware or archive';
-
-  @override
-  String chatAttachNoPath(String name) {
-    return 'Cannot resolve the local path of $name';
-  }
-
-  @override
-  String get chatAttachUnsupported => 'Unsupported file type';
-
-  @override
-  String chatAttachTooLarge(String name) {
-    return 'File is too large: $name';
-  }
-
-  @override
   String get chatAttachFailed => 'Failed to add attachment';
 
   @override

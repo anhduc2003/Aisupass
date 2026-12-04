@@ -1169,28 +1169,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatAttachTitle => 'Thêm tệp đính kèm';
 
   @override
-  String get chatAttachImage => 'Chọn ảnh';
-
-  @override
-  String get chatAttachText => 'Chọn tệp văn bản';
-
-  @override
-  String get chatAttachBinary => 'Chọn image/gói nén';
-
-  @override
-  String chatAttachNoPath(String name) {
-    return 'Không lấy được đường dẫn cục bộ của $name';
-  }
-
-  @override
-  String get chatAttachUnsupported => 'Không hỗ trợ loại tệp này';
-
-  @override
-  String chatAttachTooLarge(String name) {
-    return 'Tệp quá lớn: $name';
-  }
-
-  @override
   String get chatAttachFailed => 'Thêm tệp đính kèm thất bại';
 
   @override

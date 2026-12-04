@@ -992,9 +992,9 @@
   "@chatToolResult": {
     "description": "工具调用结果小节标题"
   },
-  "chatCopied": "已复制",
+  "chatCopied": "已复制到剪贴板",
   "@chatCopied": {
-    "description": "复制成功提示"
+    "description": "复制回答后的提示"
   },
   "chatNoticeAwaitingUser": "等你在上方完成操作后自动继续",
   "@chatNoticeAwaitingUser": {
@@ -1501,10 +1501,6 @@
   "@chatActionRegenerate": {
     "description": "回答末尾操作-重新生成"
   },
-  "chatCopied": "已复制到剪贴板",
-  "@chatCopied": {
-    "description": "复制回答后的提示"
-  },
   "chatShareFailed": "分享失败，请稍后重试",
   "@chatShareFailed": {
     "description": "调用系统分享失败时的提示"
@@ -1577,40 +1573,6 @@
   "chatAttachTitle": "添加附件",
   "@chatAttachTitle": {
     "description": "输入栏附件按钮提示"
-  },
-  "chatAttachImage": "选择图片",
-  "@chatAttachImage": {
-    "description": "附件选择弹层-图片入口"
-  },
-  "chatAttachText": "选择文本文件",
-  "@chatAttachText": {
-    "description": "附件选择弹层-文本文件入口"
-  },
-  "chatAttachBinary": "选择镜像/压缩包",
-  "@chatAttachBinary": {
-    "description": "附件选择弹层-镜像与压缩包入口"
-  },
-  "chatAttachNoPath": "无法获取 {name} 的本地路径",
-  "@chatAttachNoPath": {
-    "description": "选中文件拿不到真实路径时的提示",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "chatAttachUnsupported": "不支持该文件类型",
-  "@chatAttachUnsupported": {
-    "description": "选中文件类型不在允许列表时的提示"
-  },
-  "chatAttachTooLarge": "文件过大：{name}",
-  "@chatAttachTooLarge": {
-    "description": "附件超过大小上限时的提示",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "chatAttachFailed": "添加附件失败",
   "@chatAttachFailed": {

@@ -15,13 +15,25 @@ List<ChatToolDefinition> localFileTools(Ref ref) => <ChatToolDefinition>[
     name: 'local_file_inspect',
     description:
         'Inspect a local file the user attached: existence, size and container '
-        'format detected from the header bytes. Runs inside the app process, so '
-        'it works for sandbox paths that adb_shell_exec cannot read. Call this '
-        'before choosing a parser.',
+        'format detected from the header bytes. Pass offset to also read a '
+        'chunk of text from that byte offset, which is how you page through a '
+        'large text file the app only inlined partially. Runs inside the app '
+        'process, so it works for sandbox paths that adb_shell_exec cannot '
+        'read. Call this before choosing a parser.',
     parameters: objectSchema(
       properties: <String, dynamic>{
         'path': stringProperty(
           description: 'Absolute path of the attached file.',
+        ),
+        'offset': intProperty(
+          description:
+              'Byte offset to start reading text from. Omit it to inspect '
+              'metadata only; pass 0 to read from the start of the file.',
+        ),
+        'maxBytes': intProperty(
+          description:
+              'How many bytes of text to return from offset. Defaults to '
+              '65536 and is capped at 524288.',
         ),
       },
       required: <String>['path'],
@@ -52,7 +64,7 @@ List<ChatToolDefinition> localFileTools(Ref ref) => <ChatToolDefinition>[
       }
 
       final _ContainerProbe probe = _detect(head);
-      return jsonEncode(<String, Object?>{
+      final Map<String, Object?> result = <String, Object?>{
         'path': path,
         'exists': true,
         'size': size,
@@ -65,7 +77,29 @@ List<ChatToolDefinition> localFileTools(Ref ref) => <ChatToolDefinition>[
         'adbReadable': false,
         'recommendedTools': probe.tools,
         'notes': probe.note,
-      });
+      };
+
+      // 传了 offset 才读正文：分页读取把「文件太大」变成「多调用几次」。
+      final Object? rawOffset = arguments['offset'];
+      if (rawOffset is num) {
+        final int offset = rawOffset.toInt().clamp(0, size);
+        final int maxBytes = ((arguments['maxBytes'] as num?)?.toInt() ?? 65536)
+            .clamp(1, 512 * 1024);
+        final int take = size - offset < maxBytes ? size - offset : maxBytes;
+        final String text = take <= 0
+            ? ''
+            : utf8.decode(
+                await _readRange(file, offset, take),
+                allowMalformed: true,
+              );
+        result
+          ..['offset'] = offset
+          ..['bytesRead'] = take
+          ..['text'] = text
+          ..['nextOffset'] = offset + take < size ? offset + take : null
+          ..['eof'] = offset + take >= size;
+      }
+      return jsonEncode(result);
     },
   ),
 ];
@@ -97,10 +131,22 @@ _ContainerProbe _detect(List<int> head) {
     );
   }
   // boot.img / vendor_boot.img / init_boot.img 共用 ANDROID! 头。
-  if (_startsWith(head, <int>[0x41, 0x4e, 0x44, 0x52, 0x4f, 0x49, 0x44, 0x21])) {
+  if (_startsWith(head, <int>[
+    0x41,
+    0x4e,
+    0x44,
+    0x52,
+    0x4f,
+    0x49,
+    0x44,
+    0x21,
+  ])) {
     return const _ContainerProbe(
       kind: 'boot',
-      tools: <String>['ghost_lock_probe_profile', 'kernel_profile_import_start'],
+      tools: <String>[
+        'ghost_lock_probe_profile',
+        'kernel_profile_import_start',
+      ],
       note:
           'Android boot image. kernel_profile_import_start accepts a single '
           'image up to 512 MiB; otherwise use ghost_lock_probe_profile.',
@@ -163,4 +209,15 @@ String _formatSize(int bytes) {
   if (bytes >= 1 << 20) return '${(bytes / (1 << 20)).toStringAsFixed(1)} MB';
   if (bytes >= 1 << 10) return '${(bytes / (1 << 10)).toStringAsFixed(1)} KB';
   return '$bytes B';
+}
+
+/// 从指定偏移读取一段字节。
+Future<List<int>> _readRange(File file, int offset, int length) async {
+  final RandomAccessFile reader = await file.open();
+  try {
+    await reader.setPosition(offset);
+    return await reader.read(length);
+  } finally {
+    await reader.close();
+  }
 }

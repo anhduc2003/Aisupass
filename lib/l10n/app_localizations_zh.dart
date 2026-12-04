@@ -1129,28 +1129,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAttachTitle => '添加附件';
 
   @override
-  String get chatAttachImage => '选择图片';
-
-  @override
-  String get chatAttachText => '选择文本文件';
-
-  @override
-  String get chatAttachBinary => '选择镜像/压缩包';
-
-  @override
-  String chatAttachNoPath(String name) {
-    return '无法获取 $name 的本地路径';
-  }
-
-  @override
-  String get chatAttachUnsupported => '不支持该文件类型';
-
-  @override
-  String chatAttachTooLarge(String name) {
-    return '文件过大：$name';
-  }
-
-  @override
   String get chatAttachFailed => '添加附件失败';
 
   @override

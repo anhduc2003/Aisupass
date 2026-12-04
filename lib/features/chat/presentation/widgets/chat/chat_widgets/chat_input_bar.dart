@@ -94,100 +94,26 @@ class ChatInputBar extends HookConsumerWidget {
       );
     }
 
-    Future<ChatAttachmentKind?> pickKind() {
-      return showModalBottomSheet<ChatAttachmentKind>(
-        context: context,
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-        ),
-        builder: (BuildContext sheetContext) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ListTile(
-                leading: const Icon(Icons.image_outlined),
-                title: Text(sheetContext.l10n.chatAttachImage),
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(ChatAttachmentKind.image),
-              ),
-              ListTile(
-                leading: const Icon(Icons.description_outlined),
-                title: Text(sheetContext.l10n.chatAttachText),
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(ChatAttachmentKind.text),
-              ),
-              ListTile(
-                leading: const Icon(Icons.inventory_2_outlined),
-                title: Text(sheetContext.l10n.chatAttachBinary),
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(ChatAttachmentKind.binary),
-              ),
-              SizedBox(height: 8.h),
-            ],
-          ),
-        ),
-      );
-    }
-
+    /// 选文件：不再按扩展名限制，也不按类型分三档。
+    ///
+    /// 类型由 [ChatAttachmentStore] 按内容嗅探决定；体积只影响发送方式
+    /// （内联 / 截断 + 分页 / 只给路径），不再直接拒收。
     Future<void> handleAttach() async {
       if (streaming || picking.value) return;
-      final ChatAttachmentKind? kind = await pickKind();
-      if (kind == null || !context.mounted) return;
-
       picking.value = true;
       try {
         final FilePickerResult? picked = await FilePicker.pickFiles(
-          type: switch (kind) {
-            ChatAttachmentKind.image => FileType.image,
-            ChatAttachmentKind.text => FileType.custom,
-            ChatAttachmentKind.binary => FileType.custom,
-          },
-          allowedExtensions: switch (kind) {
-            ChatAttachmentKind.image => null,
-            ChatAttachmentKind.text => chatTextExtensions.toList(
-              growable: false,
-            ),
-            ChatAttachmentKind.binary => chatBinaryExtensions.toList(
-              growable: false,
-            ),
-          },
           allowMultiple: true,
-          withData: false,
         );
-        if (picked == null || !context.mounted) return;
+        if (picked == null || picked.files.isEmpty || !context.mounted) return;
 
         final ChatAttachmentStore store = ref.read(chatAttachmentStoreProvider);
         final List<ChatAttachment> added = <ChatAttachment>[];
         for (final PlatformFile file in picked.files) {
           if (!context.mounted) return;
-          if (kind == ChatAttachmentKind.text &&
-              !hasChatTextExtension(file.name)) {
-            ToastMessage.error(l10n.chatAttachUnsupported);
-            continue;
-          }
-          if (kind == ChatAttachmentKind.binary &&
-              !hasChatBinaryExtension(file.name)) {
-            ToastMessage.error(l10n.chatAttachUnsupported);
-            continue;
-          }
-          // 只传路径的附件不读内容，体积不受上下文限制。
-          if (kind != ChatAttachmentKind.binary) {
-            final int limit = kind == ChatAttachmentKind.image
-                ? maxChatImageBytes
-                : maxChatTextBytes;
-            if (file.size <= 0 || file.size > limit) {
-              ToastMessage.error(l10n.chatAttachTooLarge(file.name));
-              continue;
-            }
-          }
-          final ChatAttachment? item = await store.save(file, kind);
+          final ChatAttachment? item = await store.save(file);
           if (item == null) {
-            ToastMessage.error(
-              kind == ChatAttachmentKind.binary
-                  ? l10n.chatAttachNoPath(file.name)
-                  : l10n.chatAttachFailed,
-            );
+            ToastMessage.error(l10n.chatAttachFailed);
             continue;
           }
           added.add(item);
