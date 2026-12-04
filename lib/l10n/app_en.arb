@@ -2112,5 +2112,105 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatSkillsTitle": "Skills and documents",
+  "chatSkillsEntrySubtitle": "Add skills and reference docs to chat",
+  "chatSkillsEntryActive": "{count} active",
+  "@chatSkillsEntryActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsEnabledSwitch": "Use in chat",
+  "chatSkillsSummary": "{count} active, about {size} of context",
+  "@chatSkillsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsDisabledHint": "Off: chat receives no skill content",
+  "chatSkillsSection": "All items",
+  "chatSkillsEmpty": "Nothing here yet. Tap + to add built-in skills, import a .md file or paste a link.",
+  "chatSkillsAdd": "Add",
+  "chatSkillsAddBuiltin": "Built-in skills",
+  "chatSkillsAddBuiltinHint": "Bundled playbooks: reasoning, diagnostics, review",
+  "chatSkillsAddFile": "Import .md file",
+  "chatSkillsAddFileHint": "Multi-select supported; stored as reference docs",
+  "chatSkillsAddLink": "Import from link",
+  "chatSkillsAddLinkHint": "Paste a GitHub page or raw link",
+  "chatSkillsAddLinkField": "File link",
+  "chatSkillsAddLinkAction": "Import",
+  "chatSkillsLinkInvalid": "Invalid link: http or https only",
+  "chatSkillsLinkFailed": "Download failed: {error}",
+  "@chatSkillsLinkFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsFileFailed": "Could not read {name}",
+  "@chatSkillsFileFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsImportSuccess": "Imported {count} item(s)",
+  "@chatSkillsImportSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsBuiltinAdded": "Added",
+  "chatSkillsDeleted": "Deleted",
+  "chatSkillsDelete": "Delete",
+  "chatSkillsTooMany": "Keep at most {count} items; delete one first",
+  "@chatSkillsTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsTooLarge": "Content exceeds {kb} KB, trim it first",
+  "@chatSkillsTooLarge": {
+    "placeholders": {
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsEmptyContent": "The file has no readable content",
+  "chatSkillsLoadFailed": "Load failed: {error}",
+  "@chatSkillsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsMeta": "{kind} · {size}",
+  "@chatSkillsMeta": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillKindSkill": "Skill",
+  "chatSkillKindDocument": "Document"
 }

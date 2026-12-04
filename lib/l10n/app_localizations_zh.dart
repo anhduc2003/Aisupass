@@ -3805,4 +3805,115 @@ class AppLocalizationsZh extends AppLocalizations {
   String aiPresetLimits(String limits) {
     return '额度：$limits';
   }
+
+  @override
+  String get chatSkillsTitle => '技能与文档';
+
+  @override
+  String get chatSkillsEntrySubtitle => '为对话补充技能与参考资料';
+
+  @override
+  String chatSkillsEntryActive(int count) {
+    return '已启用 $count 项';
+  }
+
+  @override
+  String get chatSkillsEnabledSwitch => '在对话中使用';
+
+  @override
+  String chatSkillsSummary(int count, String size) {
+    return '已启用 $count 项，约 $size 上下文';
+  }
+
+  @override
+  String get chatSkillsDisabledHint => '已关闭，对话不会收到任何技能内容';
+
+  @override
+  String get chatSkillsSection => '全部条目';
+
+  @override
+  String get chatSkillsEmpty => '还没有条目。点右上角 + 添加内置技能、导入 .md 或粘贴链接。';
+
+  @override
+  String get chatSkillsAdd => '添加';
+
+  @override
+  String get chatSkillsAddBuiltin => '内置技能';
+
+  @override
+  String get chatSkillsAddBuiltinHint => '推理、排障、代码审查等成套做法';
+
+  @override
+  String get chatSkillsAddFile => '导入 .md 文件';
+
+  @override
+  String get chatSkillsAddFileHint => '可多选，导入后作为参考资料';
+
+  @override
+  String get chatSkillsAddLink => '从链接导入';
+
+  @override
+  String get chatSkillsAddLinkHint => '粘贴 GitHub 页面链接或 raw 链接';
+
+  @override
+  String get chatSkillsAddLinkField => '文件链接';
+
+  @override
+  String get chatSkillsAddLinkAction => '导入';
+
+  @override
+  String get chatSkillsLinkInvalid => '链接无效，需要 http 或 https';
+
+  @override
+  String chatSkillsLinkFailed(String error) {
+    return '下载失败：$error';
+  }
+
+  @override
+  String chatSkillsFileFailed(String name) {
+    return '读不到 $name';
+  }
+
+  @override
+  String chatSkillsImportSuccess(int count) {
+    return '已导入 $count 项';
+  }
+
+  @override
+  String get chatSkillsBuiltinAdded => '已添加';
+
+  @override
+  String get chatSkillsDeleted => '已删除';
+
+  @override
+  String get chatSkillsDelete => '删除';
+
+  @override
+  String chatSkillsTooMany(int count) {
+    return '最多保留 $count 项，先删掉再添加';
+  }
+
+  @override
+  String chatSkillsTooLarge(int kb) {
+    return '内容超过 $kb KB，请先精简';
+  }
+
+  @override
+  String get chatSkillsEmptyContent => '文件没有可读内容';
+
+  @override
+  String chatSkillsLoadFailed(String error) {
+    return '读取失败：$error';
+  }
+
+  @override
+  String chatSkillsMeta(String kind, String size) {
+    return '$kind · $size';
+  }
+
+  @override
+  String get chatSkillKindSkill => '技能';
+
+  @override
+  String get chatSkillKindDocument => '文档';
 }

@@ -27,6 +27,7 @@ import 'package:Aisupass/features/chat/domain/models/chat_usage.dart';
 import 'package:Aisupass/features/chat/domain/repositories/chat_action_repository.dart';
 import 'package:Aisupass/features/chat/domain/repositories/chat_session_action_repository.dart';
 import 'package:Aisupass/features/chat/presentation/controllers/chat_stream_session.dart';
+import 'package:Aisupass/features/chat/presentation/providers/chat_skill_provider.dart';
 import 'package:Aisupass/features/chat/presentation/providers/chat_query_provider.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/adb_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/browser_tools.dart';
@@ -520,6 +521,7 @@ class ChatController extends _$ChatController {
         repository: ref.read(chatActionRepositoryProvider),
         config: config,
         tools: ref.read(chatToolsProvider),
+        systemPrompt: ref.read(chatSystemPromptProvider),
       );
     } catch (error) {
       // 请求层异常必须落到界面：否则续跑失败时用户只看到「什么都没发生」。

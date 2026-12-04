@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.6+106
+version: 1.0.7+107
 
 environment:
   sdk: ^3.13.7
@@ -133,6 +133,9 @@ dev_dependencies:
 
   # 应用图标生成（配置在下方 flutter_launcher_icons 段）
   flutter_launcher_icons: ^0.14.4
+
+  # 测试里替换 SharedPreferencesAsync 的内存实现，让存储层可以跑单元测试。
+  shared_preferences_platform_interface: ^2.4.2
 
 # 应用图标源图与自适应图标配置，改图标只改这里，勿手改 android/res。
 # 生成命令：flutter pub get && dart run flutter_launcher_icons

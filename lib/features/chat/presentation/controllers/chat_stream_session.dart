@@ -95,6 +95,7 @@ class ChatStreamSession {
     required ChatActionRepository repository,
     required AiConfig config,
     required List<ChatToolDefinition> tools,
+    required String systemPrompt,
   }) async {
     // 不设轮次上限：模型自己决定何时收尾，由用户随时停止或取消。
     while (true) {
@@ -122,6 +123,7 @@ class ChatStreamSession {
       await _streamRound(
         repository: repository,
         config: config,
+        systemPrompt: systemPrompt,
         tools: tools,
         turnId: turnId,
       );
@@ -197,6 +199,7 @@ class ChatStreamSession {
     required ChatActionRepository repository,
     required AiConfig config,
     required List<ChatToolDefinition> tools,
+    required String systemPrompt,
     required String turnId,
   }) async {
     final Completer<void> done = Completer<void>();
@@ -207,6 +210,7 @@ class ChatStreamSession {
           config: config,
           history: _requestHistory(),
           tools: tools,
+          systemPrompt: systemPrompt,
         )
         .listen(
           (ChatStreamEvent event) {

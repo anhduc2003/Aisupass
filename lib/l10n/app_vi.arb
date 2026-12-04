@@ -1869,5 +1869,105 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatSkillsTitle": "Kỹ năng & tài liệu",
+  "chatSkillsEntrySubtitle": "Bổ sung kỹ năng và tài liệu cho trò chuyện",
+  "chatSkillsEntryActive": "Đang bật {count} mục",
+  "@chatSkillsEntryActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsEnabledSwitch": "Dùng trong trò chuyện",
+  "chatSkillsSummary": "{count} mục đang bật, khoảng {size} ngữ cảnh",
+  "@chatSkillsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsDisabledHint": "Đang tắt, trò chuyện không nhận nội dung kỹ năng nào",
+  "chatSkillsSection": "Tất cả mục",
+  "chatSkillsEmpty": "Chưa có mục nào. Nhấn + để thêm kỹ năng có sẵn, nhập file .md hoặc dán link.",
+  "chatSkillsAdd": "Thêm",
+  "chatSkillsAddBuiltin": "Kỹ năng có sẵn",
+  "chatSkillsAddBuiltinHint": "Bộ quy trình sẵn: suy luận, chẩn đoán, review",
+  "chatSkillsAddFile": "Nhập file .md",
+  "chatSkillsAddFileHint": "Chọn được nhiều file, lưu thành tài liệu tham chiếu",
+  "chatSkillsAddLink": "Nhập từ link",
+  "chatSkillsAddLinkHint": "Dán link trang GitHub hoặc link raw",
+  "chatSkillsAddLinkField": "Link file",
+  "chatSkillsAddLinkAction": "Nhập",
+  "chatSkillsLinkInvalid": "Link không hợp lệ, cần http hoặc https",
+  "chatSkillsLinkFailed": "Tải thất bại: {error}",
+  "@chatSkillsLinkFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsFileFailed": "Không đọc được {name}",
+  "@chatSkillsFileFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsImportSuccess": "Đã nhập {count} mục",
+  "@chatSkillsImportSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsBuiltinAdded": "Đã thêm",
+  "chatSkillsDeleted": "Đã xoá",
+  "chatSkillsDelete": "Xoá",
+  "chatSkillsTooMany": "Chỉ giữ tối đa {count} mục, xoá bớt rồi thêm",
+  "@chatSkillsTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsTooLarge": "Nội dung vượt {kb} KB, hãy rút gọn trước",
+  "@chatSkillsTooLarge": {
+    "placeholders": {
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsEmptyContent": "File không có nội dung đọc được",
+  "chatSkillsLoadFailed": "Đọc thất bại: {error}",
+  "@chatSkillsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsMeta": "{kind} · {size}",
+  "@chatSkillsMeta": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillKindSkill": "Kỹ năng",
+  "chatSkillKindDocument": "Tài liệu"
 }

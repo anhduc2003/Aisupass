@@ -7059,6 +7059,192 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'额度：{limits}'**
   String aiPresetLimits(String limits);
+
+  /// 技能页标题
+  ///
+  /// In zh, this message translates to:
+  /// **'技能与文档'**
+  String get chatSkillsTitle;
+
+  /// 设置页技能入口副标题
+  ///
+  /// In zh, this message translates to:
+  /// **'为对话补充技能与参考资料'**
+  String get chatSkillsEntrySubtitle;
+
+  /// 设置页技能入口-启用数量
+  ///
+  /// In zh, this message translates to:
+  /// **'已启用 {count} 项'**
+  String chatSkillsEntryActive(int count);
+
+  /// 技能总开关
+  ///
+  /// In zh, this message translates to:
+  /// **'在对话中使用'**
+  String get chatSkillsEnabledSwitch;
+
+  /// 技能页-启用数量与上下文体积
+  ///
+  /// In zh, this message translates to:
+  /// **'已启用 {count} 项，约 {size} 上下文'**
+  String chatSkillsSummary(int count, String size);
+
+  /// 技能总开关关闭时的说明
+  ///
+  /// In zh, this message translates to:
+  /// **'已关闭，对话不会收到任何技能内容'**
+  String get chatSkillsDisabledHint;
+
+  /// 技能列表分组标题
+  ///
+  /// In zh, this message translates to:
+  /// **'全部条目'**
+  String get chatSkillsSection;
+
+  /// 技能列表空态
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有条目。点右上角 + 添加内置技能、导入 .md 或粘贴链接。'**
+  String get chatSkillsEmpty;
+
+  /// 技能页右上角新建按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'添加'**
+  String get chatSkillsAdd;
+
+  /// 添加入口-内置技能
+  ///
+  /// In zh, this message translates to:
+  /// **'内置技能'**
+  String get chatSkillsAddBuiltin;
+
+  /// 添加入口-内置技能说明
+  ///
+  /// In zh, this message translates to:
+  /// **'推理、排障、代码审查等成套做法'**
+  String get chatSkillsAddBuiltinHint;
+
+  /// 添加入口-本地文件
+  ///
+  /// In zh, this message translates to:
+  /// **'导入 .md 文件'**
+  String get chatSkillsAddFile;
+
+  /// 添加入口-本地文件说明
+  ///
+  /// In zh, this message translates to:
+  /// **'可多选，导入后作为参考资料'**
+  String get chatSkillsAddFileHint;
+
+  /// 添加入口-链接导入
+  ///
+  /// In zh, this message translates to:
+  /// **'从链接导入'**
+  String get chatSkillsAddLink;
+
+  /// 添加入口-链接说明
+  ///
+  /// In zh, this message translates to:
+  /// **'粘贴 GitHub 页面链接或 raw 链接'**
+  String get chatSkillsAddLinkHint;
+
+  /// 链接导入输入框标题
+  ///
+  /// In zh, this message translates to:
+  /// **'文件链接'**
+  String get chatSkillsAddLinkField;
+
+  /// 链接导入确认按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'导入'**
+  String get chatSkillsAddLinkAction;
+
+  /// 链接导入-格式错误
+  ///
+  /// In zh, this message translates to:
+  /// **'链接无效，需要 http 或 https'**
+  String get chatSkillsLinkInvalid;
+
+  /// 链接导入-下载失败
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败：{error}'**
+  String chatSkillsLinkFailed(String error);
+
+  /// 本地文件导入-读取失败
+  ///
+  /// In zh, this message translates to:
+  /// **'读不到 {name}'**
+  String chatSkillsFileFailed(String name);
+
+  /// 导入成功提示
+  ///
+  /// In zh, this message translates to:
+  /// **'已导入 {count} 项'**
+  String chatSkillsImportSuccess(int count);
+
+  /// 内置技能添加成功提示
+  ///
+  /// In zh, this message translates to:
+  /// **'已添加'**
+  String get chatSkillsBuiltinAdded;
+
+  /// 技能删除成功提示
+  ///
+  /// In zh, this message translates to:
+  /// **'已删除'**
+  String get chatSkillsDeleted;
+
+  /// 技能详情删除按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get chatSkillsDelete;
+
+  /// 技能条数超限
+  ///
+  /// In zh, this message translates to:
+  /// **'最多保留 {count} 项，先删掉再添加'**
+  String chatSkillsTooMany(int count);
+
+  /// 技能内容超长
+  ///
+  /// In zh, this message translates to:
+  /// **'内容超过 {kb} KB，请先精简'**
+  String chatSkillsTooLarge(int kb);
+
+  /// 技能内容为空
+  ///
+  /// In zh, this message translates to:
+  /// **'文件没有可读内容'**
+  String get chatSkillsEmptyContent;
+
+  /// 技能列表读取失败
+  ///
+  /// In zh, this message translates to:
+  /// **'读取失败：{error}'**
+  String chatSkillsLoadFailed(String error);
+
+  /// 技能条目副标题
+  ///
+  /// In zh, this message translates to:
+  /// **'{kind} · {size}'**
+  String chatSkillsMeta(String kind, String size);
+
+  /// 条目类型-技能
+  ///
+  /// In zh, this message translates to:
+  /// **'技能'**
+  String get chatSkillKindSkill;
+
+  /// 条目类型-文档
+  ///
+  /// In zh, this message translates to:
+  /// **'文档'**
+  String get chatSkillKindDocument;
 }
 
 class _AppLocalizationsDelegate

@@ -4084,4 +4084,118 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiPresetLimits(String limits) {
     return 'Limits: $limits';
   }
+
+  @override
+  String get chatSkillsTitle => 'Skills and documents';
+
+  @override
+  String get chatSkillsEntrySubtitle => 'Add skills and reference docs to chat';
+
+  @override
+  String chatSkillsEntryActive(int count) {
+    return '$count active';
+  }
+
+  @override
+  String get chatSkillsEnabledSwitch => 'Use in chat';
+
+  @override
+  String chatSkillsSummary(int count, String size) {
+    return '$count active, about $size of context';
+  }
+
+  @override
+  String get chatSkillsDisabledHint => 'Off: chat receives no skill content';
+
+  @override
+  String get chatSkillsSection => 'All items';
+
+  @override
+  String get chatSkillsEmpty =>
+      'Nothing here yet. Tap + to add built-in skills, import a .md file or paste a link.';
+
+  @override
+  String get chatSkillsAdd => 'Add';
+
+  @override
+  String get chatSkillsAddBuiltin => 'Built-in skills';
+
+  @override
+  String get chatSkillsAddBuiltinHint =>
+      'Bundled playbooks: reasoning, diagnostics, review';
+
+  @override
+  String get chatSkillsAddFile => 'Import .md file';
+
+  @override
+  String get chatSkillsAddFileHint =>
+      'Multi-select supported; stored as reference docs';
+
+  @override
+  String get chatSkillsAddLink => 'Import from link';
+
+  @override
+  String get chatSkillsAddLinkHint => 'Paste a GitHub page or raw link';
+
+  @override
+  String get chatSkillsAddLinkField => 'File link';
+
+  @override
+  String get chatSkillsAddLinkAction => 'Import';
+
+  @override
+  String get chatSkillsLinkInvalid => 'Invalid link: http or https only';
+
+  @override
+  String chatSkillsLinkFailed(String error) {
+    return 'Download failed: $error';
+  }
+
+  @override
+  String chatSkillsFileFailed(String name) {
+    return 'Could not read $name';
+  }
+
+  @override
+  String chatSkillsImportSuccess(int count) {
+    return 'Imported $count item(s)';
+  }
+
+  @override
+  String get chatSkillsBuiltinAdded => 'Added';
+
+  @override
+  String get chatSkillsDeleted => 'Deleted';
+
+  @override
+  String get chatSkillsDelete => 'Delete';
+
+  @override
+  String chatSkillsTooMany(int count) {
+    return 'Keep at most $count items; delete one first';
+  }
+
+  @override
+  String chatSkillsTooLarge(int kb) {
+    return 'Content exceeds $kb KB, trim it first';
+  }
+
+  @override
+  String get chatSkillsEmptyContent => 'The file has no readable content';
+
+  @override
+  String chatSkillsLoadFailed(String error) {
+    return 'Load failed: $error';
+  }
+
+  @override
+  String chatSkillsMeta(String kind, String size) {
+    return '$kind · $size';
+  }
+
+  @override
+  String get chatSkillKindSkill => 'Skill';
+
+  @override
+  String get chatSkillKindDocument => 'Document';
 }

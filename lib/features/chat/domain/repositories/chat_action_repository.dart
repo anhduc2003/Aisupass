@@ -10,5 +10,8 @@ abstract interface class ChatActionRepository {
     required AiConfig config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+
+    /// 本次请求下发的系统提示词：基础规则 + 用户启用的技能与文档。
+    required String systemPrompt,
   });
 }

@@ -4101,4 +4101,120 @@ class AppLocalizationsVi extends AppLocalizations {
   String aiPresetLimits(String limits) {
     return 'Hạn mức: $limits';
   }
+
+  @override
+  String get chatSkillsTitle => 'Kỹ năng & tài liệu';
+
+  @override
+  String get chatSkillsEntrySubtitle =>
+      'Bổ sung kỹ năng và tài liệu cho trò chuyện';
+
+  @override
+  String chatSkillsEntryActive(int count) {
+    return 'Đang bật $count mục';
+  }
+
+  @override
+  String get chatSkillsEnabledSwitch => 'Dùng trong trò chuyện';
+
+  @override
+  String chatSkillsSummary(int count, String size) {
+    return '$count mục đang bật, khoảng $size ngữ cảnh';
+  }
+
+  @override
+  String get chatSkillsDisabledHint =>
+      'Đang tắt, trò chuyện không nhận nội dung kỹ năng nào';
+
+  @override
+  String get chatSkillsSection => 'Tất cả mục';
+
+  @override
+  String get chatSkillsEmpty =>
+      'Chưa có mục nào. Nhấn + để thêm kỹ năng có sẵn, nhập file .md hoặc dán link.';
+
+  @override
+  String get chatSkillsAdd => 'Thêm';
+
+  @override
+  String get chatSkillsAddBuiltin => 'Kỹ năng có sẵn';
+
+  @override
+  String get chatSkillsAddBuiltinHint =>
+      'Bộ quy trình sẵn: suy luận, chẩn đoán, review';
+
+  @override
+  String get chatSkillsAddFile => 'Nhập file .md';
+
+  @override
+  String get chatSkillsAddFileHint =>
+      'Chọn được nhiều file, lưu thành tài liệu tham chiếu';
+
+  @override
+  String get chatSkillsAddLink => 'Nhập từ link';
+
+  @override
+  String get chatSkillsAddLinkHint => 'Dán link trang GitHub hoặc link raw';
+
+  @override
+  String get chatSkillsAddLinkField => 'Link file';
+
+  @override
+  String get chatSkillsAddLinkAction => 'Nhập';
+
+  @override
+  String get chatSkillsLinkInvalid => 'Link không hợp lệ, cần http hoặc https';
+
+  @override
+  String chatSkillsLinkFailed(String error) {
+    return 'Tải thất bại: $error';
+  }
+
+  @override
+  String chatSkillsFileFailed(String name) {
+    return 'Không đọc được $name';
+  }
+
+  @override
+  String chatSkillsImportSuccess(int count) {
+    return 'Đã nhập $count mục';
+  }
+
+  @override
+  String get chatSkillsBuiltinAdded => 'Đã thêm';
+
+  @override
+  String get chatSkillsDeleted => 'Đã xoá';
+
+  @override
+  String get chatSkillsDelete => 'Xoá';
+
+  @override
+  String chatSkillsTooMany(int count) {
+    return 'Chỉ giữ tối đa $count mục, xoá bớt rồi thêm';
+  }
+
+  @override
+  String chatSkillsTooLarge(int kb) {
+    return 'Nội dung vượt $kb KB, hãy rút gọn trước';
+  }
+
+  @override
+  String get chatSkillsEmptyContent => 'File không có nội dung đọc được';
+
+  @override
+  String chatSkillsLoadFailed(String error) {
+    return 'Đọc thất bại: $error';
+  }
+
+  @override
+  String chatSkillsMeta(String kind, String size) {
+    return '$kind · $size';
+  }
+
+  @override
+  String get chatSkillKindSkill => 'Kỹ năng';
+
+  @override
+  String get chatSkillKindDocument => 'Tài liệu';
 }

@@ -17,9 +17,11 @@ class ChatActionRepositoryImpl implements ChatActionRepository {
     required AiConfig config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    required String systemPrompt,
   }) => _datasource.streamChat(
     config: AiConfigDto.fromEntity(config),
     history: history,
     tools: tools,
+    systemPrompt: systemPrompt,
   );
 }

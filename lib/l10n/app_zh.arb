@@ -4787,5 +4787,180 @@
         "type": "String"
       }
     }
+  },
+  "chatSkillsTitle": "技能与文档",
+  "@chatSkillsTitle": {
+    "description": "技能页标题"
+  },
+  "chatSkillsEntrySubtitle": "为对话补充技能与参考资料",
+  "@chatSkillsEntrySubtitle": {
+    "description": "设置页技能入口副标题"
+  },
+  "chatSkillsEntryActive": "已启用 {count} 项",
+  "@chatSkillsEntryActive": {
+    "description": "设置页技能入口-启用数量",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsEnabledSwitch": "在对话中使用",
+  "@chatSkillsEnabledSwitch": {
+    "description": "技能总开关"
+  },
+  "chatSkillsSummary": "已启用 {count} 项，约 {size} 上下文",
+  "@chatSkillsSummary": {
+    "description": "技能页-启用数量与上下文体积",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsDisabledHint": "已关闭，对话不会收到任何技能内容",
+  "@chatSkillsDisabledHint": {
+    "description": "技能总开关关闭时的说明"
+  },
+  "chatSkillsSection": "全部条目",
+  "@chatSkillsSection": {
+    "description": "技能列表分组标题"
+  },
+  "chatSkillsEmpty": "还没有条目。点右上角 + 添加内置技能、导入 .md 或粘贴链接。",
+  "@chatSkillsEmpty": {
+    "description": "技能列表空态"
+  },
+  "chatSkillsAdd": "添加",
+  "@chatSkillsAdd": {
+    "description": "技能页右上角新建按钮"
+  },
+  "chatSkillsAddBuiltin": "内置技能",
+  "@chatSkillsAddBuiltin": {
+    "description": "添加入口-内置技能"
+  },
+  "chatSkillsAddBuiltinHint": "推理、排障、代码审查等成套做法",
+  "@chatSkillsAddBuiltinHint": {
+    "description": "添加入口-内置技能说明"
+  },
+  "chatSkillsAddFile": "导入 .md 文件",
+  "@chatSkillsAddFile": {
+    "description": "添加入口-本地文件"
+  },
+  "chatSkillsAddFileHint": "可多选，导入后作为参考资料",
+  "@chatSkillsAddFileHint": {
+    "description": "添加入口-本地文件说明"
+  },
+  "chatSkillsAddLink": "从链接导入",
+  "@chatSkillsAddLink": {
+    "description": "添加入口-链接导入"
+  },
+  "chatSkillsAddLinkHint": "粘贴 GitHub 页面链接或 raw 链接",
+  "@chatSkillsAddLinkHint": {
+    "description": "添加入口-链接说明"
+  },
+  "chatSkillsAddLinkField": "文件链接",
+  "@chatSkillsAddLinkField": {
+    "description": "链接导入输入框标题"
+  },
+  "chatSkillsAddLinkAction": "导入",
+  "@chatSkillsAddLinkAction": {
+    "description": "链接导入确认按钮"
+  },
+  "chatSkillsLinkInvalid": "链接无效，需要 http 或 https",
+  "@chatSkillsLinkInvalid": {
+    "description": "链接导入-格式错误"
+  },
+  "chatSkillsLinkFailed": "下载失败：{error}",
+  "@chatSkillsLinkFailed": {
+    "description": "链接导入-下载失败",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsFileFailed": "读不到 {name}",
+  "@chatSkillsFileFailed": {
+    "description": "本地文件导入-读取失败",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsImportSuccess": "已导入 {count} 项",
+  "@chatSkillsImportSuccess": {
+    "description": "导入成功提示",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsBuiltinAdded": "已添加",
+  "@chatSkillsBuiltinAdded": {
+    "description": "内置技能添加成功提示"
+  },
+  "chatSkillsDeleted": "已删除",
+  "@chatSkillsDeleted": {
+    "description": "技能删除成功提示"
+  },
+  "chatSkillsDelete": "删除",
+  "@chatSkillsDelete": {
+    "description": "技能详情删除按钮"
+  },
+  "chatSkillsTooMany": "最多保留 {count} 项，先删掉再添加",
+  "@chatSkillsTooMany": {
+    "description": "技能条数超限",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsTooLarge": "内容超过 {kb} KB，请先精简",
+  "@chatSkillsTooLarge": {
+    "description": "技能内容超长",
+    "placeholders": {
+      "kb": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSkillsEmptyContent": "文件没有可读内容",
+  "@chatSkillsEmptyContent": {
+    "description": "技能内容为空"
+  },
+  "chatSkillsLoadFailed": "读取失败：{error}",
+  "@chatSkillsLoadFailed": {
+    "description": "技能列表读取失败",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillsMeta": "{kind} · {size}",
+  "@chatSkillsMeta": {
+    "description": "技能条目副标题",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSkillKindSkill": "技能",
+  "@chatSkillKindSkill": {
+    "description": "条目类型-技能"
+  },
+  "chatSkillKindDocument": "文档",
+  "@chatSkillKindDocument": {
+    "description": "条目类型-文档"
   }
 }
