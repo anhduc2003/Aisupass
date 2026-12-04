@@ -4451,4 +4451,67 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get fridaScriptEmpty => 'Script đang trống.';
+
+  @override
+  String get fridaAutoInstall => 'Tự cài Frida';
+
+  @override
+  String get fridaAutoInstallTitle => 'Cài Frida từ GitHub chính thức';
+
+  @override
+  String get fridaAutoInstallBody =>
+      'Sẽ tải frida-server và frida-inject đúng kiến trúc máy (khoảng 40–60 MB) từ release chính thức github.com/frida/frida, giải nén ngay trong ứng dụng, ghi vào /data/local/tmp và chmod 755. Cần mạng; binary là bản chính thức, không chỉnh sửa.';
+
+  @override
+  String get fridaInstallDetect => 'Đang dò kiến trúc thiết bị…';
+
+  @override
+  String get fridaInstallResolve => 'Đang tìm bản Frida mới nhất…';
+
+  @override
+  String fridaInstallDownloading(String name, String percent) {
+    return 'Đang tải $name ($percent)';
+  }
+
+  @override
+  String fridaInstallDecompressing(String name) {
+    return 'Đang giải nén $name…';
+  }
+
+  @override
+  String fridaInstallPushing(String name) {
+    return 'Đang ghi vào thiết bị: $name';
+  }
+
+  @override
+  String fridaInstallDone(String version, String arch) {
+    return 'Đã cài frida-server $version ($arch)';
+  }
+
+  @override
+  String fridaInstallFailed(String error) {
+    return 'Cài đặt thất bại: $error';
+  }
+
+  @override
+  String get fridaInstallUnknownArch =>
+      'Không nhận ra kiến trúc CPU của thiết bị nên chưa cài gì.';
+
+  @override
+  String get fridaInstallNotElf =>
+      'Tệp tải về không phải binary Frida hợp lệ nên đã dừng cài.';
+
+  @override
+  String get fridaInstallPushTimeout =>
+      'Ghi vào thiết bị quá thời gian chờ, tệp có thể chưa trọn vẹn. Thử lại.';
+
+  @override
+  String fridaInstallDownloadFailed(String error) {
+    return 'Tải thất bại: $error';
+  }
+
+  @override
+  String fridaInstallPushFailed(String error) {
+    return 'Ghi vào thiết bị thất bại: $error';
+  }
 }

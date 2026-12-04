@@ -4142,4 +4142,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fridaScriptEmpty => '脚本还是空的。';
+
+  @override
+  String get fridaAutoInstall => '自动安装 Frida';
+
+  @override
+  String get fridaAutoInstallTitle => '从官方 GitHub 安装 Frida';
+
+  @override
+  String get fridaAutoInstallBody =>
+      '将从 github.com/frida/frida 的官方 release 下载与设备架构匹配的 frida-server 和 frida-inject（合计约 40–60 MB），在应用内解压后写入 /data/local/tmp 并 chmod 755。需要联网；下载的是官方原版二进制，不做任何修改。';
+
+  @override
+  String get fridaInstallDetect => '正在识别设备架构…';
+
+  @override
+  String get fridaInstallResolve => '正在查询最新 Frida 版本…';
+
+  @override
+  String fridaInstallDownloading(String name, String percent) {
+    return '正在下载 $name（$percent）';
+  }
+
+  @override
+  String fridaInstallDecompressing(String name) {
+    return '正在解压 $name…';
+  }
+
+  @override
+  String fridaInstallPushing(String name) {
+    return '正在写入设备：$name';
+  }
+
+  @override
+  String fridaInstallDone(String version, String arch) {
+    return '已安装 frida-server $version（$arch）';
+  }
+
+  @override
+  String fridaInstallFailed(String error) {
+    return '安装失败：$error';
+  }
+
+  @override
+  String get fridaInstallUnknownArch => '无法识别设备 CPU 架构，未安装。';
+
+  @override
+  String get fridaInstallNotElf => '下载内容不是有效的 Frida 二进制，已停止安装。';
+
+  @override
+  String get fridaInstallPushTimeout => '写入设备超时，可能只写了一半；请重试。';
+
+  @override
+  String fridaInstallDownloadFailed(String error) {
+    return '下载失败：$error';
+  }
+
+  @override
+  String fridaInstallPushFailed(String error) {
+    return '写入设备失败：$error';
+  }
 }

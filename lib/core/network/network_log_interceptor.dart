@@ -84,7 +84,12 @@ class NetworkLogInterceptor extends Interceptor {
 
   /// 响应体预览：压平换行并按 [maxBodyChars] 截断，避免刷屏。
   String _preview(Object? body) {
-    final String flat = (body?.toString() ?? '<null>').replaceAll('\n', r'\n');
+    // 二进制响应体（下载安装包）不能 toString：几十 MB 的字节会先变成上百 MB
+    // 的字符串再被截断，debug 包会直接卡死。只报长度。
+    final Object? shown = body is List<int> && body is! String
+        ? '<${body.length} bytes>'
+        : body;
+    final String flat = (shown?.toString() ?? '<null>').replaceAll('\n', r'\n');
     return flat.length <= maxBodyChars
         ? flat
         : '${flat.substring(0, maxBodyChars)}…';

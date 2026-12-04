@@ -2,6 +2,7 @@ import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
+import 'package:Aisupass/features/frida/domain/models/frida_install.dart';
 import 'package:Aisupass/features/frida/domain/models/frida_status.dart';
 import 'package:Aisupass/features/frida/presentation/providers/frida_provider.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
@@ -59,8 +60,13 @@ class FridaPage extends HookConsumerWidget {
               children: <Widget>[
                 _ServerCard(status: status),
                 SizedBox(height: 16.h),
-                if (!status.serverAvailable || status.failed) ...<Widget>[
-                  _Hint(l10n.fridaMissingHint),
+                if (!status.serverAvailable || !status.canInject) ...<Widget>[
+                  if (!status.serverAvailable)
+                    _Hint(l10n.fridaMissingHint)
+                  else
+                    _Hint(l10n.fridaInjectMissing),
+                  SizedBox(height: 12.h),
+                  const _InstallSection(),
                   SizedBox(height: 16.h),
                 ],
                 if (status.serverAvailable) ...<Widget>[
@@ -213,6 +219,113 @@ class _ServerCard extends HookConsumerWidget {
       ),
     );
   }
+}
+
+/// 自动安装：缺 frida-server 或 frida-inject 时，从官方 release 拉到设备。
+///
+/// 下载与解压发生在应用内，装之前在对话框里说明来源和体积；装完立刻重探，
+/// 界面上显示的仍是设备上真实的文件，不是「刚才应该装好了」。
+class _InstallSection extends HookConsumerWidget {
+  const _InstallSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final FridaInstallState install = ref.watch(fridaInstallProvider);
+
+    Future<void> run() async {
+      if (install.busy) return;
+      final bool? ok = await _confirm(
+        context,
+        title: l10n.fridaAutoInstallTitle,
+        body: l10n.fridaAutoInstallBody,
+        confirmLabel: l10n.fridaAutoInstall,
+      );
+      if (ok != true || !context.mounted) return;
+      final FridaInstallResult? result = await ref
+          .read(fridaInstallProvider.notifier)
+          .install();
+      if (!context.mounted) return;
+      if (result != null) {
+        ToastMessage.success(
+          l10n.fridaInstallDone(result.version, result.arch),
+        );
+      } else {
+        final String? error = ref.read(fridaInstallProvider).error;
+        if (error != null) {
+          ToastMessage.error(_installErrorText(l10n, error));
+        }
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (install.busy) ...<Widget>[
+          Row(
+            children: <Widget>[
+              SizedBox(
+                width: 14.w,
+                height: 14.w,
+                child: const CircularProgressIndicator(strokeWidth: 2),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Text(
+                  _installProgressText(l10n, install.event),
+                  style: TextStyle(fontSize: 12.sp),
+                ),
+              ),
+            ],
+          ),
+        ] else
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              onPressed: run,
+              icon: Icon(Icons.system_update_alt_rounded, size: 18.sp),
+              label: Text(l10n.fridaAutoInstall),
+            ),
+          ),
+        if (!install.busy && install.error != null) ...<Widget>[
+          SizedBox(height: 8.h),
+          _Hint(_installErrorText(l10n, install.error!)),
+        ],
+      ],
+    );
+  }
+}
+
+/// 阶段文案集中在这里：数据源只上报阶段与进度，不拼用户可见的句子。
+String _installProgressText(AppLocalizations l10n, FridaInstallEvent? event) {
+  if (event == null) return l10n.fridaInstallDetect;
+  return switch (event.stage) {
+    FridaInstallStage.detect => l10n.fridaInstallDetect,
+    FridaInstallStage.resolve => l10n.fridaInstallResolve,
+    FridaInstallStage.download => l10n.fridaInstallDownloading(
+      event.asset,
+      event.percent >= 0 ? '${event.percent}%' : '…',
+    ),
+    FridaInstallStage.decompress => l10n.fridaInstallDecompressing(event.asset),
+    FridaInstallStage.push => l10n.fridaInstallPushing(event.asset),
+    FridaInstallStage.done => '',
+  };
+}
+
+/// 错误码 → 文案：错误细节（设备/网络原文）附在后面，不吞掉。
+String _installErrorText(AppLocalizations l10n, String error) {
+  final int split = error.indexOf(':');
+  final String code = split == -1 ? error : error.substring(0, split);
+  final String detail = split == -1 ? '' : error.substring(split + 1).trim();
+  final String suffix = detail.isEmpty ? error : detail;
+  return switch (code) {
+    'unknownArch' => l10n.fridaInstallUnknownArch,
+    'downloadFailed' => l10n.fridaInstallDownloadFailed(suffix),
+    'decompressFailed' || 'notElf' => l10n.fridaInstallNotElf,
+    'pushTimeout' => l10n.fridaInstallPushTimeout,
+    'pushFailed' => l10n.fridaInstallPushFailed(suffix),
+    _ => l10n.fridaInstallFailed(error),
+  };
 }
 
 /// 写脚本 + 选目标 + 注入。
@@ -469,6 +582,7 @@ Future<bool?> _confirm(
   BuildContext context, {
   required String title,
   required String body,
+  String? confirmLabel,
 }) {
   final AppLocalizations l10n = context.l10n;
   return showDialog<bool>(
@@ -483,7 +597,7 @@ Future<bool?> _confirm(
         ),
         FilledButton(
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(l10n.fridaRun),
+          child: Text(confirmLabel ?? l10n.fridaRun),
         ),
       ],
     ),

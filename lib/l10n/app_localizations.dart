@@ -7683,6 +7683,96 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'脚本还是空的。'**
   String get fridaScriptEmpty;
+
+  /// Button that downloads and installs frida-server and frida-inject when the device lacks them.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动安装 Frida'**
+  String get fridaAutoInstall;
+
+  /// Title of the confirmation dialog for the automatic Frida installation.
+  ///
+  /// In zh, this message translates to:
+  /// **'从官方 GitHub 安装 Frida'**
+  String get fridaAutoInstallTitle;
+
+  /// Body of the confirmation dialog for the automatic Frida installation; names the source and size.
+  ///
+  /// In zh, this message translates to:
+  /// **'将从 github.com/frida/frida 的官方 release 下载与设备架构匹配的 frida-server 和 frida-inject（合计约 40–60 MB），在应用内解压后写入 /data/local/tmp 并 chmod 755。需要联网；下载的是官方原版二进制，不做任何修改。'**
+  String get fridaAutoInstallBody;
+
+  /// Install progress step while reading the device ABI.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在识别设备架构…'**
+  String get fridaInstallDetect;
+
+  /// Install progress step while resolving the release version.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在查询最新 Frida 版本…'**
+  String get fridaInstallResolve;
+
+  /// Install progress while downloading a Frida release asset.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载 {name}（{percent}）'**
+  String fridaInstallDownloading(String name, String percent);
+
+  /// Install progress while decompressing a Frida release asset.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在解压 {name}…'**
+  String fridaInstallDecompressing(String name);
+
+  /// Install progress while pushing a binary to the device.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在写入设备：{name}'**
+  String fridaInstallPushing(String name);
+
+  /// Toast shown after a successful automatic Frida installation.
+  ///
+  /// In zh, this message translates to:
+  /// **'已安装 frida-server {version}（{arch}）'**
+  String fridaInstallDone(String version, String arch);
+
+  /// Fallback message for an unexpected installation error.
+  ///
+  /// In zh, this message translates to:
+  /// **'安装失败：{error}'**
+  String fridaInstallFailed(String error);
+
+  /// Shown when the device ABI maps to no Frida release.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法识别设备 CPU 架构，未安装。'**
+  String get fridaInstallUnknownArch;
+
+  /// Shown when the downloaded archive does not unpack to an ELF binary.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载内容不是有效的 Frida 二进制，已停止安装。'**
+  String get fridaInstallNotElf;
+
+  /// Shown when pushing a binary to the device timed out.
+  ///
+  /// In zh, this message translates to:
+  /// **'写入设备超时，可能只写了一半；请重试。'**
+  String get fridaInstallPushTimeout;
+
+  /// Shown when downloading a Frida release asset failed.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败：{error}'**
+  String fridaInstallDownloadFailed(String error);
+
+  /// Shown when writing a binary to the device failed.
+  ///
+  /// In zh, this message translates to:
+  /// **'写入设备失败：{error}'**
+  String fridaInstallPushFailed(String error);
 }
 
 class _AppLocalizationsDelegate

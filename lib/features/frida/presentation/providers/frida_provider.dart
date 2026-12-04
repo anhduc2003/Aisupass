@@ -1,6 +1,8 @@
 import 'package:Aisupass/core/providers/channel_exec_provider.dart';
 import 'package:Aisupass/core/storage/storage_providers.dart';
 import 'package:Aisupass/features/frida/data/datasources/frida_datasource.dart';
+import 'package:Aisupass/features/frida/data/datasources/frida_install_datasource.dart';
+import 'package:Aisupass/features/frida/domain/models/frida_install.dart';
 import 'package:Aisupass/features/frida/domain/models/frida_status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +13,15 @@ const String fridaScriptDraftKey = 'frida_script_draft';
 final Provider<FridaDataSource> fridaDatasourceProvider =
     Provider<FridaDataSource>(
       (Ref ref) => FridaDataSource(
+        exec: ref.watch(channelShellExecProvider),
+        execWithStdin: ref.watch(channelShellExecWithStdinProvider),
+      ),
+    );
+
+/// 自动安装数据源：下载、解压都在应用内完成。
+final Provider<FridaInstallDatasource> fridaInstallDatasourceProvider =
+    Provider<FridaInstallDatasource>(
+      (Ref ref) => FridaInstallDatasource(
         exec: ref.watch(channelShellExecProvider),
         execWithStdin: ref.watch(channelShellExecWithStdinProvider),
       ),
@@ -81,3 +92,52 @@ class FridaProbe extends AsyncNotifier<FridaStatus> {
 /// Frida 状态。
 final AsyncNotifierProvider<FridaProbe, FridaStatus> fridaProbeProvider =
     AsyncNotifierProvider<FridaProbe, FridaStatus>(FridaProbe.new);
+
+/// 自动安装的界面状态：忙不忙、进行到哪一步、失败原因。
+class FridaInstallState {
+  const FridaInstallState({
+    this.busy = false,
+    this.event,
+    this.error,
+    this.result,
+  });
+
+  final bool busy;
+  final FridaInstallEvent? event;
+  final String? error;
+  final FridaInstallResult? result;
+
+  bool get failed => error != null;
+}
+
+/// 缺 frida-server / frida-inject 时，从官方 release 装到 /data/local/tmp。
+class FridaInstaller extends Notifier<FridaInstallState> {
+  @override
+  FridaInstallState build() => const FridaInstallState();
+
+  Future<FridaInstallResult?> install() async {
+    if (state.busy) return null;
+    state = const FridaInstallState(busy: true);
+    try {
+      final FridaInstallResult result = await ref
+          .read(fridaInstallDatasourceProvider)
+          .install(
+            onEvent: (FridaInstallEvent event) {
+              if (!ref.mounted) return;
+              state = FridaInstallState(busy: true, event: event);
+            },
+          );
+      if (!ref.mounted) return result;
+      state = FridaInstallState(result: result);
+      await ref.read(fridaProbeProvider.notifier).refresh();
+      return result;
+    } catch (error) {
+      if (ref.mounted) state = FridaInstallState(error: '$error');
+      return null;
+    }
+  }
+}
+
+/// 自动安装状态。
+final NotifierProvider<FridaInstaller, FridaInstallState> fridaInstallProvider =
+    NotifierProvider<FridaInstaller, FridaInstallState>(FridaInstaller.new);

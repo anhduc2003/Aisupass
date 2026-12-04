@@ -5260,5 +5260,106 @@
   "fridaScriptEmpty": "脚本还是空的。",
   "@fridaScriptEmpty": {
     "description": "Validation message when the user taps run with an empty script."
+  },
+  "fridaAutoInstall": "自动安装 Frida",
+  "@fridaAutoInstall": {
+    "description": "Button that downloads and installs frida-server and frida-inject when the device lacks them."
+  },
+  "fridaAutoInstallTitle": "从官方 GitHub 安装 Frida",
+  "@fridaAutoInstallTitle": {
+    "description": "Title of the confirmation dialog for the automatic Frida installation."
+  },
+  "fridaAutoInstallBody": "将从 github.com/frida/frida 的官方 release 下载与设备架构匹配的 frida-server 和 frida-inject（合计约 40–60 MB），在应用内解压后写入 /data/local/tmp 并 chmod 755。需要联网；下载的是官方原版二进制，不做任何修改。",
+  "@fridaAutoInstallBody": {
+    "description": "Body of the confirmation dialog for the automatic Frida installation; names the source and size."
+  },
+  "fridaInstallDetect": "正在识别设备架构…",
+  "@fridaInstallDetect": {
+    "description": "Install progress step while reading the device ABI."
+  },
+  "fridaInstallResolve": "正在查询最新 Frida 版本…",
+  "@fridaInstallResolve": {
+    "description": "Install progress step while resolving the release version."
+  },
+  "fridaInstallDownloading": "正在下载 {name}（{percent}）",
+  "@fridaInstallDownloading": {
+    "description": "Install progress while downloading a Frida release asset.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "fridaInstallDecompressing": "正在解压 {name}…",
+  "@fridaInstallDecompressing": {
+    "description": "Install progress while decompressing a Frida release asset.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fridaInstallPushing": "正在写入设备：{name}",
+  "@fridaInstallPushing": {
+    "description": "Install progress while pushing a binary to the device.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fridaInstallDone": "已安装 frida-server {version}（{arch}）",
+  "@fridaInstallDone": {
+    "description": "Toast shown after a successful automatic Frida installation.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "arch": {
+        "type": "String"
+      }
+    }
+  },
+  "fridaInstallFailed": "安装失败：{error}",
+  "@fridaInstallFailed": {
+    "description": "Fallback message for an unexpected installation error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fridaInstallUnknownArch": "无法识别设备 CPU 架构，未安装。",
+  "@fridaInstallUnknownArch": {
+    "description": "Shown when the device ABI maps to no Frida release."
+  },
+  "fridaInstallNotElf": "下载内容不是有效的 Frida 二进制，已停止安装。",
+  "@fridaInstallNotElf": {
+    "description": "Shown when the downloaded archive does not unpack to an ELF binary."
+  },
+  "fridaInstallPushTimeout": "写入设备超时，可能只写了一半；请重试。",
+  "@fridaInstallPushTimeout": {
+    "description": "Shown when pushing a binary to the device timed out."
+  },
+  "fridaInstallDownloadFailed": "下载失败：{error}",
+  "@fridaInstallDownloadFailed": {
+    "description": "Shown when downloading a Frida release asset failed.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fridaInstallPushFailed": "写入设备失败：{error}",
+  "@fridaInstallPushFailed": {
+    "description": "Shown when writing a binary to the device failed.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

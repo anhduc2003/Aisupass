@@ -2049,5 +2049,20 @@
   "fridaLogs": "Log gần đây",
   "fridaLoadLogs": "Lấy log",
   "fridaNeedTarget": "Nhập tên gói hoặc tiến trình trước.",
-  "fridaScriptEmpty": "Script đang trống."
+  "fridaScriptEmpty": "Script đang trống.",
+  "fridaAutoInstall": "Tự cài Frida",
+  "fridaAutoInstallTitle": "Cài Frida từ GitHub chính thức",
+  "fridaAutoInstallBody": "Sẽ tải frida-server và frida-inject đúng kiến trúc máy (khoảng 40–60 MB) từ release chính thức github.com/frida/frida, giải nén ngay trong ứng dụng, ghi vào /data/local/tmp và chmod 755. Cần mạng; binary là bản chính thức, không chỉnh sửa.",
+  "fridaInstallDetect": "Đang dò kiến trúc thiết bị…",
+  "fridaInstallResolve": "Đang tìm bản Frida mới nhất…",
+  "fridaInstallDownloading": "Đang tải {name} ({percent})",
+  "fridaInstallDecompressing": "Đang giải nén {name}…",
+  "fridaInstallPushing": "Đang ghi vào thiết bị: {name}",
+  "fridaInstallDone": "Đã cài frida-server {version} ({arch})",
+  "fridaInstallFailed": "Cài đặt thất bại: {error}",
+  "fridaInstallUnknownArch": "Không nhận ra kiến trúc CPU của thiết bị nên chưa cài gì.",
+  "fridaInstallNotElf": "Tệp tải về không phải binary Frida hợp lệ nên đã dừng cài.",
+  "fridaInstallPushTimeout": "Ghi vào thiết bị quá thời gian chờ, tệp có thể chưa trọn vẹn. Thử lại.",
+  "fridaInstallDownloadFailed": "Tải thất bại: {error}",
+  "fridaInstallPushFailed": "Ghi vào thiết bị thất bại: {error}"
 }

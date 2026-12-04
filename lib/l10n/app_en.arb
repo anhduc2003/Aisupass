@@ -2291,5 +2291,20 @@
   "fridaLogs": "Recent logs",
   "fridaLoadLogs": "Load logs",
   "fridaNeedTarget": "Enter a package or process name first.",
-  "fridaScriptEmpty": "The script is empty."
+  "fridaScriptEmpty": "The script is empty.",
+  "fridaAutoInstall": "Install Frida automatically",
+  "fridaAutoInstallTitle": "Install Frida from the official GitHub releases",
+  "fridaAutoInstallBody": "This downloads frida-server and frida-inject that match the device architecture (about 40-60 MB total) from the official github.com/frida/frida releases, unpacks them inside the app, writes them to /data/local/tmp and chmods them 755. It needs a network connection; the binaries are the official ones, unmodified.",
+  "fridaInstallDetect": "Detecting device architecture…",
+  "fridaInstallResolve": "Looking up the latest Frida version…",
+  "fridaInstallDownloading": "Downloading {name} ({percent})",
+  "fridaInstallDecompressing": "Unpacking {name}…",
+  "fridaInstallPushing": "Writing to device: {name}",
+  "fridaInstallDone": "Installed frida-server {version} ({arch})",
+  "fridaInstallFailed": "Installation failed: {error}",
+  "fridaInstallUnknownArch": "The device CPU architecture was not recognised, so nothing was installed.",
+  "fridaInstallNotElf": "The download is not a valid Frida binary, so the installation stopped.",
+  "fridaInstallPushTimeout": "Timed out writing to the device; the file may be incomplete. Try again.",
+  "fridaInstallDownloadFailed": "Download failed: {error}",
+  "fridaInstallPushFailed": "Writing to the device failed: {error}"
 }

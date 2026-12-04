@@ -4432,4 +4432,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fridaScriptEmpty => 'The script is empty.';
+
+  @override
+  String get fridaAutoInstall => 'Install Frida automatically';
+
+  @override
+  String get fridaAutoInstallTitle =>
+      'Install Frida from the official GitHub releases';
+
+  @override
+  String get fridaAutoInstallBody =>
+      'This downloads frida-server and frida-inject that match the device architecture (about 40-60 MB total) from the official github.com/frida/frida releases, unpacks them inside the app, writes them to /data/local/tmp and chmods them 755. It needs a network connection; the binaries are the official ones, unmodified.';
+
+  @override
+  String get fridaInstallDetect => 'Detecting device architecture…';
+
+  @override
+  String get fridaInstallResolve => 'Looking up the latest Frida version…';
+
+  @override
+  String fridaInstallDownloading(String name, String percent) {
+    return 'Downloading $name ($percent)';
+  }
+
+  @override
+  String fridaInstallDecompressing(String name) {
+    return 'Unpacking $name…';
+  }
+
+  @override
+  String fridaInstallPushing(String name) {
+    return 'Writing to device: $name';
+  }
+
+  @override
+  String fridaInstallDone(String version, String arch) {
+    return 'Installed frida-server $version ($arch)';
+  }
+
+  @override
+  String fridaInstallFailed(String error) {
+    return 'Installation failed: $error';
+  }
+
+  @override
+  String get fridaInstallUnknownArch =>
+      'The device CPU architecture was not recognised, so nothing was installed.';
+
+  @override
+  String get fridaInstallNotElf =>
+      'The download is not a valid Frida binary, so the installation stopped.';
+
+  @override
+  String get fridaInstallPushTimeout =>
+      'Timed out writing to the device; the file may be incomplete. Try again.';
+
+  @override
+  String fridaInstallDownloadFailed(String error) {
+    return 'Download failed: $error';
+  }
+
+  @override
+  String fridaInstallPushFailed(String error) {
+    return 'Writing to the device failed: $error';
+  }
 }
