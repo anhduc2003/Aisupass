@@ -1969,5 +1969,29 @@
     }
   },
   "chatSkillKindSkill": "Kỹ năng",
-  "chatSkillKindDocument": "Tài liệu"
+  "chatSkillKindDocument": "Tài liệu",
+  "chatAgentsTitle": "Agent thông minh",
+  "chatAgentsAdd": "Thêm agent",
+  "chatAgentsSection": "Danh sách agent",
+  "chatAgentsNone": "Không dùng agent",
+  "chatAgentsNoneHint": "Trả lời theo mặc định của ứng dụng",
+  "chatAgentsHint": "Agent quyết định vai trò và quy trình cho cả hội thoại; kỹ năng và tài liệu vẫn được ghép thêm.",
+  "chatAgentsActive": "Đang dùng: {name}",
+  "@chatAgentsActive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAgentsEmpty": "Chưa có agent nào. Nhấn + để thêm agent có sẵn, nhập file .md hoặc dán link.",
+  "chatAgentsView": "Xem nội dung",
+  "chatAgentsDelete": "Xoá agent",
+  "chatAgentsDeleted": "Đã xoá agent",
+  "chatAgentsManage": "Quản lý agent",
+  "chatAgentsEntrySubtitle": "Chọn vai trò và quy trình cho hội thoại",
+  "chatAgentsAddBuiltin": "Agent có sẵn",
+  "chatAgentsAddBuiltinHint": "ReAct, sửa lỗi, kiểm tra máy, nghiên cứu",
+  "chatSkillKindAgent": "Agent",
+  "chatAgentsComposerTooltip": "Chọn agent"
 }

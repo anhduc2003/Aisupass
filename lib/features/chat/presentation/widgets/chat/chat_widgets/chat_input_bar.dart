@@ -6,7 +6,10 @@ import 'package:Aisupass/core/utils/platform.dart';
 import 'package:Aisupass/features/chat/data/datasources/chat_attachment_store.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_attachment.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_prompt.dart';
+import 'package:Aisupass/features/chat/domain/models/chat_skill.dart';
+import 'package:Aisupass/features/chat/presentation/pages/chat_agents_page.dart';
 import 'package:Aisupass/features/chat/presentation/providers/chat_action_provider.dart';
+import 'package:Aisupass/features/chat/presentation/providers/chat_skill_provider.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/chat_prompt_sheet.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/prompt_expand_sheet.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
@@ -45,6 +48,11 @@ class ChatInputBar extends HookConsumerWidget {
     final ValueNotifier<bool> picking = useState<bool>(false);
     final bool canSend =
         value.text.trim().isNotEmpty || attachments.value.isNotEmpty;
+    // 当前 Agent：按钮高亮并显示名字，让用户随时知道这段话按什么流程答。
+    final ChatSkill? activeAgent = ref
+        .watch(chatSkillsProvider)
+        .value
+        ?.activeAgent;
 
     void submit() {
       if (streaming || !canSend) return;
@@ -282,6 +290,15 @@ class ChatInputBar extends HookConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
                 _BarIconButton(
+                  icon: Icons.smart_toy_outlined,
+                  highlight: activeAgent != null,
+                  tooltip: activeAgent == null
+                      ? l10n.chatAgentsComposerTooltip
+                      : l10n.chatAgentsActive(activeAgent.name),
+                  onTap: () => showChatAgentSheet(context, ref),
+                ),
+                SizedBox(width: isDesktop ? 2 : 2.w),
+                _BarIconButton(
                   icon: Icons.tips_and_updates_outlined,
                   tooltip: l10n.chatPromptTitle,
                   onTap: streaming
@@ -388,12 +405,16 @@ class _BarIconButton extends HookWidget {
     required this.tooltip,
     this.onTap,
     this.loading = false,
+    this.highlight = false,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onTap;
   final bool loading;
+
+  /// 处于激活状态时用主题色描出，与普通工具按钮区分。
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -424,6 +445,8 @@ class _BarIconButton extends HookWidget {
                     size: isDesktop ? 18 : 18.sp,
                     color: disabled
                         ? colors.onSurfaceVariant.withValues(alpha: 0.45)
+                        : highlight
+                        ? colors.primary
                         : colors.onSurfaceVariant,
                   ),
           ),

@@ -3916,4 +3916,57 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatSkillKindDocument => '文档';
+
+  @override
+  String get chatAgentsTitle => '智能 Agent';
+
+  @override
+  String get chatAgentsAdd => '添加 Agent';
+
+  @override
+  String get chatAgentsSection => 'Agent 列表';
+
+  @override
+  String get chatAgentsNone => '不使用 Agent';
+
+  @override
+  String get chatAgentsNoneHint => '按应用默认方式回答';
+
+  @override
+  String get chatAgentsHint => 'Agent 决定整段对话的角色与流程，技能与文档仍会叠加。';
+
+  @override
+  String chatAgentsActive(String name) {
+    return '正在使用：$name';
+  }
+
+  @override
+  String get chatAgentsEmpty => '还没有 Agent。点右上角 + 添加内置 Agent、导入 .md 或粘贴链接。';
+
+  @override
+  String get chatAgentsView => '查看内容';
+
+  @override
+  String get chatAgentsDelete => '删除 Agent';
+
+  @override
+  String get chatAgentsDeleted => '已删除 Agent';
+
+  @override
+  String get chatAgentsManage => '管理 Agent';
+
+  @override
+  String get chatAgentsEntrySubtitle => '为对话选择角色与流程';
+
+  @override
+  String get chatAgentsAddBuiltin => '内置 Agent';
+
+  @override
+  String get chatAgentsAddBuiltinHint => 'ReAct、修 bug、设备排查、资料研究';
+
+  @override
+  String get chatSkillKindAgent => 'Agent';
+
+  @override
+  String get chatAgentsComposerTooltip => '选择 Agent';
 }

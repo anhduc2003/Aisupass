@@ -4,6 +4,7 @@ import 'package:Aisupass/common/pages/open_source_license_page.dart';
 import 'package:Aisupass/features/ai/presentation/pages/ai_builtin_login_page.dart';
 import 'package:Aisupass/features/ai/presentation/pages/ai_config_edit_page.dart';
 import 'package:Aisupass/features/ai/presentation/pages/ai_config_page.dart';
+import 'package:Aisupass/features/chat/presentation/pages/chat_agents_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_skills_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/in_app_browser_page.dart';
@@ -29,6 +30,9 @@ class AppRoute {
 
   // 技能与文档（拼进对话系统提示词）
   static const chatSkills = '/chatSkills';
+
+  // 智能 Agent（决定这一段对话的角色与流程）
+  static const chatAgents = '/chatAgents';
 
   // 应用内浏览器（对话内网页卡片进入）
   static const browser = '/browser';
@@ -123,6 +127,10 @@ final List<GoRoute> appRoutes = [
   GoRoute(
     path: AppRoute.chatSkills,
     builder: (context, state) => const ChatSkillsPage(),
+  ),
+  GoRoute(
+    path: AppRoute.chatAgents,
+    builder: (context, state) => const ChatAgentsPage(),
   ),
   GoRoute(
     path: AppRoute.aiConfig,

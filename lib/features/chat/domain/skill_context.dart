@@ -13,7 +13,10 @@ const int maxSkillContextChars = 24000;
 String buildSkillContext(List<ChatSkill> skills) {
   final List<ChatSkill> active = <ChatSkill>[
     for (final ChatSkill item in skills)
-      if (item.enabled && item.content.trim().isNotEmpty) item,
+      if (item.enabled &&
+          item.kind != ChatSkillKind.agent &&
+          item.content.trim().isNotEmpty)
+        item,
   ];
   if (active.isEmpty) return '';
 
@@ -27,7 +30,10 @@ String buildSkillContext(List<ChatSkill> skills) {
 
   int used = 0;
   int skipped = 0;
-  for (final ChatSkillKind kind in ChatSkillKind.values) {
+  for (final ChatSkillKind kind in const <ChatSkillKind>[
+    ChatSkillKind.skill,
+    ChatSkillKind.document,
+  ]) {
     final List<ChatSkill> group = <ChatSkill>[
       for (final ChatSkill item in active)
         if (item.kind == kind) item,
@@ -61,17 +67,38 @@ String buildSkillContext(List<ChatSkill> skills) {
   return buffer.toString().trim();
 }
 
+/// 当前选中的 Agent 的提示段；没有选中时返回空串。
+///
+/// Agent 决定这一整段对话按什么流程推进，因此排在技能前面：先定做事方式，
+/// 再叠常驻的做法与参考资料。技能总开关管不到它，用户选中即生效。
+String buildAgentContext(ChatSkill? agent) {
+  if (agent == null) return '';
+  final String content = agent.content.trim();
+  if (content.isEmpty) return '';
+  return '## Active agent: ${agent.name.trim()}\n'
+      'Stay in this role for the whole conversation. Its protocol decides how '
+      'you work; the ground rules above still win when they conflict.\n\n'
+      '$content';
+}
+
 /// 组合最终下发的系统提示词。
 ///
-/// [enabled] 是用户的总开关；关掉时连字符都不加，直接返回原提示词。
+/// [enabled] 是技能总开关，只管技能与参考资料；[agent] 是当前选中的 Agent。
+/// 两者都为空时原样返回基础提示词。
 String composeChatSystemPrompt({
   required String basePrompt,
   required List<ChatSkill> skills,
   required bool enabled,
+  ChatSkill? agent,
 }) {
-  if (!enabled) return basePrompt;
-  final String extra = buildSkillContext(skills);
-  return extra.isEmpty ? basePrompt : '$basePrompt\n\n$extra';
+  final String agentPart = buildAgentContext(agent);
+  final String skillPart = enabled ? buildSkillContext(skills) : '';
+  final List<String> parts = <String>[
+    if (agentPart.isNotEmpty) agentPart,
+    if (skillPart.isNotEmpty) skillPart,
+  ];
+  if (parts.isEmpty) return basePrompt;
+  return '$basePrompt\n\n${parts.join('\n\n')}';
 }
 
 /// 把 `<owner>/<repo>/blob/<ref>/<path>` 的 GitHub 页面地址换成 raw 地址。

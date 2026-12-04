@@ -1,6 +1,7 @@
 import 'package:Aisupass/core/storage/storage_providers.dart';
 import 'package:Aisupass/features/chat/data/datasources/chat_skill_remote_datasource.dart';
 import 'package:Aisupass/features/chat/data/datasources/chat_skill_store.dart';
+import 'package:Aisupass/features/chat/domain/constants/builtin_agents.dart';
 import 'package:Aisupass/features/chat/domain/constants/builtin_skills.dart';
 import 'package:Aisupass/features/chat/domain/constants/chat_system_prompt.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_skill.dart';
@@ -16,6 +17,7 @@ class ChatSkillsState {
     this.skills = const <ChatSkill>[],
     this.enabled = chatSkillsEnabledByDefault,
     this.loaded = false,
+    this.activeAgentId = '',
   });
 
   final List<ChatSkill> skills;
@@ -26,10 +28,33 @@ class ChatSkillsState {
   /// 是否已完成首次读取，未完成前界面不展示空态。
   final bool loaded;
 
+  /// 当前选中的 Agent id，空串表示不启用。
+  final String activeAgentId;
+
+  /// Agent 条目：同一时间只用其中一个。
+  List<ChatSkill> get agents => <ChatSkill>[
+    for (final ChatSkill item in skills)
+      if (item.kind == ChatSkillKind.agent) item,
+  ];
+
+  /// 技能与文档条目：受技能总开关控制。
+  List<ChatSkill> get knowledgeSkills => <ChatSkill>[
+    for (final ChatSkill item in skills)
+      if (item.kind != ChatSkillKind.agent) item,
+  ];
+
+  /// 当前选中的 Agent；被删掉或从未选择时为 `null`。
+  ChatSkill? get activeAgent {
+    for (final ChatSkill item in agents) {
+      if (item.id == activeAgentId) return item;
+    }
+    return null;
+  }
+
   /// 真正会写进系统提示词的条目。
   List<ChatSkill> get activeSkills => enabled
       ? <ChatSkill>[
-          for (final ChatSkill item in skills)
+          for (final ChatSkill item in knowledgeSkills)
             if (item.enabled) item,
         ]
       : const <ChatSkill>[];
@@ -44,10 +69,12 @@ class ChatSkillsState {
     List<ChatSkill>? skills,
     bool? enabled,
     bool? loaded,
+    String? activeAgentId,
   }) => ChatSkillsState(
     skills: skills ?? this.skills,
     enabled: enabled ?? this.enabled,
     loaded: loaded ?? this.loaded,
+    activeAgentId: activeAgentId ?? this.activeAgentId,
   );
 }
 
@@ -70,36 +97,51 @@ class ChatSkillsNotifier extends AsyncNotifier<ChatSkillsState> {
   Future<ChatSkillsState> build() async {
     final ChatSkillStore store = ref.watch(chatSkillStoreProvider);
     final bool enabled = await store.readEnabled();
+    final String activeAgentId = await store.readActiveAgentId();
     final List<ChatSkill>? stored = await store.load();
 
-    // 首次启动铺好内置技能并默认启用，用户进来只需关掉不需要的。
+    // 首次启动铺好内置技能与 Agent：技能默认启用，Agent 由用户自己选，
+    // 免得开箱就替用户决定了工作方式。
     if (stored == null) {
-      final List<ChatSkill> seeded = List<ChatSkill>.unmodifiable(
-        builtinChatSkills,
-      );
+      final List<ChatSkill> seeded = List<ChatSkill>.unmodifiable(<ChatSkill>[
+        ...builtinChatSkills,
+        ...builtinChatAgents,
+      ]);
       await store.save(seeded);
-      return ChatSkillsState(skills: seeded, enabled: enabled, loaded: true);
+      return ChatSkillsState(
+        skills: seeded,
+        enabled: enabled,
+        loaded: true,
+        activeAgentId: activeAgentId,
+      );
     }
     return ChatSkillsState(
       skills: List<ChatSkill>.unmodifiable(stored),
       enabled: enabled,
       loaded: true,
+      activeAgentId: activeAgentId,
     );
   }
 
   ChatSkillsState get _current => state.value ?? const ChatSkillsState();
 
-  Future<void> _commit(List<ChatSkill> skills, {bool? enabled}) async {
+  Future<void> _commit(
+    List<ChatSkill> skills, {
+    bool? enabled,
+    String? activeAgentId,
+  }) async {
     state = AsyncData<ChatSkillsState>(
       _current.copyWith(
         skills: List<ChatSkill>.unmodifiable(skills),
         enabled: enabled,
         loaded: true,
+        activeAgentId: activeAgentId,
       ),
     );
     final ChatSkillStore store = ref.read(chatSkillStoreProvider);
     await store.save(skills);
     if (enabled != null) await store.writeEnabled(enabled);
+    if (activeAgentId != null) await store.writeActiveAgentId(activeAgentId);
   }
 
   Future<void> setEnabled(bool value) =>
@@ -110,10 +152,20 @@ class ChatSkillsNotifier extends AsyncNotifier<ChatSkillsState> {
       item.id == id ? item.copyWith(enabled: value) : item,
   ]);
 
-  Future<void> remove(String id) => _commit(<ChatSkill>[
-    for (final ChatSkill item in _current.skills)
-      if (item.id != id) item,
-  ]);
+  /// 选中一个 Agent；传空串表示不启用。
+  Future<void> setActiveAgent(String id) =>
+      _commit(_current.skills, activeAgentId: id);
+
+  Future<void> remove(String id) async {
+    await _commit(<ChatSkill>[
+      for (final ChatSkill item in _current.skills)
+        if (item.id != id) item,
+    ]);
+    // 删掉的正是当前 Agent 时一并清空选择，避免提示词里挂着已消失的角色。
+    if (_current.activeAgentId == id) {
+      await _commit(_current.skills, activeAgentId: '');
+    }
+  }
 
   /// 返回 `null` 表示已添加，否则是失败原因。
   Future<ChatSkillAddFailure?> add(ChatSkill skill) async {
@@ -127,9 +179,12 @@ class ChatSkillsNotifier extends AsyncNotifier<ChatSkillsState> {
     return null;
   }
 
-  /// 加回一条内置技能；已经存在时原样返回。
+  /// 加回一条内置技能或 Agent；已经存在时原样返回。
   Future<ChatSkillAddFailure?> addBuiltin(String builtinId) async {
-    for (final ChatSkill item in builtinChatSkills) {
+    for (final ChatSkill item in <ChatSkill>[
+      ...builtinChatSkills,
+      ...builtinChatAgents,
+    ]) {
       if (item.id != builtinId) continue;
       final bool exists = _current.skills.any(
         (ChatSkill skill) => skill.id == item.id,
@@ -140,7 +195,7 @@ class ChatSkillsNotifier extends AsyncNotifier<ChatSkillsState> {
     return null;
   }
 
-  /// 已经加入过的内置技能 id。
+  /// 已经加入过的内置条目 id（技能与 Agent 合并）。
   Set<String> get addedBuiltinIds => <String>{
     for (final ChatSkill item in _current.skills)
       if (item.source == 'builtin') item.id,
@@ -161,8 +216,9 @@ final Provider<String> chatSystemPromptProvider = Provider<String>((Ref ref) {
   if (skills == null) return chatSystemPrompt;
   return composeChatSystemPrompt(
     basePrompt: chatSystemPrompt,
-    skills: skills.skills,
+    skills: skills.knowledgeSkills,
     enabled: skills.enabled,
+    agent: skills.activeAgent,
   );
 });
 

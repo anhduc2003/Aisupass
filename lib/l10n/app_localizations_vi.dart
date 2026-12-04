@@ -4217,4 +4217,61 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chatSkillKindDocument => 'Tài liệu';
+
+  @override
+  String get chatAgentsTitle => 'Agent thông minh';
+
+  @override
+  String get chatAgentsAdd => 'Thêm agent';
+
+  @override
+  String get chatAgentsSection => 'Danh sách agent';
+
+  @override
+  String get chatAgentsNone => 'Không dùng agent';
+
+  @override
+  String get chatAgentsNoneHint => 'Trả lời theo mặc định của ứng dụng';
+
+  @override
+  String get chatAgentsHint =>
+      'Agent quyết định vai trò và quy trình cho cả hội thoại; kỹ năng và tài liệu vẫn được ghép thêm.';
+
+  @override
+  String chatAgentsActive(String name) {
+    return 'Đang dùng: $name';
+  }
+
+  @override
+  String get chatAgentsEmpty =>
+      'Chưa có agent nào. Nhấn + để thêm agent có sẵn, nhập file .md hoặc dán link.';
+
+  @override
+  String get chatAgentsView => 'Xem nội dung';
+
+  @override
+  String get chatAgentsDelete => 'Xoá agent';
+
+  @override
+  String get chatAgentsDeleted => 'Đã xoá agent';
+
+  @override
+  String get chatAgentsManage => 'Quản lý agent';
+
+  @override
+  String get chatAgentsEntrySubtitle =>
+      'Chọn vai trò và quy trình cho hội thoại';
+
+  @override
+  String get chatAgentsAddBuiltin => 'Agent có sẵn';
+
+  @override
+  String get chatAgentsAddBuiltinHint =>
+      'ReAct, sửa lỗi, kiểm tra máy, nghiên cứu';
+
+  @override
+  String get chatSkillKindAgent => 'Agent';
+
+  @override
+  String get chatAgentsComposerTooltip => 'Chọn agent';
 }

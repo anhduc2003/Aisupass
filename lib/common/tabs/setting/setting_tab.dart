@@ -9,6 +9,7 @@ import 'package:Aisupass/common/widgets/app_theme_color_picker.dart';
 import 'package:Aisupass/common/widgets/app_theme_mode_switch.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/ai/presentation/widgets/ai_config_entry.dart';
+import 'package:Aisupass/features/chat/presentation/widgets/chat_agents_entry.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat_skills_entry.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/dirty_frag_boot_switch.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/ghost_key_setting_section.dart';
@@ -35,6 +36,8 @@ class SettingTab extends HookWidget {
             AiConfigEntry(),
             Divider(height: 1, indent: 62, endIndent: 16),
             ChatSkillsEntry(),
+            Divider(height: 1, indent: 62, endIndent: 16),
+            ChatAgentsEntry(),
           ],
         ),
         SizedBox(height: 20.h),

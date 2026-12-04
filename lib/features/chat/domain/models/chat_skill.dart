@@ -5,6 +5,9 @@ enum ChatSkillKind {
 
   /// 参考资料：用户导入的 Markdown，作为事实来源。
   document,
+
+  /// Agent：一整段对话的工作协议，同一时间只启用一个，不随技能总开关下发。
+  agent,
 }
 
 /// 单条技能 / 文档的内容上限。

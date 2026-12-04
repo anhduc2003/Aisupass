@@ -7245,6 +7245,108 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'文档'**
   String get chatSkillKindDocument;
+
+  /// Agent 页标题
+  ///
+  /// In zh, this message translates to:
+  /// **'智能 Agent'**
+  String get chatAgentsTitle;
+
+  /// Agent 页新建按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'添加 Agent'**
+  String get chatAgentsAdd;
+
+  /// Agent 列表分组标题
+  ///
+  /// In zh, this message translates to:
+  /// **'Agent 列表'**
+  String get chatAgentsSection;
+
+  /// Agent 选择-不启用
+  ///
+  /// In zh, this message translates to:
+  /// **'不使用 Agent'**
+  String get chatAgentsNone;
+
+  /// Agent 选择-不启用说明
+  ///
+  /// In zh, this message translates to:
+  /// **'按应用默认方式回答'**
+  String get chatAgentsNoneHint;
+
+  /// Agent 页说明
+  ///
+  /// In zh, this message translates to:
+  /// **'Agent 决定整段对话的角色与流程，技能与文档仍会叠加。'**
+  String get chatAgentsHint;
+
+  /// Agent-当前使用的 Agent 名
+  ///
+  /// In zh, this message translates to:
+  /// **'正在使用：{name}'**
+  String chatAgentsActive(String name);
+
+  /// Agent 列表空态
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有 Agent。点右上角 + 添加内置 Agent、导入 .md 或粘贴链接。'**
+  String get chatAgentsEmpty;
+
+  /// Agent 详情按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'查看内容'**
+  String get chatAgentsView;
+
+  /// Agent 删除按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'删除 Agent'**
+  String get chatAgentsDelete;
+
+  /// Agent 删除成功提示
+  ///
+  /// In zh, this message translates to:
+  /// **'已删除 Agent'**
+  String get chatAgentsDeleted;
+
+  /// Agent 弹层-管理入口
+  ///
+  /// In zh, this message translates to:
+  /// **'管理 Agent'**
+  String get chatAgentsManage;
+
+  /// 设置页 Agent 入口副标题
+  ///
+  /// In zh, this message translates to:
+  /// **'为对话选择角色与流程'**
+  String get chatAgentsEntrySubtitle;
+
+  /// 添加入口-内置 Agent
+  ///
+  /// In zh, this message translates to:
+  /// **'内置 Agent'**
+  String get chatAgentsAddBuiltin;
+
+  /// 添加入口-内置 Agent 说明
+  ///
+  /// In zh, this message translates to:
+  /// **'ReAct、修 bug、设备排查、资料研究'**
+  String get chatAgentsAddBuiltinHint;
+
+  /// 条目类型-Agent
+  ///
+  /// In zh, this message translates to:
+  /// **'Agent'**
+  String get chatSkillKindAgent;
+
+  /// 输入栏 Agent 按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'选择 Agent'**
+  String get chatAgentsComposerTooltip;
 }
 
 class _AppLocalizationsDelegate

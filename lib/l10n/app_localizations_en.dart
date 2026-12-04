@@ -4198,4 +4198,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatSkillKindDocument => 'Document';
+
+  @override
+  String get chatAgentsTitle => 'Smart agents';
+
+  @override
+  String get chatAgentsAdd => 'Add agent';
+
+  @override
+  String get chatAgentsSection => 'Agent list';
+
+  @override
+  String get chatAgentsNone => 'No agent';
+
+  @override
+  String get chatAgentsNoneHint => 'Answer with the app defaults';
+
+  @override
+  String get chatAgentsHint =>
+      'An agent sets the role and process for the whole conversation; skills and documents are still added on top.';
+
+  @override
+  String chatAgentsActive(String name) {
+    return 'Using: $name';
+  }
+
+  @override
+  String get chatAgentsEmpty =>
+      'No agents yet. Tap + to add built-in agents, import a .md file or paste a link.';
+
+  @override
+  String get chatAgentsView => 'View content';
+
+  @override
+  String get chatAgentsDelete => 'Delete agent';
+
+  @override
+  String get chatAgentsDeleted => 'Agent deleted';
+
+  @override
+  String get chatAgentsManage => 'Manage agents';
+
+  @override
+  String get chatAgentsEntrySubtitle =>
+      'Pick a role and process for the conversation';
+
+  @override
+  String get chatAgentsAddBuiltin => 'Built-in agents';
+
+  @override
+  String get chatAgentsAddBuiltinHint =>
+      'ReAct, bug fixing, device checks, research';
+
+  @override
+  String get chatSkillKindAgent => 'Agent';
+
+  @override
+  String get chatAgentsComposerTooltip => 'Choose agent';
 }

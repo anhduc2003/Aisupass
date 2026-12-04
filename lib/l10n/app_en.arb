@@ -2212,5 +2212,29 @@
     }
   },
   "chatSkillKindSkill": "Skill",
-  "chatSkillKindDocument": "Document"
+  "chatSkillKindDocument": "Document",
+  "chatAgentsTitle": "Smart agents",
+  "chatAgentsAdd": "Add agent",
+  "chatAgentsSection": "Agent list",
+  "chatAgentsNone": "No agent",
+  "chatAgentsNoneHint": "Answer with the app defaults",
+  "chatAgentsHint": "An agent sets the role and process for the whole conversation; skills and documents are still added on top.",
+  "chatAgentsActive": "Using: {name}",
+  "@chatAgentsActive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAgentsEmpty": "No agents yet. Tap + to add built-in agents, import a .md file or paste a link.",
+  "chatAgentsView": "View content",
+  "chatAgentsDelete": "Delete agent",
+  "chatAgentsDeleted": "Agent deleted",
+  "chatAgentsManage": "Manage agents",
+  "chatAgentsEntrySubtitle": "Pick a role and process for the conversation",
+  "chatAgentsAddBuiltin": "Built-in agents",
+  "chatAgentsAddBuiltinHint": "ReAct, bug fixing, device checks, research",
+  "chatSkillKindAgent": "Agent",
+  "chatAgentsComposerTooltip": "Choose agent"
 }

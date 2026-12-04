@@ -4962,5 +4962,78 @@
   "chatSkillKindDocument": "文档",
   "@chatSkillKindDocument": {
     "description": "条目类型-文档"
+  },
+  "chatAgentsTitle": "智能 Agent",
+  "@chatAgentsTitle": {
+    "description": "Agent 页标题"
+  },
+  "chatAgentsAdd": "添加 Agent",
+  "@chatAgentsAdd": {
+    "description": "Agent 页新建按钮"
+  },
+  "chatAgentsSection": "Agent 列表",
+  "@chatAgentsSection": {
+    "description": "Agent 列表分组标题"
+  },
+  "chatAgentsNone": "不使用 Agent",
+  "@chatAgentsNone": {
+    "description": "Agent 选择-不启用"
+  },
+  "chatAgentsNoneHint": "按应用默认方式回答",
+  "@chatAgentsNoneHint": {
+    "description": "Agent 选择-不启用说明"
+  },
+  "chatAgentsHint": "Agent 决定整段对话的角色与流程，技能与文档仍会叠加。",
+  "@chatAgentsHint": {
+    "description": "Agent 页说明"
+  },
+  "chatAgentsActive": "正在使用：{name}",
+  "@chatAgentsActive": {
+    "description": "Agent-当前使用的 Agent 名",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAgentsEmpty": "还没有 Agent。点右上角 + 添加内置 Agent、导入 .md 或粘贴链接。",
+  "@chatAgentsEmpty": {
+    "description": "Agent 列表空态"
+  },
+  "chatAgentsView": "查看内容",
+  "@chatAgentsView": {
+    "description": "Agent 详情按钮"
+  },
+  "chatAgentsDelete": "删除 Agent",
+  "@chatAgentsDelete": {
+    "description": "Agent 删除按钮"
+  },
+  "chatAgentsDeleted": "已删除 Agent",
+  "@chatAgentsDeleted": {
+    "description": "Agent 删除成功提示"
+  },
+  "chatAgentsManage": "管理 Agent",
+  "@chatAgentsManage": {
+    "description": "Agent 弹层-管理入口"
+  },
+  "chatAgentsEntrySubtitle": "为对话选择角色与流程",
+  "@chatAgentsEntrySubtitle": {
+    "description": "设置页 Agent 入口副标题"
+  },
+  "chatAgentsAddBuiltin": "内置 Agent",
+  "@chatAgentsAddBuiltin": {
+    "description": "添加入口-内置 Agent"
+  },
+  "chatAgentsAddBuiltinHint": "ReAct、修 bug、设备排查、资料研究",
+  "@chatAgentsAddBuiltinHint": {
+    "description": "添加入口-内置 Agent 说明"
+  },
+  "chatSkillKindAgent": "Agent",
+  "@chatSkillKindAgent": {
+    "description": "条目类型-Agent"
+  },
+  "chatAgentsComposerTooltip": "选择 Agent",
+  "@chatAgentsComposerTooltip": {
+    "description": "输入栏 Agent 按钮"
   }
 }

@@ -9,6 +9,9 @@ const String chatSkillListKey = 'chat_skills';
 /// 技能总开关的存储键。
 const String chatSkillEnabledKey = 'chat_skills_enabled';
 
+/// 当前选中的 Agent 存储键，空串表示不启用 Agent。
+const String chatAgentActiveKey = 'chat_agents_active';
+
 /// 技能条目落盘：整表 JSON 存一个键。
 ///
 /// 单条上限 48 KB、最多 24 条，最坏情况约 1.1 MB；超出上限的条目在添加时
@@ -46,6 +49,12 @@ class ChatSkillStore {
 
   Future<void> writeEnabled(bool enabled) =>
       _preferences.write<bool>(chatSkillEnabledKey, enabled);
+
+  Future<String> readActiveAgentId() =>
+      _preferences.read<String>(chatAgentActiveKey, defaultValue: '');
+
+  Future<void> writeActiveAgentId(String id) =>
+      _preferences.write<String>(chatAgentActiveKey, id);
 
   static ChatSkill? decodeOne(Map<String, dynamic> json) {
     final String id = (json['id'] as String? ?? '').trim();
