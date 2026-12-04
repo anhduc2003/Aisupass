@@ -96,52 +96,79 @@ class ChatSkillsNotifier extends AsyncNotifier<ChatSkillsState> {
   @override
   Future<ChatSkillsState> build() async {
     final ChatSkillStore store = ref.watch(chatSkillStoreProvider);
-    final bool enabled = await store.readEnabled();
-    final String activeAgentId = await store.readActiveAgentId();
-    final List<ChatSkill>? stored = await store.load();
+    final ChatKnowledgeLoadResult loaded = await store.load();
+    final ChatKnowledgeRecord? record = loaded.record;
+
+    if (record != null) {
+      return ChatSkillsState(
+        skills: List<ChatSkill>.unmodifiable(record.skills),
+        enabled: record.enabled,
+        loaded: true,
+        activeAgentId: record.activeAgentId,
+      );
+    }
+
+    // 这次读不出来（存储未解锁、平台异常）：先用内置条目顶着，但不落盘，
+    // 否则一次读取异常就会把还没读出来的旧条目覆盖掉。
+    if (loaded.readFailed) {
+      return ChatSkillsState(
+        skills: List<ChatSkill>.unmodifiable(<ChatSkill>[
+          ...builtinChatSkills,
+          ...builtinChatAgents,
+        ]),
+        enabled: chatSkillsEnabledByDefault,
+        loaded: true,
+      );
+    }
 
     // 首次启动铺好内置技能与 Agent：技能默认启用，Agent 由用户自己选，
     // 免得开箱就替用户决定了工作方式。
-    if (stored == null) {
-      final List<ChatSkill> seeded = List<ChatSkill>.unmodifiable(<ChatSkill>[
-        ...builtinChatSkills,
-        ...builtinChatAgents,
-      ]);
-      await store.save(seeded);
-      return ChatSkillsState(
-        skills: seeded,
-        enabled: enabled,
-        loaded: true,
-        activeAgentId: activeAgentId,
-      );
-    }
-    return ChatSkillsState(
-      skills: List<ChatSkill>.unmodifiable(stored),
-      enabled: enabled,
-      loaded: true,
-      activeAgentId: activeAgentId,
+    final List<ChatSkill> seeded = List<ChatSkill>.unmodifiable(<ChatSkill>[
+      ...builtinChatSkills,
+      ...builtinChatAgents,
+    ]);
+    final ChatKnowledgeRecord next = ChatKnowledgeRecord(
+      skills: seeded,
+      enabled: chatSkillsEnabledByDefault,
+      activeAgentId: '',
     );
+    await store.save(next);
+    return ChatSkillsState(skills: seeded, enabled: next.enabled, loaded: true);
   }
 
   ChatSkillsState get _current => state.value ?? const ChatSkillsState();
+
+  /// 首次读取完成前先等它结束再改。
+  ///
+  /// 没读完就写会把整表覆盖成空表：内存里还没有旧条目，写下去的却会落盘。
+  Future<ChatSkillsState> _loadedState() async {
+    final ChatSkillsState current = _current;
+    if (current.loaded) return current;
+    return await future;
+  }
 
   Future<void> _commit(
     List<ChatSkill> skills, {
     bool? enabled,
     String? activeAgentId,
   }) async {
-    state = AsyncData<ChatSkillsState>(
-      _current.copyWith(
-        skills: List<ChatSkill>.unmodifiable(skills),
-        enabled: enabled,
-        loaded: true,
-        activeAgentId: activeAgentId,
-      ),
+    final ChatSkillsState base = await _loadedState();
+    final ChatSkillsState next = base.copyWith(
+      skills: List<ChatSkill>.unmodifiable(skills),
+      enabled: enabled,
+      loaded: true,
+      activeAgentId: activeAgentId,
     );
-    final ChatSkillStore store = ref.read(chatSkillStoreProvider);
-    await store.save(skills);
-    if (enabled != null) await store.writeEnabled(enabled);
-    if (activeAgentId != null) await store.writeActiveAgentId(activeAgentId);
+    state = AsyncData<ChatSkillsState>(next);
+    await ref
+        .read(chatSkillStoreProvider)
+        .save(
+          ChatKnowledgeRecord(
+            skills: next.skills,
+            enabled: next.enabled,
+            activeAgentId: next.activeAgentId,
+          ),
+        );
   }
 
   Future<void> setEnabled(bool value) =>
@@ -153,23 +180,23 @@ class ChatSkillsNotifier extends AsyncNotifier<ChatSkillsState> {
   ]);
 
   /// 选中一个 Agent；传空串表示不启用。
-  Future<void> setActiveAgent(String id) =>
-      _commit(_current.skills, activeAgentId: id);
+  Future<void> setActiveAgent(String id) async {
+    final ChatSkillsState base = await _loadedState();
+    await _commit(base.skills, activeAgentId: id);
+  }
 
   Future<void> remove(String id) async {
-    await _commit(<ChatSkill>[
-      for (final ChatSkill item in _current.skills)
-        if (item.id != id) item,
-    ]);
+    final ChatSkillsState base = await _loadedState();
     // 删掉的正是当前 Agent 时一并清空选择，避免提示词里挂着已消失的角色。
-    if (_current.activeAgentId == id) {
-      await _commit(_current.skills, activeAgentId: '');
-    }
+    await _commit(<ChatSkill>[
+      for (final ChatSkill item in base.skills)
+        if (item.id != id) item,
+    ], activeAgentId: base.activeAgentId == id ? '' : base.activeAgentId);
   }
 
   /// 返回 `null` 表示已添加，否则是失败原因。
   Future<ChatSkillAddFailure?> add(ChatSkill skill) async {
-    final List<ChatSkill> current = _current.skills;
+    final List<ChatSkill> current = (await _loadedState()).skills;
     final ChatSkillAddFailure? failure = chatSkillAddFailure(
       existing: current,
       candidate: skill,
@@ -181,12 +208,13 @@ class ChatSkillsNotifier extends AsyncNotifier<ChatSkillsState> {
 
   /// 加回一条内置技能或 Agent；已经存在时原样返回。
   Future<ChatSkillAddFailure?> addBuiltin(String builtinId) async {
+    final ChatSkillsState base = await _loadedState();
     for (final ChatSkill item in <ChatSkill>[
       ...builtinChatSkills,
       ...builtinChatAgents,
     ]) {
       if (item.id != builtinId) continue;
-      final bool exists = _current.skills.any(
+      final bool exists = base.skills.any(
         (ChatSkill skill) => skill.id == item.id,
       );
       if (exists) return null;
