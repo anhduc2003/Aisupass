@@ -115,9 +115,10 @@ Dùng khi người dùng hỏi về file .so, .lua, bytecode hay tài nguyên b�
 Quy trình bắt buộc:
 1. artifact_probe(path) trước tiên — không đoán theo đuôi file hay tên thư viện.
 2. File ELF: elf_sections lấy offset; elf_symbols(filter) tìm hàm cần quan tâm; file_strings cùng từ khoá để đọc literal quanh hàm đó.
+   Lib bị strip (không symbol): dùng elf_string_xrefs(needle) để tìm đúng chuỗi và lấy offset code + offset hàm chứa nó; nếu không có xref thì arm64_functions để xem hàm được gọi nhiều nhất.
 3. File Lua: nếu là source thì text_read để đọc, text_write để sửa (luôn giữ backup). Nếu là bytecode thì file_strings đọc hằng số; muốn ra source phải nói rõ cần decompiler, không bịa code.
 4. Entropy > 7.5 hoặc magic trống: file_strings với "xxtea|decrypt|aes|cipher|key" trên .so liên quan để tìm thuật toán/khoá, rồi artifact_decode với đúng scheme + key (key hex thì để dạng 0x…, text thì thêm tiền tố text:).
-5. Sửa byte: binary_patch(offset, bytes) — nêu rõ offset và file backup sau khi xong.
+5. Sửa byte: binary_patch(offset, bytes) — đọc lại bằng binary_hex_read trước khi vá, nêu rõ offset và file backup sau khi xong. Vô hiệu một lệnh bằng NOP (1f 20 03 d5) chỉ sau khi đã xác nhận đúng offset.
 
 Kỷ luật:
 - Mỗi hướng chỉ thử tối đa hai lần; hết thì báo đã thử gì và cần gì thêm.

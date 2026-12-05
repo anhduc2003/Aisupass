@@ -13,6 +13,9 @@ class ElfHeader {
     required this.sectionEntrySize,
     required this.sectionCount,
     required this.sectionNameIndex,
+    this.programOffset = 0,
+    this.programEntrySize = 0,
+    this.programCount = 0,
   });
 
   final bool is64;
@@ -24,6 +27,11 @@ class ElfHeader {
   final int sectionEntrySize;
   final int sectionCount;
   final int sectionNameIndex;
+
+  /// 程序头表的位置与数量，用来在文件偏移和虚拟地址之间换算。
+  final int programOffset;
+  final int programEntrySize;
+  final int programCount;
 
   String get machineName => switch (machine) {
     0x03 => 'x86',
@@ -79,6 +87,9 @@ ElfHeader? parseElfHeader(Uint8List bytes) {
       sectionEntrySize: read16(0x2e),
       sectionCount: read16(0x30),
       sectionNameIndex: read16(0x32),
+      programOffset: read32(0x1c),
+      programEntrySize: read16(0x2a),
+      programCount: read16(0x2c),
     );
   }
   if (bytes.length < 0x40) return null;
@@ -92,7 +103,87 @@ ElfHeader? parseElfHeader(Uint8List bytes) {
     sectionEntrySize: read16(0x3a),
     sectionCount: read16(0x3c),
     sectionNameIndex: read16(0x3e),
+    programOffset: read64(0x20),
+    programEntrySize: read16(0x36),
+    programCount: read16(0x38),
   );
+}
+
+/// 程序头：只关心 PT_LOAD 的偏移/地址映射。
+class ElfProgramHeader {
+  const ElfProgramHeader({
+    required this.type,
+    required this.offset,
+    required this.vaddr,
+    required this.fileSize,
+    required this.memSize,
+    required this.flags,
+  });
+
+  final int type;
+  final int offset;
+  final int vaddr;
+  final int fileSize;
+  final int memSize;
+  final int flags;
+
+  bool get isLoad => type == 1;
+  bool get isExecutable => isLoad && (flags & 1) != 0;
+  bool get isWritable => isLoad && (flags & 2) != 0;
+}
+
+/// 解析程序头表；条数按上限截断。
+List<ElfProgramHeader> parseProgramHeaders(Uint8List table, ElfHeader header) {
+  const int maxEntries = 128;
+  final int count = min(header.programCount, maxEntries);
+  final int entrySize = header.programEntrySize;
+  if (count <= 0 || entrySize <= 0) return const <ElfProgramHeader>[];
+  final ByteData data = ByteData.sublistView(table);
+  int r32(int o) => header.littleEndian
+      ? data.getUint32(o, Endian.little)
+      : data.getUint32(o, Endian.big);
+  int r64(int o) => header.littleEndian
+      ? data.getUint64(o, Endian.little)
+      : data.getUint64(o, Endian.big);
+  final List<ElfProgramHeader> headers = <ElfProgramHeader>[];
+  for (int i = 0; i < count; i++) {
+    final int base = i * entrySize;
+    if (base + entrySize > table.length) break;
+    headers.add(
+      ElfProgramHeader(
+        type: r32(base),
+        flags: r32(base + 4),
+        offset: header.is64 ? r64(base + 0x08) : r32(base + 0x04),
+        vaddr: header.is64 ? r64(base + 0x10) : r32(base + 0x08),
+        fileSize: header.is64 ? r64(base + 0x20) : r32(base + 0x10),
+        memSize: header.is64 ? r64(base + 0x28) : r32(base + 0x14),
+      ),
+    );
+  }
+  return headers;
+}
+
+/// 文件偏移 → 虚拟地址；不在任何 PT_LOAD 里返回 null。
+int? fileOffsetToVaddr(List<ElfProgramHeader> headers, int fileOffset) {
+  for (final ElfProgramHeader header in headers) {
+    if (!header.isLoad) continue;
+    if (fileOffset >= header.offset &&
+        fileOffset < header.offset + header.fileSize) {
+      return header.vaddr + (fileOffset - header.offset);
+    }
+  }
+  return null;
+}
+
+/// 虚拟地址 → 文件偏移；不在任何 PT_LOAD 里返回 null。
+int? vaddrToFileOffset(List<ElfProgramHeader> headers, int vaddr) {
+  for (final ElfProgramHeader header in headers) {
+    if (!header.isLoad) continue;
+    if (vaddr >= header.vaddr && vaddr < header.vaddr + header.fileSize) {
+      return header.offset + (vaddr - header.vaddr);
+    }
+  }
+  return null;
 }
 
 /// 一个 section 头。
@@ -100,6 +191,7 @@ class ElfSection {
   const ElfSection({
     required this.nameIndex,
     required this.type,
+    required this.addr,
     required this.offset,
     required this.size,
     required this.link,
@@ -109,6 +201,9 @@ class ElfSection {
 
   final int nameIndex;
   final int type;
+
+  /// 该 section 在内存里的虚拟地址；映射文件偏移与地址时要用。
+  final int addr;
   final int offset;
   final int size;
   final int link;
@@ -140,6 +235,7 @@ List<ElfSection> parseSectionHeaders(Uint8List table, ElfHeader header) {
       ElfSection(
         nameIndex: r32(base),
         type: r32(base + 4),
+        addr: header.is64 ? r64(base + 0x10) : r32(base + 0x0c),
         offset: header.is64 ? r64(base + 0x18) : r32(base + 0x10),
         size: header.is64 ? r64(base + 0x20) : r32(base + 0x14),
         link: r32(base + (header.is64 ? 0x28 : 0x18)),
@@ -158,6 +254,7 @@ List<ElfSection> nameSections(List<ElfSection> sections, Uint8List shstrtab) {
         (ElfSection section) => ElfSection(
           nameIndex: section.nameIndex,
           type: section.type,
+          addr: section.addr,
           offset: section.offset,
           size: section.size,
           link: section.link,

@@ -1,0 +1,131 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:Aisupass/features/binary/domain/models/arm64.dart';
+import 'package:Aisupass/features/binary/domain/models/binary_info.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// 编一条 ADRP（仅用于测试解码器）。
+int encodeAdrp(int address, int page, int rd) {
+  int imm = (page - (address & ~0xfff)) >> 12;
+  final int immlo = imm & 0x3;
+  final int immhi = (imm >> 2) & 0x7ffff;
+  return 0x90000000 | (immlo << 29) | (immhi << 5) | rd;
+}
+
+int encodeAddImm64(int rn, int rd, int imm12) =>
+    0x91000000 | (imm12 << 10) | (rn << 5) | rd;
+
+int encodeBl(int address, int target) {
+  final int imm = (target - address) >> 2;
+  return 0x94000000 | (imm & 0x03ffffff);
+}
+
+void main() {
+  group('adrp/add', () {
+    test('finds an ADRP+ADD pair that points at the target', () {
+      const int textAddress = 0x744000;
+      const int target = 0x7a5123;
+      final int adrp = encodeAdrp(textAddress, target & ~0xfff, 1);
+      final int add = encodeAddImm64(1, 1, target & 0xfff);
+      final Uint8List text = Uint8List.fromList(<int>[
+        ...adrp.toSigned(32).toUnsigned(32).toBytesLittle(),
+        ...add.toSigned(32).toUnsigned(32).toBytesLittle(),
+      ]);
+
+      final List<Arm64Ref> refs = findAdrpAddRefs(text, textAddress, target);
+
+      expect(refs, hasLength(1));
+      expect(refs.first.address, textAddress);
+      expect(refs.first.target, target);
+    });
+
+    test('ignores pairs that land somewhere else', () {
+      const int textAddress = 0x1000;
+      final int adrp = encodeAdrp(textAddress, 0x2000, 2);
+      final int add = encodeAddImm64(2, 2, 0x10);
+      final Uint8List text = Uint8List.fromList(<int>[
+        ...adrp.toSigned(32).toUnsigned(32).toBytesLittle(),
+        ...add.toSigned(32).toUnsigned(32).toBytesLittle(),
+      ]);
+
+      expect(findAdrpAddRefs(text, textAddress, 0x9999), isEmpty);
+    });
+  });
+
+  group('branch', () {
+    test('decodes BL targets forwards and backwards', () {
+      const int address = 0x744100;
+      expect(decodeBranchLink(address, encodeBl(address, 0x745000)), 0x745000);
+      expect(decodeBranchLink(address, encodeBl(address, 0x740000)), 0x740000);
+      expect(decodeBranchLink(address, 0x91000000), isNull);
+    });
+
+    test('counts the most called targets', () {
+      final List<int> words = <int>[];
+      const int base = 0x2000;
+      for (int i = 0; i < 3; i++) {
+        words.addAll(
+          encodeBl(
+            base + i * 4,
+            0x3000,
+          ).toSigned(32).toUnsigned(32).toBytesLittle(),
+        );
+      }
+      words.addAll(
+        encodeBl(base + 12, 0x4000).toSigned(32).toUnsigned(32).toBytesLittle(),
+      );
+      final List<({int target, int calls})> top = countCallTargets(
+        Uint8List.fromList(words),
+        base,
+      );
+      expect(top.first.target, 0x3000);
+      expect(top.first.calls, 3);
+    });
+  });
+
+  group('function prologues', () {
+    test('recognises stp x29, x30 and sub sp sequences', () {
+      expect(looksLikeFunctionStart(0xa9bf7bfd), isTrue);
+      expect(looksLikeFunctionStart(0xa9ba7bfd), isTrue);
+      expect(looksLikeFunctionStart(0xd10043ff), isTrue);
+      expect(looksLikeFunctionStart(0xd65f03c0), isFalse);
+    });
+
+    test('nearestFunctionStart picks the enclosing entry', () {
+      final List<int> starts = <int>[0x100, 0x200, 0x300];
+      expect(nearestFunctionStart(starts, 0x2f0), 0x200);
+      expect(nearestFunctionStart(starts, 0x40), isNull);
+    });
+  });
+
+  group('program headers', () {
+    test('maps file offsets to virtual addresses on a real ELF', () async {
+      final File file = File('/bin/ls');
+      if (!file.existsSync()) return;
+      final Uint8List bytes = await file.readAsBytes();
+      final ElfHeader header = parseElfHeader(bytes)!;
+      final Uint8List table = Uint8List.sublistView(
+        bytes,
+        header.programOffset,
+        header.programOffset + header.programEntrySize * header.programCount,
+      );
+      final List<ElfProgramHeader> headers = parseProgramHeaders(table, header);
+      final ElfProgramHeader load = headers.firstWhere(
+        (ElfProgramHeader h) => h.isLoad,
+      );
+
+      expect(fileOffsetToVaddr(headers, load.offset + 1), load.vaddr + 1);
+      expect(vaddrToFileOffset(headers, load.vaddr + 1), load.offset + 1);
+    });
+  });
+}
+
+extension on int {
+  List<int> toBytesLittle() => <int>[
+    this & 0xff,
+    (this >> 8) & 0xff,
+    (this >> 16) & 0xff,
+    (this >> 24) & 0xff,
+  ];
+}

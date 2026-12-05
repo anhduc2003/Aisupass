@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:Aisupass/features/binary/data/datasources/device_file_datasource.dart';
+import 'package:Aisupass/features/binary/domain/models/arm64.dart';
 import 'package:Aisupass/features/binary/domain/models/artifact_codecs.dart';
 import 'package:Aisupass/features/binary/domain/models/binary_info.dart';
 
@@ -379,32 +380,264 @@ class ArtifactAnalyzer {
     };
   }
 
+  /// 扫描可打印字符串并给出**文件偏移**：后续算虚拟地址、找交叉引用都要它。
+  Future<Map<String, Object?>> stringsWithOffsets(
+    String path, {
+    String pattern = '',
+    int minLength = 6,
+    int limit = 100,
+  }) async {
+    final int? size = await files.sizeOf(path);
+    if (size == null) {
+      return <String, Object?>{'path': path, 'exists': false};
+    }
+    final int cap = min(size, 64 * 1024 * 1024);
+    const int chunkSize = 1024 * 1024;
+    final RegExp filter = pattern.trim().isEmpty
+        ? RegExp('.{%d,}'.replaceFirst('%d', '$minLength'))
+        : RegExp(pattern, caseSensitive: false);
+    final List<Map<String, Object?>> hits = <Map<String, Object?>>[];
+    final StringBuffer carry = StringBuffer();
+    for (
+      int offset = 0;
+      offset < cap && hits.length < limit;
+      offset += chunkSize
+    ) {
+      final int length = min(chunkSize, cap - offset);
+      final Uint8List? chunk = await files.readRange(path, offset, length);
+      if (chunk == null) break;
+      final String text = String.fromCharCodes(chunk);
+      final String window = '${carry.toString()}$text';
+      final int windowStart = offset - carry.length;
+      final RegExpMatch? match = filter.firstMatch(window);
+      if (match != null) {
+        for (final RegExpMatch found in filter.allMatches(window)) {
+          final String value = found.group(0) ?? '';
+          if (value.length < minLength) continue;
+          hits.add(<String, Object?>{
+            'offset': windowStart + found.start,
+            'text': value.length > 200 ? value.substring(0, 200) : value,
+          });
+          if (hits.length >= limit) break;
+        }
+      }
+      // 保留最后一小段，避免把跨块的字符串截断。
+      final int keep = window.length > 64 ? 64 : window.length;
+      carry
+        ..clear()
+        ..write(window.substring(window.length - keep));
+    }
+    return <String, Object?>{
+      'path': path,
+      'scannedBytes': cap,
+      'truncated': size > cap,
+      'count': hits.length,
+      'strings': hits,
+    };
+  }
+
+  /// 找到取某段字符串的代码（ADRP+ADD），并给出所属函数入口。
+  ///
+  /// 这是「从按钮文案定位到函数」的正路：strip 过的库没有符号，但取字符串的
+  /// 指令序列还在，落在哪个函数的序言之后也能量出来。
+  Future<Map<String, Object?>> stringXrefs(
+    String path, {
+    required String needle,
+    int limit = 20,
+  }) async {
+    final _ElfView? view = await _readElf(path);
+    if (view == null) {
+      return <String, Object?>{'path': path, 'elf': false};
+    }
+    final ElfSection? text = _textSection(view.sections);
+    if (text == null) {
+      return <String, Object?>{
+        'path': path,
+        'error': 'no .text section',
+        'sections': view.sections.map((ElfSection s) => s.name).toList(),
+      };
+    }
+    final Map<String, Object?> found = await stringsWithOffsets(
+      path,
+      pattern: needle,
+      limit: 5,
+    );
+    final List<Map<String, Object?>> strings =
+        ((found['strings'] as List<Object?>?) ?? const <Object?>[])
+            .cast<Map<String, Object?>>();
+    if (strings.isEmpty) {
+      return <String, Object?>{
+        'path': path,
+        'needle': needle,
+        'found': false,
+        'next': <String>[
+          'String not present. Try a shorter fragment (button label may be '
+              'split or upper-cased), or scan with file_strings first.',
+        ],
+      };
+    }
+    final Uint8List? textBytes = await files.readRange(
+      path,
+      text.offset,
+      min(text.size, 16 * 1024 * 1024),
+    );
+    if (textBytes == null) {
+      return <String, Object?>{'path': path, 'error': 'text read failed'};
+    }
+    final List<int> starts = scanFunctionStarts(textBytes, text.addr);
+    final List<Map<String, Object?>> refs = <Map<String, Object?>>[];
+    for (final Map<String, Object?> hit in strings) {
+      final int fileOffset = hit['offset'] as int;
+      final int? vaddr = fileOffsetToVaddr(view.programs, fileOffset);
+      if (vaddr == null) continue;
+      for (final Arm64Ref ref in findAdrpAddRefs(textBytes, text.addr, vaddr)) {
+        if (refs.length >= limit) break;
+        final int codeFileOffset = text.offset + (ref.address - text.addr);
+        final int? functionStart = nearestFunctionStart(starts, ref.address);
+        refs.add(<String, Object?>{
+          'stringOffset': fileOffset,
+          'stringVaddr': '0x${vaddr.toRadixString(16)}',
+          'codeVaddr': '0x${ref.address.toRadixString(16)}',
+          'codeFileOffset': codeFileOffset,
+          'functionVaddr': functionStart == null
+              ? null
+              : '0x${functionStart.toRadixString(16)}',
+          'functionFileOffset': functionStart == null
+              ? null
+              : text.offset + (functionStart - text.addr),
+        });
+      }
+    }
+    return <String, Object?>{
+      'path': path,
+      'needle': needle,
+      'strings': strings,
+      'textSection': <String, Object?>{
+        'vaddr': '0x${text.addr.toRadixString(16)}',
+        'offset': text.offset,
+        'size': text.size,
+      },
+      'xrefs': refs,
+      'next': refs.isEmpty
+          ? <String>[
+              'No ADRP+ADD reference to this string. It may be loaded as a '
+                  'literal (adrp+ldr) or built at runtime; fall back to '
+                  'arm64_functions and inspect the most-called functions.',
+            ]
+          : <String>[
+              'Open binary_hex_read at functionFileOffset (or codeFileOffset) '
+                  'and confirm the instruction sequence before patching.',
+              'Patch a NOP (bytes 1f 20 03 d5) only after read-back confirms '
+                  'the bytes at that offset match what you expect.',
+            ],
+    };
+  }
+
+  /// 函数入口与调用次数：strip 掉符号后判断「谁是核心逻辑」的近似办法。
+  Future<Map<String, Object?>> arm64Functions(
+    String path, {
+    int limit = 40,
+  }) async {
+    final _ElfView? view = await _readElf(path);
+    if (view == null) return <String, Object?>{'path': path, 'elf': false};
+    if (view.header.machineName != 'aarch64') {
+      return <String, Object?>{
+        'path': path,
+        'error': 'not aarch64 (${view.header.machineName})',
+      };
+    }
+    final ElfSection? text = _textSection(view.sections);
+    if (text == null) {
+      return <String, Object?>{'path': path, 'error': 'no .text section'};
+    }
+    final Uint8List? bytes = await files.readRange(
+      path,
+      text.offset,
+      min(text.size, 16 * 1024 * 1024),
+    );
+    if (bytes == null) {
+      return <String, Object?>{'path': path, 'error': 'text read failed'};
+    }
+    final List<int> starts = scanFunctionStarts(bytes, text.addr);
+    final List<({int target, int calls})> calls = countCallTargets(
+      bytes,
+      text.addr,
+      limit: limit,
+    );
+    return <String, Object?>{
+      'path': path,
+      'text': <String, Object?>{
+        'vaddr': '0x${text.addr.toRadixString(16)}',
+        'offset': text.offset,
+        'size': text.size,
+      },
+      'functions': starts.length,
+      'firstFunctions': starts
+          .take(limit)
+          .map(
+            (int start) => <String, Object?>{
+              'vaddr': '0x${start.toRadixString(16)}',
+              'fileOffset': text.offset + (start - text.addr),
+            },
+          )
+          .toList(growable: false),
+      'mostCalled': calls
+          .map(
+            (({int target, int calls}) item) => <String, Object?>{
+              'vaddr': '0x${item.target.toRadixString(16)}',
+              'fileOffset': text.offset + (item.target - text.addr),
+              'calls': item.calls,
+            },
+          )
+          .toList(growable: false),
+    };
+  }
+
+  static ElfSection? _textSection(List<ElfSection> sections) {
+    for (final ElfSection section in sections) {
+      if (section.name == '.text') return section;
+    }
+    return null;
+  }
+
   Future<_ElfView?> _readElf(String path) async {
     final Uint8List? head = await files.readRange(path, 0, 0x40);
     if (head == null) return null;
     final ElfHeader? header = parseElfHeader(head);
     if (header == null) return null;
-    if (header.sectionCount <= 0 || header.sectionEntrySize <= 0) {
-      return _ElfView(header, const <ElfSection>[]);
-    }
-    final int count = min(header.sectionCount, 512);
-    final Uint8List? table = await files.readRange(
-      path,
-      header.sectionOffset,
-      header.sectionEntrySize * count,
-    );
-    if (table == null) return _ElfView(header, const <ElfSection>[]);
-    List<ElfSection> sections = parseSectionHeaders(table, header);
-    if (header.sectionNameIndex < sections.length) {
-      final ElfSection names = sections[header.sectionNameIndex];
-      final Uint8List? shstr = await files.readRange(
+
+    List<ElfProgramHeader> programs = const <ElfProgramHeader>[];
+    if (header.programCount > 0 && header.programEntrySize > 0) {
+      final Uint8List? table = await files.readRange(
         path,
-        names.offset,
-        min(names.size, 1024 * 1024),
+        header.programOffset,
+        header.programEntrySize * min(header.programCount, 128),
       );
-      if (shstr != null) sections = nameSections(sections, shstr);
+      if (table != null) programs = parseProgramHeaders(table, header);
     }
-    return _ElfView(header, sections);
+
+    List<ElfSection> sections = const <ElfSection>[];
+    if (header.sectionCount > 0 && header.sectionEntrySize > 0) {
+      final int count = min(header.sectionCount, 512);
+      final Uint8List? table = await files.readRange(
+        path,
+        header.sectionOffset,
+        header.sectionEntrySize * count,
+      );
+      if (table != null) {
+        sections = parseSectionHeaders(table, header);
+        if (header.sectionNameIndex < sections.length) {
+          final ElfSection names = sections[header.sectionNameIndex];
+          final Uint8List? shstr = await files.readRange(
+            path,
+            names.offset,
+            min(names.size, 1024 * 1024),
+          );
+          if (shstr != null) sections = nameSections(sections, shstr);
+        }
+      }
+    }
+    return _ElfView(header, sections, programs, head);
   }
 
   static bool _same(Uint8List a, Uint8List b) {
@@ -432,8 +665,12 @@ class ArtifactAnalyzer {
 }
 
 class _ElfView {
-  const _ElfView(this.header, this.sections);
+  const _ElfView(this.header, this.sections, this.programs, this.bytes);
 
   final ElfHeader header;
   final List<ElfSection> sections;
+  final List<ElfProgramHeader> programs;
+
+  /// 文件头部字节，用于 section 之外的兜底读取。
+  final Uint8List bytes;
 }

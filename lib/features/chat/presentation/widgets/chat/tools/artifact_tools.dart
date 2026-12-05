@@ -112,6 +112,68 @@ List<ChatToolDefinition> artifactTools(Ref ref) => <ChatToolDefinition>[
     },
   ),
   ChatToolDefinition(
+    name: 'elf_string_xrefs',
+    description:
+        'Find the code that loads a given string inside a stripped AArch64 '
+        'library: scans .text for ADRP+ADD pairs pointing at the string, then '
+        'reports the code address and the nearest function start (file offset '
+        'included). This is how you go from a UI label to the routine behind '
+        'it before patching. If it returns no xrefs, say so and fall back to '
+        'arm64_functions.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the ELF file.'),
+        'needle': stringProperty(
+          description: 'Exact text fragment to locate, e.g. a menu label.',
+        ),
+        'limit': intProperty(
+          description: 'Maximum xrefs. Defaults to 20.',
+          minimum: 1,
+          maximum: 100,
+        ),
+      },
+      required: <String>['path', 'needle'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.stringXrefs(
+          requireString(arguments, 'path'),
+          needle: requireString(arguments, 'needle'),
+          limit: intArg(arguments, 'limit', fallback: 20) ?? 20,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'arm64_functions',
+    description:
+        'Heuristics for stripped AArch64 libraries: function starts detected '
+        'by common prologues, plus the most-called BL targets. Use it when '
+        'symbols and string xrefs give nothing; patch only after reading the '
+        'exact instructions with binary_hex_read.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the ELF file.'),
+        'limit': intProperty(
+          description: 'How many entries per list. Defaults to 40.',
+          minimum: 1,
+          maximum: 200,
+        ),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.arm64Functions(
+          requireString(arguments, 'path'),
+          limit: intArg(arguments, 'limit', fallback: 40) ?? 40,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
     name: 'file_strings',
     description:
         'Scan printable strings inside a device file as root (tr|grep on the '
