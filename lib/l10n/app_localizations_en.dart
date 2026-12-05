@@ -4519,4 +4519,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fridaLaunchApp => 'Open app';
+
+  @override
+  String get stellarAutostartTitle => 'Start on boot';
+
+  @override
+  String get stellarAutostartHint =>
+      'Writes a root script into /data/adb/service.d so Stellar starts after every boot; no ADB pairing needed each time.';
+
+  @override
+  String get stellarAutostartInstalled =>
+      'Installed — the device will start Stellar after the next boot.';
+
+  @override
+  String get stellarAutostartRemoved => 'Boot script removed.';
+
+  @override
+  String stellarAutostartFailed(String error) {
+    return 'Could not write the boot script: $error';
+  }
+
+  @override
+  String get stellarAutostartNoChannel =>
+      'No command channel, so the script cannot be read or written. Pair ADB or start Stellar once, then try again.';
 }

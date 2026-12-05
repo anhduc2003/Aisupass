@@ -4225,4 +4225,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fridaLaunchApp => 'Mở app';
+
+  @override
+  String get stellarAutostartTitle => 'Tự chạy khi khởi động máy';
+
+  @override
+  String get stellarAutostartHint =>
+      'Ghi script root vào /data/adb/service.d để Stellar tự bật sau mỗi lần khởi động; không phải ghép lại ADB mỗi lần.';
+
+  @override
+  String get stellarAutostartInstalled =>
+      'Đã cài — máy sẽ tự bật Stellar sau lần khởi động kế tiếp.';
+
+  @override
+  String get stellarAutostartRemoved => 'Đã gỡ script tự chạy.';
+
+  @override
+  String stellarAutostartFailed(String error) {
+    return 'Không ghi được script tự chạy: $error';
+  }
+
+  @override
+  String get stellarAutostartNoChannel =>
+      'Chưa có kênh lệnh nên chưa đọc/ghi được script. Ghép ADB hoặc bật Stellar một lần rồi thử lại.';
 }

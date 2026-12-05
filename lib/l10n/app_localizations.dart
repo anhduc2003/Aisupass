@@ -7815,6 +7815,42 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Mở app'**
   String get fridaLaunchApp;
+
+  /// Switch label for installing the root boot script that keeps the Stellar service alive.
+  ///
+  /// In zh, this message translates to:
+  /// **'Tự chạy khi khởi động máy'**
+  String get stellarAutostartTitle;
+
+  /// Explains what the boot script does.
+  ///
+  /// In zh, this message translates to:
+  /// **'Ghi script root vào /data/adb/service.d để Stellar tự bật sau mỗi lần khởi động; không phải ghép lại ADB mỗi lần.'**
+  String get stellarAutostartHint;
+
+  /// Toast after the boot script is written.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đã cài — máy sẽ tự bật Stellar sau lần khởi động kế tiếp.'**
+  String get stellarAutostartInstalled;
+
+  /// Toast after the boot script is removed.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đã gỡ script tự chạy.'**
+  String get stellarAutostartRemoved;
+
+  /// Shown when writing or removing the boot script fails.
+  ///
+  /// In zh, this message translates to:
+  /// **'Không ghi được script tự chạy: {error}'**
+  String stellarAutostartFailed(String error);
+
+  /// Shown when the boot script cannot be managed because no command channel is connected.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chưa có kênh lệnh nên chưa đọc/ghi được script. Ghép ADB hoặc bật Stellar một lần rồi thử lại.'**
+  String get stellarAutostartNoChannel;
 }
 
 class _AppLocalizationsDelegate

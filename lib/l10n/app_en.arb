@@ -2313,5 +2313,11 @@
   "fridaTargetsTitle": "Running processes",
   "fridaNoTargets": "No app process found. Open the app and try again.",
   "fridaForeground": "in foreground",
-  "fridaLaunchApp": "Open app"
+  "fridaLaunchApp": "Open app",
+  "stellarAutostartTitle": "Start on boot",
+  "stellarAutostartHint": "Writes a root script into /data/adb/service.d so Stellar starts after every boot; no ADB pairing needed each time.",
+  "stellarAutostartInstalled": "Installed — the device will start Stellar after the next boot.",
+  "stellarAutostartRemoved": "Boot script removed.",
+  "stellarAutostartFailed": "Could not write the boot script: {error}",
+  "stellarAutostartNoChannel": "No command channel, so the script cannot be read or written. Pair ADB or start Stellar once, then try again."
 }

@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:Aisupass/core/models/command_channel.dart';
 import 'package:Aisupass/core/providers/adb_shell_provider.dart';
 import 'package:Aisupass/core/providers/command_channel_provider.dart';
 import 'package:Aisupass/core/providers/stellar_exec_provider.dart';
 import 'package:Aisupass/core/providers/stellar_token_provider.dart';
+import 'package:Aisupass/core/utils/local_su_exec.dart';
 import 'package:Aisupass/core/utils/su_shell.dart';
 import 'package:Aisupass/generated/adb_shell.g.dart';
+import 'package:Aisupass/generated/adb_shell.g.dart' as pigeon;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'channel_exec_provider.g.dart';
@@ -22,9 +25,22 @@ part 'channel_exec_provider.g.dart';
 /// 切换通道会让依赖它的 Provider 重建，因此链路会自然切到新通道。
 @riverpod
 ShellExec channelShellExec(Ref ref) {
-  return switch (ref.watch(commandChannelControllerProvider)) {
+  final ShellExec primary = switch (ref.watch(
+    commandChannelControllerProvider,
+  )) {
     CommandChannel.adb => ref.watch(adbShellExecProvider),
     CommandChannel.stellar => ref.watch(stellarShellExecProvider),
+  };
+  // 通道没连上时再走本地 su：root 设备上它不需要配对，是唯一能自救的出口。
+  return (String command, int timeoutMs) async {
+    final pigeon.ShellExecResult result = await primary(command, timeoutMs);
+    if (result.exitCode != -1) return result;
+    final pigeon.ShellExecResult fallback = await const LocalSu().run(
+      command,
+      timeoutMs,
+      null,
+    );
+    return fallback.exitCode == -1 ? result : fallback;
   };
 }
 
@@ -34,9 +50,25 @@ ShellExec channelShellExec(Ref ref) {
 /// `ShellExecWithStdin` 与 `ShellExec` 是两个函数类型，混在一起要写类型判别。
 @riverpod
 ShellExecWithStdin channelShellExecWithStdin(Ref ref) {
-  return switch (ref.watch(commandChannelControllerProvider)) {
+  final ShellExecWithStdin primary = switch (ref.watch(
+    commandChannelControllerProvider,
+  )) {
     CommandChannel.adb => ref.watch(adbShellExecWithStdinProvider),
     CommandChannel.stellar => ref.watch(stellarShellExecWithStdinProvider),
+  };
+  return (String command, int timeoutMs, Uint8List? stdin) async {
+    final pigeon.ShellExecResult result = await primary(
+      command,
+      timeoutMs,
+      stdin,
+    );
+    if (result.exitCode != -1) return result;
+    final pigeon.ShellExecResult fallback = await const LocalSu().run(
+      command,
+      timeoutMs,
+      stdin,
+    );
+    return fallback.exitCode == -1 ? result : fallback;
   };
 }
 

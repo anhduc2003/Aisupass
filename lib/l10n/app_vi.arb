@@ -2071,5 +2071,11 @@
   "fridaTargetsTitle": "Tiến trình đang chạy",
   "fridaNoTargets": "Không thấy tiến trình ứng dụng nào. Mở app rồi thử lại.",
   "fridaForeground": "đang mở",
-  "fridaLaunchApp": "Mở app"
+  "fridaLaunchApp": "Mở app",
+  "stellarAutostartTitle": "Tự chạy khi khởi động máy",
+  "stellarAutostartHint": "Ghi script root vào /data/adb/service.d để Stellar tự bật sau mỗi lần khởi động; không phải ghép lại ADB mỗi lần.",
+  "stellarAutostartInstalled": "Đã cài — máy sẽ tự bật Stellar sau lần khởi động kế tiếp.",
+  "stellarAutostartRemoved": "Đã gỡ script tự chạy.",
+  "stellarAutostartFailed": "Không ghi được script tự chạy: {error}",
+  "stellarAutostartNoChannel": "Chưa có kênh lệnh nên chưa đọc/ghi được script. Ghép ADB hoặc bật Stellar một lần rồi thử lại."
 }

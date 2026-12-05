@@ -1,4 +1,5 @@
 import 'package:Aisupass/common/widgets/adb_pairing_code_input.dart';
+import 'package:Aisupass/common/widgets/stellar_autostart_tile.dart';
 import 'package:Aisupass/common/widgets/app_status_card.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/models/stellar_launch_state.dart';
@@ -132,6 +133,7 @@ class AppStellarServiceCard extends ConsumerWidget {
                 ),
               ),
             ),
+          const StellarAutostartTile(),
         ],
       ),
     );

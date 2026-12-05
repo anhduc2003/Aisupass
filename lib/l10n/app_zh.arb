@@ -5389,5 +5389,34 @@
   "fridaLaunchApp": "Mở app",
   "@fridaLaunchApp": {
     "description": "Button that launches the target app on the device before hooking it."
+  },
+  "stellarAutostartTitle": "Tự chạy khi khởi động máy",
+  "@stellarAutostartTitle": {
+    "description": "Switch label for installing the root boot script that keeps the Stellar service alive."
+  },
+  "stellarAutostartHint": "Ghi script root vào /data/adb/service.d để Stellar tự bật sau mỗi lần khởi động; không phải ghép lại ADB mỗi lần.",
+  "@stellarAutostartHint": {
+    "description": "Explains what the boot script does."
+  },
+  "stellarAutostartInstalled": "Đã cài — máy sẽ tự bật Stellar sau lần khởi động kế tiếp.",
+  "@stellarAutostartInstalled": {
+    "description": "Toast after the boot script is written."
+  },
+  "stellarAutostartRemoved": "Đã gỡ script tự chạy.",
+  "@stellarAutostartRemoved": {
+    "description": "Toast after the boot script is removed."
+  },
+  "stellarAutostartFailed": "Không ghi được script tự chạy: {error}",
+  "@stellarAutostartFailed": {
+    "description": "Shown when writing or removing the boot script fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "stellarAutostartNoChannel": "Chưa có kênh lệnh nên chưa đọc/ghi được script. Ghép ADB hoặc bật Stellar một lần rồi thử lại.",
+  "@stellarAutostartNoChannel": {
+    "description": "Shown when the boot script cannot be managed because no command channel is connected."
   }
 }

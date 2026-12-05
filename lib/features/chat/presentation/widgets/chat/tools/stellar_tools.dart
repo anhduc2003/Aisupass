@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:Aisupass/core/models/stellar_service_status.dart';
 import 'package:Aisupass/core/providers/stellar_exec_provider.dart';
+import 'package:Aisupass/core/utils/local_su_exec.dart';
 import 'package:Aisupass/core/providers/stellar_service_provider.dart';
 import 'package:Aisupass/core/utils/su_shell.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
@@ -63,7 +64,8 @@ List<ChatToolDefinition> stellarTools(Ref ref) => <ChatToolDefinition>[
               'Shell command to run, e.g. "id", "ls -l /data/local/tmp".',
         ),
         'timeoutMs': intProperty(
-          description: 'Timeout in milliseconds. Defaults to $_defaultTimeoutMs.',
+          description:
+              'Timeout in milliseconds. Defaults to $_defaultTimeoutMs.',
           minimum: 1000,
           maximum: _maxTimeoutMs,
         ),
@@ -78,6 +80,26 @@ List<ChatToolDefinition> stellarTools(Ref ref) => <ChatToolDefinition>[
 
       final StellarServiceStatus status = await _readStatus(ref);
       if (!status.available) {
+        final (bool root, ShellExecResult local) = await runWithLocalSu(
+          command,
+          timeoutMs,
+        );
+        if (root) {
+          return jsonEncode(<String, Object?>{
+            'connected': true,
+            'channel': 'localSu',
+            'uid': 0,
+            'exitCode': local.exitCode,
+            'stdout': _truncate(local.stdout),
+            'stderr': _truncate(local.stderr),
+            'durationMs': local.durationMs,
+            'timedOut': local.timedOut,
+            'note':
+                'The Stellar service is not running. This command ran through '
+                'the on-device su fallback, so the output is real root output. '
+                'Do not claim the Stellar service is up.',
+          });
+        }
         return jsonEncode(<String, Object?>{
           'connected': false,
           'uid': status.uid,
@@ -98,6 +120,27 @@ List<ChatToolDefinition> stellarTools(Ref ref) => <ChatToolDefinition>[
 
       final ShellExec exec = ref.read(stellarShellExecProvider);
       final ShellExecResult result = await exec(command, timeoutMs);
+      if (result.exitCode == -1) {
+        final (bool root, ShellExecResult local) = await runWithLocalSu(
+          command,
+          timeoutMs,
+        );
+        if (root) {
+          return jsonEncode(<String, Object?>{
+            'connected': true,
+            'channel': 'localSu',
+            'uid': 0,
+            'exitCode': local.exitCode,
+            'stdout': _truncate(local.stdout),
+            'stderr': _truncate(local.stderr),
+            'durationMs': local.durationMs,
+            'timedOut': local.timedOut,
+            'note':
+                'The Stellar service is down; this ran through the on-device '
+                'su fallback, so results are real root output.',
+          });
+        }
+      }
       return jsonEncode(<String, Object?>{
         'connected': true,
         'uid': status.uid,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:Aisupass/core/providers/adb_shell_provider.dart';
+import 'package:Aisupass/core/utils/local_su_exec.dart';
 import 'package:Aisupass/core/utils/su_shell.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
@@ -35,7 +36,8 @@ List<ChatToolDefinition> adbTools(Ref ref) => <ChatToolDefinition>[
               'Shell command to run, e.g. "id", "ls -l /data/local/tmp".',
         ),
         'timeoutMs': intProperty(
-          description: 'Timeout in milliseconds. Defaults to $_defaultTimeoutMs.',
+          description:
+              'Timeout in milliseconds. Defaults to $_defaultTimeoutMs.',
           minimum: 1000,
           maximum: _maxTimeoutMs,
         ),
@@ -50,6 +52,28 @@ List<ChatToolDefinition> adbTools(Ref ref) => <ChatToolDefinition>[
 
       final ShellConnection link = await _readConnection(ref);
       if (!link.connected) {
+        // 无线 ADB 没连上时先试本地 su：root 设备上这条路不需要配对，
+        // 让助手在这一刻就能继续干活，而不是干等用户去配一次。
+        final (bool root, ShellExecResult local) = await runWithLocalSu(
+          command,
+          timeoutMs,
+        );
+        if (root) {
+          return jsonEncode(<String, Object?>{
+            'connected': true,
+            'channel': 'localSu',
+            'uid': 0,
+            'exitCode': local.exitCode,
+            'stdout': _truncate(local.stdout),
+            'stderr': _truncate(local.stderr),
+            'durationMs': local.durationMs,
+            'timedOut': local.timedOut,
+            'note':
+                'Wireless ADB is not connected. This command ran through the '
+                'on-device su fallback, so the output is real root output. Do '
+                'not claim the adb channel is connected.',
+          });
+        }
         return jsonEncode(<String, Object?>{
           'connected': false,
           'uid': link.uid,
@@ -69,6 +93,27 @@ List<ChatToolDefinition> adbTools(Ref ref) => <ChatToolDefinition>[
 
       final ShellExec exec = ref.read(adbShellExecProvider);
       final ShellExecResult result = await exec(command, timeoutMs);
+      if (result.exitCode == -1) {
+        final (bool root, ShellExecResult local) = await runWithLocalSu(
+          command,
+          timeoutMs,
+        );
+        if (root) {
+          return jsonEncode(<String, Object?>{
+            'connected': true,
+            'channel': 'localSu',
+            'uid': 0,
+            'exitCode': local.exitCode,
+            'stdout': _truncate(local.stdout),
+            'stderr': _truncate(local.stderr),
+            'durationMs': local.durationMs,
+            'timedOut': local.timedOut,
+            'note':
+                'The adb channel is down; this ran through the on-device su '
+                'fallback, so results are real root output.',
+          });
+        }
+      }
       return jsonEncode(<String, Object?>{
         'connected': true,
         'uid': link.uid,
