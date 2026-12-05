@@ -21,6 +21,9 @@ if [ -n "$V" ]; then echo "::ver=$V"; fi
 if [ -n "$K" ]; then
   echo "::show"
   "$K" show 2>&1
+  echo "::status"
+  "$K" show version 2>&1
+  "$K" show enabled_features 2>&1
   echo "::usage"
   "$K" 2>&1
 fi

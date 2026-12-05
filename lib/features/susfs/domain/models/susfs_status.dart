@@ -4,6 +4,7 @@ class SusfsStatus {
     this.binaryPath = '',
     this.kernelVersion = '',
     this.moduleVersion = '',
+    this.detectedKernel = '',
     this.enabled,
     this.sysfsPresent = false,
     this.commands = const <String>{},
@@ -20,6 +21,12 @@ class SusfsStatus {
 
   /// `ksu_susfs show` 里报告的版本。
   final String moduleVersion;
+
+  /// 工具自己打印的 `Detected kernel: susfs v2.4.0 (ABI: ...)`。
+  ///
+  /// 新版 susfs 不再提供 `/sys/kernel/susfs/version`，内核版本只在这句里出现，
+  /// 因此它同时是「内核确实打了 susfs」的证据。
+  final String detectedKernel;
 
   /// susfs 是否启用；`null` 表示输出里没读到。
   final bool? enabled;
@@ -39,13 +46,21 @@ class SusfsStatus {
   /// 探测过程中的错误（命令通道未连接、su 未授权等）。
   final String probeError;
 
-  /// 二进制找到、且内核有 susfs 目录，才认为可用。
-  bool get available => binaryPath.isNotEmpty && sysfsPresent;
+  /// 找到二进制，且能证明内核侧有 susfs（sysfs 目录、内核版本或工具自报）。
+  ///
+  /// 只看 `/sys/kernel/susfs` 会把新内核判成「没装 susfs」——那条路径只在旧版
+  /// 存在，而工具明明已经能跟内核对话。
+  bool get available =>
+      binaryPath.isNotEmpty &&
+      (sysfsPresent || kernelVersion.isNotEmpty || detectedKernel.isNotEmpty);
 
   /// 探测是否失败（命令通道问题），与「内核没装 susfs」区分开。
   bool get failed => probeError.isNotEmpty;
 
   bool supports(String command) => commands.contains(command);
+
+  /// 同一功能在不同版本里可能叫不同名字，命中任意一个即可。
+  bool supportsAny(Iterable<String> names) => names.any(commands.contains);
 }
 
 /// 把 `ksu_susfs` 帮助文本里的子命令抽出来。
@@ -89,7 +104,7 @@ SusfsStatus parseSusfsProbe(String output, {String probeError = ''}) {
       sysfsPresent = line.substring('::sysfs='.length).trim() == '1';
       continue;
     }
-    if (line == '::show') {
+    if (line == '::show' || line == '::status') {
       section = 'show';
       continue;
     }
@@ -106,9 +121,11 @@ SusfsStatus parseSusfsProbe(String output, {String probeError = ''}) {
 
   final String rawShow = show.toString().trim();
   final String rawUsage = usage.toString().trim();
+  final String detectedKernel = _readDetectedKernel('$rawShow\n$rawUsage');
   return SusfsStatus(
     binaryPath: binaryPath,
-    kernelVersion: kernelVersion,
+    kernelVersion: kernelVersion.isEmpty ? detectedKernel : kernelVersion,
+    detectedKernel: detectedKernel,
     moduleVersion: _readValue(rawShow, <String>['susfs_version', 'version']),
     enabled: _readEnabled(rawShow),
     sysfsPresent: sysfsPresent,
@@ -117,6 +134,15 @@ SusfsStatus parseSusfsProbe(String output, {String probeError = ''}) {
     rawUsage: rawUsage,
     probeError: probeError,
   );
+}
+
+/// 取工具自报的内核版本：`Detected kernel: susfs v2.4.0 (ABI: sys_reboot)`。
+String _readDetectedKernel(String raw) {
+  final RegExpMatch? match = RegExp(
+    r'Detected kernel:\s*susfs\s+(\S+)',
+    caseSensitive: false,
+  ).firstMatch(raw);
+  return match?.group(1)?.trim() ?? '';
 }
 
 /// 在 `key: value` 风格的输出里取第一个匹配键的值。

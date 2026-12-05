@@ -30,6 +30,32 @@ usage: ksu_susfs <command> [options]
   set_uname <release> <version>           - spoof uname strings
 ''';
 
+/// 真机（susfs v2.4.0）上的实际输出：没有 /sys/kernel/susfs，内核版本只在工具
+/// 自报的 "Detected kernel" 里出现，`show` 无参数时打印的是 usage。
+const String _realProbe = '''
+::bin=/data/adb/ksu/bin/ksu_susfs
+::sysfs=0
+::show
+usage: ksu_susfs <CMD> [CMD options]
+help: ksu_susfs --help <CMD>  (for more details of a specific command)
+Detected kernel: susfs v2.4.0 (ABI: sys_reboot)
+
+<CMD>:
+  add_sus_path <path>
+  add_sus_path_loop <path>
+  hide_sus_mnts_for_non_su_procs <0|1>
+  enable_log [0|1]
+  set_uname <release> <version> (pass 'default' for either)
+  enable_avc_log_spoofing <0|1>
+  show <version|enabled features>
+::status
+::usage
+usage: ksu_susfs <CMD> [CMD options]
+  hide_sus_mnts_for_non_su_procs <0|1>
+  enable_log [0|1]
+  enable_avc_log_spoofing <0|1>
+''';
+
 void main() {
   group('parseSusfsCommands', () {
     test('只收下划线风格的子命令', () {
@@ -67,6 +93,28 @@ void main() {
       expect(status.rawShow, contains('susfs feature'));
       expect(status.supports('add_sus_path'), isTrue);
       expect(status.supports('avc_log_spoofing'), isFalse);
+    });
+
+    test('新版内核没有 sysfs 目录，靠工具自报的版本仍判为可用', () {
+      final SusfsStatus status = parseSusfsProbe(_realProbe);
+
+      expect(status.binaryPath, '/data/adb/ksu/bin/ksu_susfs');
+      expect(status.sysfsPresent, isFalse);
+      expect(status.detectedKernel, 'v2.4.0');
+      expect(status.kernelVersion, 'v2.4.0');
+      expect(status.available, isTrue);
+      expect(status.supports('hide_sus_mnts_for_non_su_procs'), isTrue);
+      expect(status.supportsAny(<String>['enable_avc_log_spoofing']), isTrue);
+      expect(status.supports('hide_sus_mnts_for_all_procs'), isFalse);
+    });
+
+    test('只有二进制、内核毫无回应的输出仍判为不可用', () {
+      const String output = '::bin=/data/adb/ksu/bin/ksu_susfs\n::sysfs=0\n';
+
+      final SusfsStatus status = parseSusfsProbe(output);
+
+      expect(status.available, isFalse);
+      expect(status.detectedKernel, isEmpty);
     });
 
     test('没有二进制与 sysfs 时判为不可用', () {

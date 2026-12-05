@@ -92,9 +92,20 @@ class SusfsPage extends HookConsumerWidget {
 
   bool _hasToggles(SusfsStatus status) =>
       status.supports('enable_log') ||
-      status.supports('hide_sus_mnts_for_all_procs') ||
-      status.supports('avc_log_spoofing');
+      status.supportsAny(_hideMountsCommands) ||
+      status.supportsAny(_avcSpoofCommands);
 }
+
+/// 同一开关在 susfs 2.4 前后改过名字，两个都认。
+const List<String> _hideMountsCommands = <String>[
+  'hide_sus_mnts_for_all_procs',
+  'hide_sus_mnts_for_non_su_procs',
+];
+
+const List<String> _avcSpoofCommands = <String>[
+  'avc_log_spoofing',
+  'enable_avc_log_spoofing',
+];
 
 /// 顶部状态卡：能不能用、版本、二进制路径。
 class _StatusCard extends StatelessWidget {
@@ -254,18 +265,20 @@ class _ToggleCard extends HookConsumerWidget {
             onEnable: () => apply('enable_log', true),
             onDisable: () => apply('enable_log', false),
           ),
-        if (status.supports('hide_sus_mnts_for_all_procs'))
-          _ToggleRow(
-            label: l10n.susfsHideMounts,
-            onEnable: () => apply('hide_sus_mnts_for_all_procs', true),
-            onDisable: () => apply('hide_sus_mnts_for_all_procs', false),
-          ),
-        if (status.supports('avc_log_spoofing'))
-          _ToggleRow(
-            label: l10n.susfsAvcSpoof,
-            onEnable: () => apply('avc_log_spoofing', true),
-            onDisable: () => apply('avc_log_spoofing', false),
-          ),
+        for (final String command in _hideMountsCommands)
+          if (status.supports(command))
+            _ToggleRow(
+              label: l10n.susfsHideMounts,
+              onEnable: () => apply(command, true),
+              onDisable: () => apply(command, false),
+            ),
+        for (final String command in _avcSpoofCommands)
+          if (status.supports(command))
+            _ToggleRow(
+              label: l10n.susfsAvcSpoof,
+              onEnable: () => apply(command, true),
+              onDisable: () => apply(command, false),
+            ),
       ],
     );
   }
