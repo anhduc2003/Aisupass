@@ -154,9 +154,18 @@ List<ChatToolDefinition> adbTools(Ref ref) => <ChatToolDefinition>[
 ];
 
 /// 连接态不是推送式的，先失效再读，拿到的是当下原生快照。
-Future<ShellConnection> _readConnection(Ref ref) {
+///
+/// 掉线是常事（Wi-Fi 省电、adbd 重启、切后台被冻结）：读到未连接时先做一次
+/// 静默重连再判断，而不是直接把 `connected:false` 丢给模型让它放弃。
+Future<ShellConnection> _readConnection(Ref ref) async {
   ref.invalidate(shellConnectionProvider);
-  return ref.read(shellConnectionProvider.future);
+  ShellConnection link = await ref.read(shellConnectionProvider.future);
+  if (link.connected) return link;
+  final bool linked = await ref.read(adbSilentReconnectProvider)();
+  if (!linked) return link;
+  ref.invalidate(shellConnectionProvider);
+  link = await ref.read(shellConnectionProvider.future);
+  return link;
 }
 
 int _clampTimeout(int value) {

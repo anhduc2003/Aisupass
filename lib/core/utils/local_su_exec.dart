@@ -20,6 +20,8 @@ class LocalSu {
     '/sbin/su',
     '/product/bin/su',
     '/debug_ramdisk/su',
+    '/data/adb/ksu/bin/su',
+    '/data/adb/magisk/su',
     '/data/local/tmp/su',
   ];
 
