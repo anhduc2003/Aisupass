@@ -5418,5 +5418,73 @@
   "stellarAutostartNoChannel": "Chưa có kênh lệnh nên chưa đọc/ghi được script. Ghép ADB hoặc bật Stellar một lần rồi thử lại.",
   "@stellarAutostartNoChannel": {
     "description": "Shown when the boot script cannot be managed because no command channel is connected."
+  },
+  "binaryLabTitle": "Phân tích tệp",
+  "@binaryLabTitle": {
+    "description": "Title of the binary lab page and its settings entry."
+  },
+  "binaryLabEntrySubtitle": "Đọc, tìm chuỗi, vá và giải mã .so/.lua",
+  "@binaryLabEntrySubtitle": {
+    "description": "Subtitle of the file analysis entry in Settings."
+  },
+  "binaryLabPath": "Đường dẫn tệp trên máy",
+  "@binaryLabPath": {
+    "description": "Label of the file path field."
+  },
+  "binaryLabProbe": "Dò tệp",
+  "@binaryLabProbe": {
+    "description": "Button that reports size, magic, entropy and ELF/Lua info."
+  },
+  "binaryLabStrings": "Tìm chuỗi",
+  "@binaryLabStrings": {
+    "description": "Button that scans printable strings inside the file."
+  },
+  "binaryLabPattern": "Mẫu (regex)",
+  "@binaryLabPattern": {
+    "description": "Label of the string search pattern field."
+  },
+  "binaryLabHex": "Đọc hex",
+  "@binaryLabHex": {
+    "description": "Button that shows a hex dump at the given offset."
+  },
+  "binaryLabOffset": "Offset",
+  "@binaryLabOffset": {
+    "description": "Label of the byte offset field."
+  },
+  "binaryLabLength": "Độ dài",
+  "@binaryLabLength": {
+    "description": "Label of the read length field."
+  },
+  "binaryLabBytes": "Byte hex",
+  "@binaryLabBytes": {
+    "description": "Label of the hex bytes field used when patching."
+  },
+  "binaryLabPatch": "Vá byte",
+  "@binaryLabPatch": {
+    "description": "Button that overwrites bytes at the offset and keeps a backup."
+  },
+  "binaryLabDecode": "Giải mã",
+  "@binaryLabDecode": {
+    "description": "Button that decodes the file with the selected scheme."
+  },
+  "binaryLabKey": "Khoá (text / hex / text:…)",
+  "@binaryLabKey": {
+    "description": "Label of the decode key field; a hex-looking key is read as hex."
+  },
+  "binaryLabTextLoad": "Đọc text",
+  "@binaryLabTextLoad": {
+    "description": "Button that loads the file into the editor as UTF-8 text."
+  },
+  "binaryLabTextSave": "Lưu text",
+  "@binaryLabTextSave": {
+    "description": "Button that saves the editor content back to the file with a backup."
+  },
+  "binaryLabEditor": "Nội dung text (.lua)",
+  "@binaryLabEditor": {
+    "description": "Label of the text editor."
+  },
+  "binaryLabNeedPath": "Nhập đường dẫn tệp trước.",
+  "@binaryLabNeedPath": {
+    "description": "Shown when an action runs without a file path."
   }
 }

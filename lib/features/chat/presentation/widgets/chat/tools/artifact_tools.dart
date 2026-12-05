@@ -1,0 +1,312 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:Aisupass/features/binary/data/artifact_analyzer.dart';
+import 'package:Aisupass/features/binary/domain/models/artifact_codecs.dart';
+import 'package:Aisupass/features/binary/presentation/providers/artifact_provider.dart';
+import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
+import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
+
+/// 设备文件分析工具：把 .so / .lua / 资源文件的「看、查、改、解」拆成小步。
+///
+/// 设计目标是让模型少走弯路：每一步都返回结构化事实 + 下一步建议，
+/// 并且只取需要的那一段字节，不把几十 MB 的库整个搬进上下文。
+List<ChatToolDefinition> artifactTools(Ref ref) => <ChatToolDefinition>[
+  ChatToolDefinition(
+    name: 'artifact_probe',
+    description:
+        'Inspect one file on the device as root: size, magic, entropy, ELF '
+        'header (class/machine/type) or Lua version, plus the first 64 bytes. '
+        'Call this first for any .so/.lua/binary question instead of guessing '
+        'from the file name. Returns `next` steps tailored to what it found.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(
+          description:
+              'Absolute device path, e.g. '
+              '/data/app/~~x/base.apk or /data/local/tmp/libgame.so',
+        ),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(await analyzer.probe(requireString(arguments, 'path')));
+    },
+  ),
+  ChatToolDefinition(
+    name: 'device_dir_list',
+    description:
+        'List a directory on the device as root. Use it to confirm a file '
+        'exists before probing it; do not guess paths.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute directory path.'),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      final String path = requireString(arguments, 'path');
+      try {
+        return jsonEncode(<String, Object?>{
+          'path': path,
+          'listing': await analyzer.files.listDir(path),
+        });
+      } catch (error) {
+        return jsonEncode(<String, Object?>{'path': path, 'error': '$error'});
+      }
+    },
+  ),
+  ChatToolDefinition(
+    name: 'elf_sections',
+    description:
+        'List ELF sections of a .so with offset/size. Use the offsets with '
+        'binary_hex_read; use .dynsym/.symtab presence to decide whether '
+        'elf_symbols can find names.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the ELF file.'),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.sections(requireString(arguments, 'path')),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'elf_symbols',
+    description:
+        'Search exported/imported symbol names in a .so (case-insensitive '
+        'substring, e.g. "lua", "xxtea", "decrypt"). Returns addresses and '
+        'sizes. This is how you find the routine instead of reading strings '
+        'blindly; pair it with file_strings for the same keyword.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the ELF file.'),
+        'filter': stringProperty(
+          description:
+              'Case-insensitive substring; empty lists the first ones.',
+        ),
+        'limit': intProperty(
+          description: 'Maximum symbols to return. Defaults to 200.',
+          minimum: 1,
+          maximum: 1000,
+        ),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.symbols(
+          requireString(arguments, 'path'),
+          filter: stringArg(arguments, 'filter'),
+          limit: intArg(arguments, 'limit', fallback: 200) ?? 200,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'file_strings',
+    description:
+        'Scan printable strings inside a device file as root (tr|grep on the '
+        'phone, so multi-MB libraries are fine). Use it to find keys, URLs, '
+        'error messages and the anti-cheat keywords the app reacts to. '
+        'Pattern is a case-insensitive extended regex, e.g. "xxtea|decrypt".',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the file.'),
+        'pattern': stringProperty(
+          description: 'Extended regex; empty means any string.',
+        ),
+        'minLength': intProperty(
+          description: 'Minimum string length. Defaults to 6.',
+          minimum: 1,
+          maximum: 64,
+        ),
+        'limit': intProperty(
+          description: 'Maximum matches. Defaults to 200.',
+          minimum: 1,
+          maximum: 500,
+        ),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.strings(
+          requireString(arguments, 'path'),
+          pattern: stringArg(arguments, 'pattern'),
+          minLength: intArg(arguments, 'minLength', fallback: 6) ?? 6,
+          limit: intArg(arguments, 'limit', fallback: 200) ?? 200,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'binary_hex_read',
+    description:
+        'Read raw bytes from a device file at an offset and show hex + ASCII. '
+        'Use it to look at headers, section contents or verify a patch.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the file.'),
+        'offset': intProperty(description: 'Byte offset. Defaults to 0.'),
+        'length': intProperty(
+          description: 'Bytes to read. Defaults to 256, max 65536.',
+          minimum: 1,
+          maximum: 65536,
+        ),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.hexRead(
+          requireString(arguments, 'path'),
+          offset: intArg(arguments, 'offset', fallback: 0) ?? 0,
+          length: intArg(arguments, 'length', fallback: 256) ?? 256,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'binary_patch',
+    description:
+        'Overwrite bytes at a file offset (with a .aisupass.bak backup) and '
+        'verify by reading back. This is a real write on the device: only do '
+        'it when the user asked to modify the file, and report the offset and '
+        'the backup path afterwards.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the file.'),
+        'offset': intProperty(description: 'Byte offset to write at.'),
+        'bytes': stringProperty(
+          description: 'Hex bytes, e.g. "90 90" or "1f8b08".',
+        ),
+        'backup': boolProperty(
+          description: 'Keep a .aisupass.bak copy first. Defaults to true.',
+        ),
+      },
+      required: <String>['path', 'offset', 'bytes'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.patch(
+          requireString(arguments, 'path'),
+          offset: intArg(arguments, 'offset', fallback: 0) ?? 0,
+          bytes: requireString(arguments, 'bytes'),
+          backup: boolArg(arguments, 'backup', fallback: true),
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'artifact_decode',
+    description:
+        'Decode a compressed/encrypted artifact and write the result next to '
+        'it. scheme=auto tries zlib, gzip, base64, xxtea (key "2dxLua" by '
+        'default) and single-byte xor. Pass key as text or hex for xxtea/AES; '
+        'AES also takes iv. Returns the output path, magic and a text preview. '
+        'If auto fails, find the real algorithm/key with file_strings on the '
+        'app .so before trying again — do not loop over schemes.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the input file.'),
+        'scheme': stringProperty(
+          description: 'Decoding scheme.',
+          allowedValues: artifactSchemes,
+        ),
+        'key': stringProperty(
+          description:
+              'Key as text or hex (0x…). Empty uses the scheme default.',
+        ),
+        'iv': stringProperty(description: 'AES IV as hex/text, 16 bytes.'),
+        'outPath': stringProperty(
+          description:
+              'Where to write the decoded file. Defaults to '
+              '<path>.aisupass.decoded',
+        ),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.decode(
+          requireString(arguments, 'path'),
+          scheme: stringArg(arguments, 'scheme').isEmpty
+              ? 'auto'
+              : stringArg(arguments, 'scheme'),
+          key: stringArg(arguments, 'key'),
+          iv: stringArg(arguments, 'iv'),
+          outPath: stringArg(arguments, 'outPath'),
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'text_read',
+    description:
+        'Read UTF-8 text (Lua source, config, scripts) from a device file, '
+        'optionally starting at an offset. Use it after artifact_probe says '
+        'the file is Lua source.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the file.'),
+        'offset': intProperty(description: 'Byte offset. Defaults to 0.'),
+        'maxBytes': intProperty(
+          description: 'Bytes to read. Defaults to 65536.',
+          minimum: 1,
+          maximum: 1048576,
+        ),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.readText(
+          requireString(arguments, 'path'),
+          offset: intArg(arguments, 'offset', fallback: 0) ?? 0,
+          maxBytes: intArg(arguments, 'maxBytes', fallback: 65536) ?? 65536,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'text_write',
+    description:
+        'Replace a text file on the device with new content, keeping a '
+        '.aisupass.bak copy. Use only when the user asked to edit a .lua or '
+        'config file; read it first with text_read so the edit is deliberate.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the file.'),
+        'content': stringProperty(
+          description: 'Full new file content (UTF-8).',
+        ),
+        'backup': boolProperty(description: 'Keep a backup. Defaults to true.'),
+      },
+      required: <String>['path', 'content'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.writeText(
+          requireString(arguments, 'path'),
+          requireString(arguments, 'content'),
+          backup: boolArg(arguments, 'backup', fallback: true),
+        ),
+      );
+    },
+  ),
+];

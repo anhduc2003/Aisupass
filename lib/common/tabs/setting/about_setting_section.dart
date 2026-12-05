@@ -20,9 +20,7 @@ class AboutSettingSection extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // 版本号只取一次，避免每帧走平台通道。
-    final PackageInfo? info = useFuture(
-      useMemoized(AppVersion.load),
-    ).data;
+    final PackageInfo? info = useFuture(useMemoized(AppVersion.load)).data;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -109,11 +107,7 @@ class _AboutRow extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         child: Row(
           children: <Widget>[
-            AppSettingIcon(
-              icon: icon,
-              svgAsset: svgAsset,
-              svgColor: svgColor,
-            ),
+            AppSettingIcon(icon: icon, svgAsset: svgAsset, svgColor: svgColor),
             SizedBox(width: 12.w),
             Expanded(
               child: Column(

@@ -1,0 +1,439 @@
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:Aisupass/features/binary/data/datasources/device_file_datasource.dart';
+import 'package:Aisupass/features/binary/domain/models/artifact_codecs.dart';
+import 'package:Aisupass/features/binary/domain/models/binary_info.dart';
+
+/// 把「设备上的一个文件」变成结构化结论，AI 与界面共用同一套事实。
+///
+/// 每个结果都带 `next`：告诉调用方下一步最省事的检查，避免模型在
+/// `logcat`/`grep` 之间来回瞎逛。
+class ArtifactAnalyzer {
+  const ArtifactAnalyzer({required this.files});
+
+  final DeviceFileDatasource files;
+
+  Future<Map<String, Object?>> probe(String path) async {
+    final int? size = await files.sizeOf(path);
+    if (size == null) {
+      return <String, Object?>{
+        'path': path,
+        'exists': false,
+        'next': <String>[
+          'File is missing or unreadable as root. List the directory with '
+              'device_dir_list and pick a real path before retrying.',
+        ],
+      };
+    }
+    final Uint8List head = await files.readRange(path, 0, 4096) ?? Uint8List(0);
+    final Map<String, Object?> result = <String, Object?>{
+      'path': path,
+      'exists': true,
+      'size': size,
+      'magic': detectMagic(head),
+      'entropy': double.parse(
+        shannonEntropy(head.take(4096).toList()).toStringAsFixed(2),
+      ),
+      'headHex': hexDump(head.take(64).toList(), width: 16),
+      'hint': suggestDecode(head),
+    };
+
+    final ElfHeader? elf = parseElfHeader(head);
+    if (elf != null) {
+      result['elf'] = <String, Object?>{
+        'class': elf.is64 ? 'ELF64' : 'ELF32',
+        'endian': elf.littleEndian ? 'little' : 'big',
+        'machine': elf.machineName,
+        'type': elf.typeName,
+        'entry': '0x${elf.entry.toRadixString(16)}',
+        'sections': elf.sectionCount,
+      };
+      result['next'] = <String>[
+        'Call elf_sections to see .text/.data/.dynsym offsets, then '
+            'elf_symbols with a filter (e.g. "lua", "decrypt", "xxtea") to '
+            'find the routine that matters.',
+        'Use file_strings with the same filter to read literals around that '
+            'routine; offsets from symbols point straight at the code.',
+      ];
+    } else {
+      final LuaInfo? lua = parseLuaHeader(head);
+      if (lua != null) {
+        result['lua'] = <String, Object?>{
+          'summary': lua.summary,
+          'bytecode': lua.isBytecode,
+          'endian': lua.endianness,
+        };
+        result['next'] = lua.isBytecode
+            ? <String>[
+                'Bytecode is readable: file_strings lists constants, and '
+                    'text_read/binary_hex_read inspect the header.',
+                'If the user wants source back, say plainly that this needs a '
+                    'decompiler; do not invent decompiled code.',
+              ]
+            : <String>[
+                'Source text: text_read returns it and text_write saves an '
+                    'edited copy after a backup.',
+              ];
+      } else if (result['magic'] == 'zlib' || result['magic'] == 'gzip') {
+        result['next'] = <String>[
+          'Call artifact_decode with scheme ${result['magic']} to unpack it.',
+        ];
+      } else {
+        result['next'] = <String>[
+          'Not a recognised container. If entropy is above 7.5 it is probably '
+              'encrypted: call artifact_decode with scheme auto, and if that '
+              'fails try xxtea with the key you found via file_strings.',
+          'file_strings with filter "xxtea|decrypt|key" usually reveals the '
+              'scheme the app uses.',
+        ];
+      }
+    }
+    return result;
+  }
+
+  Future<Map<String, Object?>> sections(String path) async {
+    final _ElfView? view = await _readElf(path);
+    if (view == null) {
+      return <String, Object?>{'path': path, 'elf': false};
+    }
+    return <String, Object?>{
+      'path': path,
+      'elf': true,
+      'machine': view.header.machineName,
+      'type': view.header.typeName,
+      'sections': view.sections
+          .map(
+            (ElfSection s) => <String, Object?>{
+              'name': s.name,
+              'type': s.type,
+              'offset': s.offset,
+              'size': s.size,
+              'symbols': s.isSymbolTable,
+            },
+          )
+          .toList(growable: false),
+    };
+  }
+
+  Future<Map<String, Object?>> symbols(
+    String path, {
+    String filter = '',
+    int limit = 200,
+  }) async {
+    final _ElfView? view = await _readElf(path);
+    if (view == null) return <String, Object?>{'path': path, 'elf': false};
+    final List<Map<String, Object?>> found = <Map<String, Object?>>[];
+    for (final ElfSection section in view.sections.where(
+      (ElfSection s) => s.isSymbolTable && s.size > 0,
+    )) {
+      if (section.link >= view.sections.length) continue;
+      final ElfSection strings = view.sections[section.link];
+      final Uint8List? table = await files.readRange(
+        path,
+        section.offset,
+        min(section.size, 8 * 1024 * 1024),
+      );
+      final Uint8List? strtab = await files.readRange(
+        path,
+        strings.offset,
+        min(strings.size, 8 * 1024 * 1024),
+      );
+      if (table == null || strtab == null) continue;
+      final List<ElfSymbol> parsed = parseSymbols(
+        table,
+        strtab,
+        is64: view.header.is64,
+        littleEndian: view.header.littleEndian,
+        limit: 20000,
+      );
+      final String needle = filter.trim().toLowerCase();
+      for (final ElfSymbol symbol in parsed) {
+        if (needle.isNotEmpty && !symbol.name.toLowerCase().contains(needle)) {
+          continue;
+        }
+        found.add(<String, Object?>{
+          'name': symbol.name,
+          'kind': symbol.kind,
+          'addr': '0x${symbol.value.toRadixString(16)}',
+          'size': symbol.size,
+          'section': section.name,
+        });
+        if (found.length >= limit) break;
+      }
+      if (found.length >= limit) break;
+    }
+    return <String, Object?>{
+      'path': path,
+      'filter': filter,
+      'count': found.length,
+      'symbols': found,
+      'next': found.isEmpty
+          ? <String>[
+              'No matching symbols. The library may be stripped or the name '
+                  'obfuscated; switch to file_strings with the same filter.',
+            ]
+          : <String>[
+              'binary_hex_read at (addr - load_base) is NOT reliable on '
+                  'shared objects; use the section offset from elf_sections '
+                  'and file_strings around the same name instead.',
+            ],
+    };
+  }
+
+  Future<Map<String, Object?>> strings(
+    String path, {
+    String pattern = '',
+    int minLength = 6,
+    int limit = 200,
+  }) async {
+    final List<String> lines = await files.scanStrings(
+      path,
+      pattern: pattern,
+      minLength: minLength,
+      limit: limit,
+    );
+    return <String, Object?>{
+      'path': path,
+      'pattern': pattern,
+      'count': lines.length,
+      'strings': lines,
+      'next': lines.isEmpty
+          ? <String>[
+              'Nothing matched. Widen the pattern or lower minLength; if the '
+                  'whole file is high-entropy, decode it first.',
+            ]
+          : <String>[
+              'Refine with a narrower pattern before running another scan; '
+                  'quote the exact hits you rely on.',
+            ],
+    };
+  }
+
+  Future<Map<String, Object?>> hexRead(
+    String path, {
+    int offset = 0,
+    int length = 256,
+  }) async {
+    final int safeLength = length.clamp(1, 65536);
+    final Uint8List? bytes = await files.readRange(path, offset, safeLength);
+    if (bytes == null) {
+      return <String, Object?>{'path': path, 'error': 'read failed'};
+    }
+    return <String, Object?>{
+      'path': path,
+      'offset': offset,
+      'length': bytes.length,
+      'hex': hexDump(bytes, baseOffset: offset),
+      'bytesHex': toHex(bytes.take(64).toList()),
+    };
+  }
+
+  Future<Map<String, Object?>> patch(
+    String path, {
+    required int offset,
+    required String bytes,
+    bool backup = true,
+  }) async {
+    final Uint8List? raw = parseHexBytes(bytes);
+    if (raw == null || raw.isEmpty) {
+      return <String, Object?>{
+        'path': path,
+        'patched': false,
+        'error': 'bytes must be an even-length hex string, e.g. "90 90"',
+      };
+    }
+    final String backupPath = await files.writeRange(
+      path,
+      offset,
+      raw,
+      backup: backup,
+    );
+    final Uint8List? check = await files.readRange(path, offset, raw.length);
+    final bool ok =
+        check != null && check.length == raw.length && _same(check, raw);
+    return <String, Object?>{
+      'path': path,
+      'patched': ok,
+      'offset': offset,
+      'wrote': toHex(raw),
+      'readBack': check == null ? null : toHex(check),
+      'backup': backupPath,
+      'next': ok
+          ? <String>[
+              'Patch verified by read-back. Tell the user which file changed '
+                  'and where the backup is; do not claim runtime behaviour '
+                  'without running the app.',
+            ]
+          : <String>[
+              'Read-back differs — stop and report the failure instead of '
+                  'patching again blindly.',
+            ],
+    };
+  }
+
+  Future<Map<String, Object?>> readText(
+    String path, {
+    int offset = 0,
+    int maxBytes = 65536,
+  }) async {
+    final Uint8List? bytes = await files.readRange(path, offset, maxBytes);
+    if (bytes == null) {
+      return <String, Object?>{'path': path, 'error': 'read failed'};
+    }
+    return <String, Object?>{
+      'path': path,
+      'offset': offset,
+      'bytes': bytes.length,
+      'text': utf8.decode(bytes, allowMalformed: true),
+    };
+  }
+
+  Future<Map<String, Object?>> writeText(
+    String path,
+    String content, {
+    bool backup = true,
+  }) async {
+    final Uint8List bytes = Uint8List.fromList(utf8.encode(content));
+    String backupPath = '';
+    final int? size = await files.sizeOf(path);
+    if (backup && size != null) {
+      final Uint8List? old = await files.readRange(path, 0, size);
+      if (old != null) {
+        backupPath = '$path.aisupass.bak';
+        await files.writeFile(backupPath, old);
+      }
+    }
+    await files.writeFile(path, bytes);
+    final int? after = await files.sizeOf(path);
+    return <String, Object?>{
+      'path': path,
+      'written': bytes.length,
+      'sizeAfter': after,
+      'backup': backupPath,
+      'next': <String>[
+        'Re-read with text_read to confirm the edit landed; keep the backup '
+            'path in the report.',
+      ],
+    };
+  }
+
+  Future<Map<String, Object?>> decode(
+    String path, {
+    String scheme = 'auto',
+    String key = '',
+    String iv = '',
+    String outPath = '',
+  }) async {
+    final ({Uint8List bytes, bool truncated})? file = await files.readFile(
+      path,
+    );
+    if (file == null) {
+      return <String, Object?>{'path': path, 'decoded': false};
+    }
+    final DecodeOutcome? outcome = decodeArtifact(
+      file.bytes,
+      scheme: scheme,
+      key: key,
+      iv: iv,
+    );
+    if (outcome == null) {
+      return <String, Object?>{
+        'path': path,
+        'decoded': false,
+        'scheme': scheme,
+        'next': <String>[
+          'That scheme did not produce readable output. Find the real key or '
+              'algorithm first: file_strings with "xxtea|decrypt|aes|cipher" '
+              'on the app .so, then pass it as key (hex allowed).',
+          'Do not guess more than two schemes in a row; report what was tried.',
+        ],
+      };
+    }
+    final String target = outPath.trim().isEmpty
+        ? '$path.aisupass.decoded'
+        : outPath.trim();
+    await files.writeFile(target, outcome.data);
+    final Uint8List head = outcome.data.take(96).toList().isEmpty
+        ? Uint8List(0)
+        : Uint8List.fromList(outcome.data.take(96).toList());
+    return <String, Object?>{
+      'path': path,
+      'decoded': true,
+      'scheme': outcome.scheme,
+      'keyUsed': outcome.keyUsed,
+      'inputBytes': file.bytes.length,
+      'truncated': file.truncated,
+      'outputPath': target,
+      'outputBytes': outcome.data.length,
+      'magic': detectMagic(head),
+      'entropy': double.parse(
+        shannonEntropy(outcome.data.take(4096).toList()).toStringAsFixed(2),
+      ),
+      'preview': _textPreview(outcome.data),
+      'next': <String>[
+        'Probe the output file (file_probe) before trusting it, then read the '
+            'strings that explain the logic.',
+      ],
+    };
+  }
+
+  Future<_ElfView?> _readElf(String path) async {
+    final Uint8List? head = await files.readRange(path, 0, 0x40);
+    if (head == null) return null;
+    final ElfHeader? header = parseElfHeader(head);
+    if (header == null) return null;
+    if (header.sectionCount <= 0 || header.sectionEntrySize <= 0) {
+      return _ElfView(header, const <ElfSection>[]);
+    }
+    final int count = min(header.sectionCount, 512);
+    final Uint8List? table = await files.readRange(
+      path,
+      header.sectionOffset,
+      header.sectionEntrySize * count,
+    );
+    if (table == null) return _ElfView(header, const <ElfSection>[]);
+    List<ElfSection> sections = parseSectionHeaders(table, header);
+    if (header.sectionNameIndex < sections.length) {
+      final ElfSection names = sections[header.sectionNameIndex];
+      final Uint8List? shstr = await files.readRange(
+        path,
+        names.offset,
+        min(names.size, 1024 * 1024),
+      );
+      if (shstr != null) sections = nameSections(sections, shstr);
+    }
+    return _ElfView(header, sections);
+  }
+
+  static bool _same(Uint8List a, Uint8List b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  static String _textPreview(Uint8List data) {
+    final int sample = data.length > 512 ? 512 : data.length;
+    final StringBuffer out = StringBuffer();
+    for (int i = 0; i < sample; i++) {
+      final int b = data[i];
+      if (b >= 0x20 && b < 0x7f || b == 0x0a) {
+        out.writeCharCode(b);
+      } else if (b == 0x09) {
+        out.write(' ');
+      }
+    }
+    final String text = out.toString().trim();
+    return text.length > 300 ? text.substring(0, 300) : text;
+  }
+}
+
+class _ElfView {
+  const _ElfView(this.header, this.sections);
+
+  final ElfHeader header;
+  final List<ElfSection> sections;
+}

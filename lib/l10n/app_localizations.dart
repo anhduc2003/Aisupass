@@ -7851,6 +7851,108 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Chưa có kênh lệnh nên chưa đọc/ghi được script. Ghép ADB hoặc bật Stellar một lần rồi thử lại.'**
   String get stellarAutostartNoChannel;
+
+  /// Title of the binary lab page and its settings entry.
+  ///
+  /// In zh, this message translates to:
+  /// **'Phân tích tệp'**
+  String get binaryLabTitle;
+
+  /// Subtitle of the file analysis entry in Settings.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đọc, tìm chuỗi, vá và giải mã .so/.lua'**
+  String get binaryLabEntrySubtitle;
+
+  /// Label of the file path field.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đường dẫn tệp trên máy'**
+  String get binaryLabPath;
+
+  /// Button that reports size, magic, entropy and ELF/Lua info.
+  ///
+  /// In zh, this message translates to:
+  /// **'Dò tệp'**
+  String get binaryLabProbe;
+
+  /// Button that scans printable strings inside the file.
+  ///
+  /// In zh, this message translates to:
+  /// **'Tìm chuỗi'**
+  String get binaryLabStrings;
+
+  /// Label of the string search pattern field.
+  ///
+  /// In zh, this message translates to:
+  /// **'Mẫu (regex)'**
+  String get binaryLabPattern;
+
+  /// Button that shows a hex dump at the given offset.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đọc hex'**
+  String get binaryLabHex;
+
+  /// Label of the byte offset field.
+  ///
+  /// In zh, this message translates to:
+  /// **'Offset'**
+  String get binaryLabOffset;
+
+  /// Label of the read length field.
+  ///
+  /// In zh, this message translates to:
+  /// **'Độ dài'**
+  String get binaryLabLength;
+
+  /// Label of the hex bytes field used when patching.
+  ///
+  /// In zh, this message translates to:
+  /// **'Byte hex'**
+  String get binaryLabBytes;
+
+  /// Button that overwrites bytes at the offset and keeps a backup.
+  ///
+  /// In zh, this message translates to:
+  /// **'Vá byte'**
+  String get binaryLabPatch;
+
+  /// Button that decodes the file with the selected scheme.
+  ///
+  /// In zh, this message translates to:
+  /// **'Giải mã'**
+  String get binaryLabDecode;
+
+  /// Label of the decode key field; a hex-looking key is read as hex.
+  ///
+  /// In zh, this message translates to:
+  /// **'Khoá (text / hex / text:…)'**
+  String get binaryLabKey;
+
+  /// Button that loads the file into the editor as UTF-8 text.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đọc text'**
+  String get binaryLabTextLoad;
+
+  /// Button that saves the editor content back to the file with a backup.
+  ///
+  /// In zh, this message translates to:
+  /// **'Lưu text'**
+  String get binaryLabTextSave;
+
+  /// Label of the text editor.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nội dung text (.lua)'**
+  String get binaryLabEditor;
+
+  /// Shown when an action runs without a file path.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nhập đường dẫn tệp trước.'**
+  String get binaryLabNeedPath;
 }
 
 class _AppLocalizationsDelegate

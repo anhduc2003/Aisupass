@@ -4560,4 +4560,55 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get stellarAutostartNoChannel =>
       'Chưa có kênh lệnh nên chưa đọc/ghi được script. Ghép ADB hoặc bật Stellar một lần rồi thử lại.';
+
+  @override
+  String get binaryLabTitle => 'Phân tích tệp';
+
+  @override
+  String get binaryLabEntrySubtitle => 'Đọc, tìm chuỗi, vá và giải mã .so/.lua';
+
+  @override
+  String get binaryLabPath => 'Đường dẫn tệp trên máy';
+
+  @override
+  String get binaryLabProbe => 'Dò tệp';
+
+  @override
+  String get binaryLabStrings => 'Tìm chuỗi';
+
+  @override
+  String get binaryLabPattern => 'Mẫu (regex)';
+
+  @override
+  String get binaryLabHex => 'Đọc hex';
+
+  @override
+  String get binaryLabOffset => 'Offset';
+
+  @override
+  String get binaryLabLength => 'Độ dài';
+
+  @override
+  String get binaryLabBytes => 'Byte hex';
+
+  @override
+  String get binaryLabPatch => 'Vá byte';
+
+  @override
+  String get binaryLabDecode => 'Giải mã';
+
+  @override
+  String get binaryLabKey => 'Khoá (text / hex / text:…)';
+
+  @override
+  String get binaryLabTextLoad => 'Đọc text';
+
+  @override
+  String get binaryLabTextSave => 'Lưu text';
+
+  @override
+  String get binaryLabEditor => 'Nội dung text (.lua)';
+
+  @override
+  String get binaryLabNeedPath => 'Nhập đường dẫn tệp trước.';
 }

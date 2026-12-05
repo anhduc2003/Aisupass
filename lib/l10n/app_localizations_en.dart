@@ -4542,4 +4542,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stellarAutostartNoChannel =>
       'No command channel, so the script cannot be read or written. Pair ADB or start Stellar once, then try again.';
+
+  @override
+  String get binaryLabTitle => 'File analysis';
+
+  @override
+  String get binaryLabEntrySubtitle =>
+      'Read, search strings, patch and decode .so/.lua';
+
+  @override
+  String get binaryLabPath => 'Device file path';
+
+  @override
+  String get binaryLabProbe => 'Probe file';
+
+  @override
+  String get binaryLabStrings => 'Find strings';
+
+  @override
+  String get binaryLabPattern => 'Pattern (regex)';
+
+  @override
+  String get binaryLabHex => 'Read hex';
+
+  @override
+  String get binaryLabOffset => 'Offset';
+
+  @override
+  String get binaryLabLength => 'Length';
+
+  @override
+  String get binaryLabBytes => 'Hex bytes';
+
+  @override
+  String get binaryLabPatch => 'Patch bytes';
+
+  @override
+  String get binaryLabDecode => 'Decode';
+
+  @override
+  String get binaryLabKey => 'Key (text / hex / text:…)';
+
+  @override
+  String get binaryLabTextLoad => 'Load text';
+
+  @override
+  String get binaryLabTextSave => 'Save text';
+
+  @override
+  String get binaryLabEditor => 'Text content (.lua)';
+
+  @override
+  String get binaryLabNeedPath => 'Enter a file path first.';
 }

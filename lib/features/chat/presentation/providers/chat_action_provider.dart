@@ -30,6 +30,7 @@ import 'package:Aisupass/features/chat/presentation/controllers/chat_stream_sess
 import 'package:Aisupass/features/chat/presentation/providers/chat_skill_provider.dart';
 import 'package:Aisupass/features/chat/presentation/providers/chat_query_provider.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/adb_tools.dart';
+import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/artifact_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/browser_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/coolapk_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/dirty_frag_tools.dart';
@@ -243,6 +244,7 @@ List<ChatToolDefinition> chatTools(Ref ref) => <ChatToolDefinition>[
   ...otaTools(ref),
   ...runLogTools(ref),
   ...localFileTools(ref),
+  ...artifactTools(ref),
 ];
 
 /// 对话控制器。

@@ -104,4 +104,25 @@ Dùng khi cần dữ kiện bên ngoài: giá, phiên bản, tài liệu, tin m�
 5. Trả lời kèm liên kết và mốc thời gian đã kiểm.
 ''',
   ),
+  ChatSkill(
+    id: 'builtin_binary_analysis',
+    name: 'Phân tích file .so / .lua',
+    kind: ChatSkillKind.skill,
+    source: 'builtin',
+    content: '''
+Dùng khi người dùng hỏi về file .so, .lua, bytecode hay tài nguyên bị mã hoá.
+
+Quy trình bắt buộc:
+1. artifact_probe(path) trước tiên — không đoán theo đuôi file hay tên thư viện.
+2. File ELF: elf_sections lấy offset; elf_symbols(filter) tìm hàm cần quan tâm; file_strings cùng từ khoá để đọc literal quanh hàm đó.
+3. File Lua: nếu là source thì text_read để đọc, text_write để sửa (luôn giữ backup). Nếu là bytecode thì file_strings đọc hằng số; muốn ra source phải nói rõ cần decompiler, không bịa code.
+4. Entropy > 7.5 hoặc magic trống: file_strings với "xxtea|decrypt|aes|cipher|key" trên .so liên quan để tìm thuật toán/khoá, rồi artifact_decode với đúng scheme + key (key hex thì để dạng 0x…, text thì thêm tiền tố text:).
+5. Sửa byte: binary_patch(offset, bytes) — nêu rõ offset và file backup sau khi xong.
+
+Kỷ luật:
+- Mỗi hướng chỉ thử tối đa hai lần; hết thì báo đã thử gì và cần gì thêm.
+- Không lặp logcat/ps khi câu hỏi là về nội dung file.
+- Không khẳng định hành vi runtime nếu chưa chạy app; chỉ nói điều file chứng minh được.
+''',
+  ),
 ];

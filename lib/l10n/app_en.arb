@@ -2319,5 +2319,22 @@
   "stellarAutostartInstalled": "Installed — the device will start Stellar after the next boot.",
   "stellarAutostartRemoved": "Boot script removed.",
   "stellarAutostartFailed": "Could not write the boot script: {error}",
-  "stellarAutostartNoChannel": "No command channel, so the script cannot be read or written. Pair ADB or start Stellar once, then try again."
+  "stellarAutostartNoChannel": "No command channel, so the script cannot be read or written. Pair ADB or start Stellar once, then try again.",
+  "binaryLabTitle": "File analysis",
+  "binaryLabEntrySubtitle": "Read, search strings, patch and decode .so/.lua",
+  "binaryLabPath": "Device file path",
+  "binaryLabProbe": "Probe file",
+  "binaryLabStrings": "Find strings",
+  "binaryLabPattern": "Pattern (regex)",
+  "binaryLabHex": "Read hex",
+  "binaryLabOffset": "Offset",
+  "binaryLabLength": "Length",
+  "binaryLabBytes": "Hex bytes",
+  "binaryLabPatch": "Patch bytes",
+  "binaryLabDecode": "Decode",
+  "binaryLabKey": "Key (text / hex / text:…)",
+  "binaryLabTextLoad": "Load text",
+  "binaryLabTextSave": "Save text",
+  "binaryLabEditor": "Text content (.lua)",
+  "binaryLabNeedPath": "Enter a file path first."
 }

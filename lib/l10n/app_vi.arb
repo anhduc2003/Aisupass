@@ -2077,5 +2077,22 @@
   "stellarAutostartInstalled": "Đã cài — máy sẽ tự bật Stellar sau lần khởi động kế tiếp.",
   "stellarAutostartRemoved": "Đã gỡ script tự chạy.",
   "stellarAutostartFailed": "Không ghi được script tự chạy: {error}",
-  "stellarAutostartNoChannel": "Chưa có kênh lệnh nên chưa đọc/ghi được script. Ghép ADB hoặc bật Stellar một lần rồi thử lại."
+  "stellarAutostartNoChannel": "Chưa có kênh lệnh nên chưa đọc/ghi được script. Ghép ADB hoặc bật Stellar một lần rồi thử lại.",
+  "binaryLabTitle": "Phân tích tệp",
+  "binaryLabEntrySubtitle": "Đọc, tìm chuỗi, vá và giải mã .so/.lua",
+  "binaryLabPath": "Đường dẫn tệp trên máy",
+  "binaryLabProbe": "Dò tệp",
+  "binaryLabStrings": "Tìm chuỗi",
+  "binaryLabPattern": "Mẫu (regex)",
+  "binaryLabHex": "Đọc hex",
+  "binaryLabOffset": "Offset",
+  "binaryLabLength": "Độ dài",
+  "binaryLabBytes": "Byte hex",
+  "binaryLabPatch": "Vá byte",
+  "binaryLabDecode": "Giải mã",
+  "binaryLabKey": "Khoá (text / hex / text:…)",
+  "binaryLabTextLoad": "Đọc text",
+  "binaryLabTextSave": "Lưu text",
+  "binaryLabEditor": "Nội dung text (.lua)",
+  "binaryLabNeedPath": "Nhập đường dẫn tệp trước."
 }
