@@ -10,6 +10,7 @@ import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/ai/presentation/widgets/ai_config_entry.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat_agents_entry.dart';
 import 'package:Aisupass/features/binary/presentation/widgets/binary_lab_entry.dart';
+import 'package:Aisupass/features/binary/presentation/widgets/toolchain_entry.dart';
 import 'package:Aisupass/features/frida/presentation/widgets/frida_entry.dart';
 import 'package:Aisupass/features/susfs/presentation/widgets/susfs_entry.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat_skills_entry.dart';
@@ -68,6 +69,8 @@ class PcSettingTab extends HookWidget {
                 FridaEntry(),
                 Divider(height: 1, indent: 62, endIndent: 16),
                 BinaryLabEntry(),
+                Divider(height: 1, indent: 62, endIndent: 16),
+                ToolchainEntry(),
               ],
             ),
             SizedBox(height: 20.h),

@@ -72,4 +72,13 @@ const Map<String, String> termuxPackages = <String, String>{
   'lsof': 'lsof',
   'mountpoint': 'util-linux',
   'busybox': 'busybox',
+  'java': 'openjdk-17',
+  'javac': 'openjdk-17',
+  'clang++': 'clang',
+  'g++': 'gcc',
+  'cmake': 'cmake',
+  'make': 'make',
+  'gradle': 'gradle',
+  'cargo': 'rust',
+  'rustc': 'rust',
 };

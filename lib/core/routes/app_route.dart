@@ -7,6 +7,7 @@ import 'package:Aisupass/features/ai/presentation/pages/ai_config_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_agents_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_page.dart';
 import 'package:Aisupass/features/binary/presentation/pages/binary_lab_page.dart';
+import 'package:Aisupass/features/binary/presentation/pages/toolchain_page.dart';
 import 'package:Aisupass/features/frida/presentation/pages/frida_page.dart';
 import 'package:Aisupass/features/susfs/presentation/pages/susfs_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_skills_page.dart';
@@ -39,6 +40,9 @@ class AppRoute {
 
   // 文件分析台（.so / .lua / 资源读写与解码）
   static const binaryLab = '/binaryLab';
+
+  // Java / C++ / Rust 工具链
+  static const toolchain = '/toolchain';
 
   // 技能与文档（拼进对话系统提示词）
   static const chatSkills = '/chatSkills';
@@ -149,6 +153,10 @@ final List<GoRoute> appRoutes = [
   GoRoute(
     path: AppRoute.binaryLab,
     builder: (context, state) => const BinaryLabPage(),
+  ),
+  GoRoute(
+    path: AppRoute.toolchain,
+    builder: (context, state) => const ToolchainPage(),
   ),
   GoRoute(
     path: AppRoute.aiConfig,

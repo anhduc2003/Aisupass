@@ -263,6 +263,51 @@ List<ChatToolDefinition> artifactTools(Ref ref) => <ChatToolDefinition>[
     },
   ),
   ChatToolDefinition(
+    name: 'toolchain_status',
+    description:
+        'Detailed Java/C++/Rust toolchain status: java, javac, gradle, clang++, '
+        'g++, cmake, make, rustc, cargo — path, version and the Termux package '
+        'that provides it. Call it before promising a build; the app does not '
+        'bundle these compilers.',
+    parameters: noArgsSchema,
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(await analyzer.languageToolchains());
+    },
+  ),
+  ChatToolDefinition(
+    name: 'project_build',
+    description:
+        'Detect a project in a directory (Cargo.toml, gradle files, '
+        'CMakeLists.txt, Makefile) and report the build command plus missing '
+        'toolchain. With run=true it actually builds through the root shell and '
+        'returns the tail of the output. Never claim success without exitCode 0.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute project directory.'),
+        'run': boolProperty(
+          description: 'Actually build. Defaults to false (dry plan).',
+        ),
+        'timeoutMs': intProperty(
+          description: 'Build timeout. Defaults to 600000.',
+          minimum: 10000,
+          maximum: 3600000,
+        ),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.projectBuild(
+          requireString(arguments, 'path'),
+          run: boolArg(arguments, 'run', fallback: false),
+          timeoutMs: intArg(arguments, 'timeoutMs', fallback: 600000) ?? 600000,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
     name: 'device_toolchains',
     description:
         'List which analysis tools exist on the device right now (radare2, '

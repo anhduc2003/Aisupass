@@ -4597,4 +4597,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get binaryLabDisasm => 'Disassemble';
+
+  @override
+  String get toolchainTitle => 'Java/C++/Rust toolchain';
+
+  @override
+  String get toolchainEntrySubtitle =>
+      'Check and install build tools for the terminal';
+
+  @override
+  String get toolchainRefresh => 'Refresh';
+
+  @override
+  String get toolchainJava => 'Java';
+
+  @override
+  String get toolchainCpp => 'C / C++';
+
+  @override
+  String get toolchainRust => 'Rust';
+
+  @override
+  String get toolchainMissing => 'missing';
+
+  @override
+  String get toolchainInstall => 'Install via Termux';
+
+  @override
+  String get toolchainNote =>
+      'The app does not bundle JDK/rustc (hundreds of MB); install them through Termux once and the terminal reuses them. Without Termux, install it from F-Droid.';
+
+  @override
+  String toolchainInstalled(String tool) {
+    return 'Installed $tool';
+  }
+
+  @override
+  String get toolchainInstallFailed => 'Install failed — check the output.';
+
+  @override
+  String get toolchainNoTermux =>
+      'Termux is missing — install it from F-Droid first.';
 }

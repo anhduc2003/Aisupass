@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:Aisupass/features/binary/data/datasources/device_file_datasource.dart';
+import 'package:Aisupass/generated/adb_shell.g.dart' as pigeon;
 import 'package:Aisupass/features/binary/domain/models/ai_shell.dart';
 import 'package:Aisupass/features/binary/domain/models/arm64.dart';
 import 'package:Aisupass/features/binary/domain/models/artifact_codecs.dart';
@@ -889,6 +890,192 @@ class ArtifactAnalyzer {
         'Call device_toolchains again before use; only report tools that now '
             'have a real path.',
       ],
+    };
+  }
+
+  /// Java / C++ / Rust 工具链的实际版本：只报机器上读到的，不猜。
+  Future<Map<String, Object?>> languageToolchains() async {
+    final Map<String, String> probe = await files.probeTools();
+    final Map<String, String> extra = <String, String>{
+      'java': 'java',
+      'javac': 'javac',
+      'clang++': 'clang++',
+      'g++': 'g++',
+      'cmake': 'cmake',
+      'make': 'make',
+      'cargo': 'cargo',
+      'rustc': 'rustc',
+      'gradle': 'gradle',
+    };
+    final StringBuffer script = StringBuffer();
+    extra.forEach((String tool, String command) {
+      script.writeln('echo "::$tool"');
+      script.writeln('command -v $command 2>/dev/null | head -n 1');
+      script.writeln('$command --version 2>&1 | head -n 1');
+    });
+    final pigeon.ShellExecResult result = await files.runRaw(script.toString());
+    final Map<String, Map<String, Object?>> tools =
+        <String, Map<String, Object?>>{};
+    String current = '';
+    final Map<String, List<String>> lines = <String, List<String>>{};
+    for (final String line in result.stdout.split('\n')) {
+      final String text = line.trim();
+      if (text.startsWith('::')) {
+        current = text.substring(2);
+        lines[current] = <String>[];
+      } else if (current.isNotEmpty && text.isNotEmpty) {
+        lines[current]!.add(text);
+      }
+    }
+    lines.forEach((String tool, List<String> values) {
+      final String path = values.isNotEmpty && values.first.startsWith('/')
+          ? values.first
+          : '';
+      final String version = values
+          .where((String value) => !value.startsWith('/'))
+          .join(' ')
+          .trim();
+      tools[tool] = <String, Object?>{
+        'available': path.isNotEmpty || version.isNotEmpty,
+        'path': path,
+        'version': version.length > 160 ? version.substring(0, 160) : version,
+        'termuxPackage': termuxPackages[tool],
+      };
+    });
+    return <String, Object?>{
+      'tools': tools,
+      'externalCandidatePaths': probe.length,
+      'next': <String>[
+        'Missing javac/java → termux package openjdk-17; clang++/g++ → clang or '
+            'gcc; rustc/cargo → rust; cmake/make → cmake/make. Install only '
+            'when the user agreed (toolchain_ensure).',
+      ],
+    };
+  }
+
+  /// 识别一个目录的项目类型并给出构建命令；run=true 时才真的执行。
+  ///
+  /// 语言工具链不在 app 内打包（JDK 约 100 MB、rust 工具链数百 MB，且 NDK 是
+  /// 交叉编译链，不能在手机上跑宿主编译）；这里负责把「缺什么、该装什么」讲清，
+  /// 有工具链时用持久 shell 真的构建。
+  Future<Map<String, Object?>> projectBuild(
+    String path, {
+    bool run = false,
+    int timeoutMs = 600000,
+  }) async {
+    final String safe = DeviceFileDatasource.checkPath(path);
+    final pigeon.ShellExecResult listing = await files.runRaw(
+      "ls -a '$safe' 2>/dev/null | head -n 200",
+    );
+    final List<String> entries = listing.stdout
+        .split('\n')
+        .map((String line) => line.trim())
+        .where((String line) => line.isNotEmpty)
+        .toList(growable: false);
+    bool has(String name) => entries.contains(name);
+
+    String? kind;
+    String? command;
+    List<String> required = const <String>[];
+    if (has('Cargo.toml')) {
+      kind = 'rust';
+      command = 'cargo build --release 2>&1 | tail -n 80';
+      required = <String>['cargo', 'rustc'];
+    } else if (has('gradlew')) {
+      kind = 'java-gradle';
+      command = 'sh ./gradlew assembleDebug 2>&1 | tail -n 80';
+      required = <String>['java'];
+    } else if (has('build.gradle') ||
+        has('build.gradle.kts') ||
+        has('settings.gradle') ||
+        has('settings.gradle.kts')) {
+      kind = 'java-gradle';
+      command = 'gradle assembleDebug 2>&1 | tail -n 80';
+      required = <String>['gradle', 'java'];
+    } else if (has('CMakeLists.txt')) {
+      kind = 'cpp-cmake';
+      command =
+          'cmake -B build -DCMAKE_BUILD_TYPE=Release >/dev/null 2>&1; '
+          'cmake --build build 2>&1 | tail -n 80';
+      required = <String>['cmake', 'clang++', 'make'];
+    } else if (has('Makefile') || has('makefile')) {
+      kind = 'cpp-make';
+      command = 'make 2>&1 | tail -n 80';
+      required = <String>['make', 'clang++'];
+    }
+
+    if (kind == null) {
+      return <String, Object?>{
+        'path': safe,
+        'detected': false,
+        'entries': entries.take(40).toList(growable: false),
+        'next': <String>[
+          'No Cargo.toml / gradle files / CMakeLists.txt / Makefile here. Ask '
+              'which project root to use instead of guessing.',
+        ],
+      };
+    }
+
+    final Map<String, Object?> toolchains = await languageToolchains();
+    final Map<String, Object?> tools =
+        (toolchains['tools'] as Map<String, Object?>?) ??
+        const <String, Object?>{};
+    final List<String> missing = required
+        .where((String tool) {
+          final Map<String, Object?>? info =
+              (tools[tool] as Map<String, Object?>?);
+          return info == null || info['available'] != true;
+        })
+        .toList(growable: false);
+
+    if (!run) {
+      return <String, Object?>{
+        'path': safe,
+        'detected': true,
+        'kind': kind,
+        'command': command,
+        'required': required,
+        'missing': missing,
+        'next': <String>[
+          if (missing.isNotEmpty)
+            'Install missing toolchains (toolchain_ensure) or run on a device '
+                'that has them; do not claim a build succeeded.'
+          else
+            'Toolchain present. Call project_build with run=true to build.',
+        ],
+      };
+    }
+    if (missing.isNotEmpty) {
+      return <String, Object?>{
+        'path': safe,
+        'detected': true,
+        'kind': kind,
+        'ran': false,
+        'missing': missing,
+        'next': <String>[
+          'Build not started: missing ${missing.join(', ')}. Offer '
+              'toolchain_ensure; do not fake output.',
+        ],
+      };
+    }
+
+    final pigeon.ShellExecResult result = await files.runRaw(
+      "cd '$safe' && $command",
+      timeoutMs: timeoutMs,
+    );
+    return <String, Object?>{
+      'path': safe,
+      'detected': true,
+      'kind': kind,
+      'ran': true,
+      'exitCode': result.exitCode,
+      'timedOut': result.timedOut,
+      'output': result.stdout.length > 12000
+          ? result.stdout.substring(0, 12000)
+          : result.stdout,
+      'stderr': result.stderr.length > 4000
+          ? result.stderr.substring(0, 4000)
+          : result.stderr,
     };
   }
 

@@ -5490,5 +5490,58 @@
   "binaryLabDisasm": "反汇编",
   "@binaryLabDisasm": {
     "description": "Button that disassembles the file at the given offset."
+  },
+  "toolchainTitle": "Toolchain Java/C++/Rust",
+  "@toolchainTitle": {
+    "description": "Title of the toolchain page and its settings entry."
+  },
+  "toolchainEntrySubtitle": "Xem và cài công cụ build cho terminal",
+  "@toolchainEntrySubtitle": {
+    "description": "Subtitle of the toolchain entry in Settings."
+  },
+  "toolchainRefresh": "Làm mới",
+  "@toolchainRefresh": {
+    "description": "Button that re-detects toolchains."
+  },
+  "toolchainJava": "Java",
+  "@toolchainJava": {
+    "description": "Group title for the Java toolchain."
+  },
+  "toolchainCpp": "C / C++",
+  "@toolchainCpp": {
+    "description": "Group title for the C/C++ toolchain."
+  },
+  "toolchainRust": "Rust",
+  "@toolchainRust": {
+    "description": "Group title for the Rust toolchain."
+  },
+  "toolchainMissing": "thiếu",
+  "@toolchainMissing": {
+    "description": "Shown when a tool is not installed."
+  },
+  "toolchainInstall": "Cài qua Termux",
+  "@toolchainInstall": {
+    "description": "Button that installs a missing toolchain through Termux packages."
+  },
+  "toolchainNote": "App không đóng gói JDK/rustc (hàng trăm MB); cài qua Termux một lần rồi terminal dùng lại. Thiếu Termux thì cài từ F-Droid.",
+  "@toolchainNote": {
+    "description": "Explains why compilers are not bundled and how they are installed."
+  },
+  "toolchainInstalled": "Đã cài {tool}",
+  "@toolchainInstalled": {
+    "description": "Toast after a toolchain install succeeded.",
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "toolchainInstallFailed": "Cài thất bại — xem log trong cửa sổ kết quả.",
+  "@toolchainInstallFailed": {
+    "description": "Toast when a toolchain install fails."
+  },
+  "toolchainNoTermux": "Chưa có Termux — cài Termux từ F-Droid trước.",
+  "@toolchainNoTermux": {
+    "description": "Shown when installing a toolchain needs Termux."
   }
 }

@@ -4302,4 +4302,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get binaryLabDisasm => '反汇编';
+
+  @override
+  String get toolchainTitle => 'Toolchain Java/C++/Rust';
+
+  @override
+  String get toolchainEntrySubtitle => 'Xem và cài công cụ build cho terminal';
+
+  @override
+  String get toolchainRefresh => 'Làm mới';
+
+  @override
+  String get toolchainJava => 'Java';
+
+  @override
+  String get toolchainCpp => 'C / C++';
+
+  @override
+  String get toolchainRust => 'Rust';
+
+  @override
+  String get toolchainMissing => 'thiếu';
+
+  @override
+  String get toolchainInstall => 'Cài qua Termux';
+
+  @override
+  String get toolchainNote =>
+      'App không đóng gói JDK/rustc (hàng trăm MB); cài qua Termux một lần rồi terminal dùng lại. Thiếu Termux thì cài từ F-Droid.';
+
+  @override
+  String toolchainInstalled(String tool) {
+    return 'Đã cài $tool';
+  }
+
+  @override
+  String get toolchainInstallFailed =>
+      'Cài thất bại — xem log trong cửa sổ kết quả.';
+
+  @override
+  String get toolchainNoTermux =>
+      'Chưa có Termux — cài Termux từ F-Droid trước.';
 }

@@ -141,6 +141,12 @@ class DeviceFileDatasource {
         .toList(growable: false);
   }
 
+  /// 以 root 跑一段脚本，返回原始结果（分析器内部用的通用出口）。
+  Future<pigeon.ShellExecResult> runRaw(
+    String script, {
+    int timeoutMs = 120000,
+  }) => _su.run(script, timeoutMs: timeoutMs);
+
   /// 启动持久 shell（AI 的终端）：返回 pid 与输出文件。
   Future<Map<String, Object?>> aiShellStart() async {
     final pigeon.ShellExecResult result = await _su.run(

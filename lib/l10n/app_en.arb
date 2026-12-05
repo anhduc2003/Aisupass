@@ -2337,5 +2337,17 @@
   "binaryLabTextSave": "Save text",
   "binaryLabEditor": "Text content (.lua)",
   "binaryLabNeedPath": "Enter a file path first.",
-  "binaryLabDisasm": "Disassemble"
+  "binaryLabDisasm": "Disassemble",
+  "toolchainTitle": "Java/C++/Rust toolchain",
+  "toolchainEntrySubtitle": "Check and install build tools for the terminal",
+  "toolchainRefresh": "Refresh",
+  "toolchainJava": "Java",
+  "toolchainCpp": "C / C++",
+  "toolchainRust": "Rust",
+  "toolchainMissing": "missing",
+  "toolchainInstall": "Install via Termux",
+  "toolchainNote": "The app does not bundle JDK/rustc (hundreds of MB); install them through Termux once and the terminal reuses them. Without Termux, install it from F-Droid.",
+  "toolchainInstalled": "Installed {tool}",
+  "toolchainInstallFailed": "Install failed — check the output.",
+  "toolchainNoTermux": "Termux is missing — install it from F-Droid first."
 }

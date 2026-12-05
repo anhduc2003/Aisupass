@@ -7959,6 +7959,78 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'反汇编'**
   String get binaryLabDisasm;
+
+  /// Title of the toolchain page and its settings entry.
+  ///
+  /// In zh, this message translates to:
+  /// **'Toolchain Java/C++/Rust'**
+  String get toolchainTitle;
+
+  /// Subtitle of the toolchain entry in Settings.
+  ///
+  /// In zh, this message translates to:
+  /// **'Xem và cài công cụ build cho terminal'**
+  String get toolchainEntrySubtitle;
+
+  /// Button that re-detects toolchains.
+  ///
+  /// In zh, this message translates to:
+  /// **'Làm mới'**
+  String get toolchainRefresh;
+
+  /// Group title for the Java toolchain.
+  ///
+  /// In zh, this message translates to:
+  /// **'Java'**
+  String get toolchainJava;
+
+  /// Group title for the C/C++ toolchain.
+  ///
+  /// In zh, this message translates to:
+  /// **'C / C++'**
+  String get toolchainCpp;
+
+  /// Group title for the Rust toolchain.
+  ///
+  /// In zh, this message translates to:
+  /// **'Rust'**
+  String get toolchainRust;
+
+  /// Shown when a tool is not installed.
+  ///
+  /// In zh, this message translates to:
+  /// **'thiếu'**
+  String get toolchainMissing;
+
+  /// Button that installs a missing toolchain through Termux packages.
+  ///
+  /// In zh, this message translates to:
+  /// **'Cài qua Termux'**
+  String get toolchainInstall;
+
+  /// Explains why compilers are not bundled and how they are installed.
+  ///
+  /// In zh, this message translates to:
+  /// **'App không đóng gói JDK/rustc (hàng trăm MB); cài qua Termux một lần rồi terminal dùng lại. Thiếu Termux thì cài từ F-Droid.'**
+  String get toolchainNote;
+
+  /// Toast after a toolchain install succeeded.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đã cài {tool}'**
+  String toolchainInstalled(String tool);
+
+  /// Toast when a toolchain install fails.
+  ///
+  /// In zh, this message translates to:
+  /// **'Cài thất bại — xem log trong cửa sổ kết quả.'**
+  String get toolchainInstallFailed;
+
+  /// Shown when installing a toolchain needs Termux.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chưa có Termux — cài Termux từ F-Droid trước.'**
+  String get toolchainNoTermux;
 }
 
 class _AppLocalizationsDelegate

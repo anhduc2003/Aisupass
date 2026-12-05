@@ -2095,5 +2095,17 @@
   "binaryLabTextSave": "Lưu text",
   "binaryLabEditor": "Nội dung text (.lua)",
   "binaryLabNeedPath": "Nhập đường dẫn tệp trước.",
-  "binaryLabDisasm": "Disassemble"
+  "binaryLabDisasm": "Disassemble",
+  "toolchainTitle": "Toolchain Java/C++/Rust",
+  "toolchainEntrySubtitle": "Xem và cài công cụ build cho terminal",
+  "toolchainRefresh": "Làm mới",
+  "toolchainJava": "Java",
+  "toolchainCpp": "C / C++",
+  "toolchainRust": "Rust",
+  "toolchainMissing": "thiếu",
+  "toolchainInstall": "Cài qua Termux",
+  "toolchainNote": "App không đóng gói JDK/rustc (hàng trăm MB); cài qua Termux một lần rồi terminal dùng lại. Thiếu Termux thì cài từ F-Droid.",
+  "toolchainInstalled": "Đã cài {tool}",
+  "toolchainInstallFailed": "Cài thất bại — xem log trong cửa sổ kết quả.",
+  "toolchainNoTermux": "Chưa có Termux — cài Termux từ F-Droid trước."
 }
