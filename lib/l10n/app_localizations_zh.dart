@@ -4299,4 +4299,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get binaryLabNeedPath => 'Nhập đường dẫn tệp trước.';
+
+  @override
+  String get binaryLabDisasm => '反汇编';
 }

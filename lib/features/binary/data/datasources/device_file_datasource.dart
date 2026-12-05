@@ -140,6 +140,52 @@ class DeviceFileDatasource {
         .toList(growable: false);
   }
 
+  /// 在设备上执行 Python 脚本（仅当设备已安装 python3/python）。
+  ///
+  /// 应用不内置 Python：解释器动辄几十 MB，而且这里需要的 ELF 解析、找
+  /// 交叉引用、打补丁都已经有原生实现。设备上装了（Termux 之类）就用它跑，
+  /// 没装就如实说没有，不让模型以为有。
+  Future<Map<String, Object?>> runPython(
+    String code, {
+    int timeoutMs = 300000,
+  }) async {
+    final pigeon.ShellExecResult probe = await _su.run(
+      'command -v python3 2>/dev/null || command -v python 2>/dev/null',
+      timeoutMs: 15000,
+    );
+    final String python = probe.stdout
+        .split('\n')
+        .map((String line) => line.trim())
+        .firstWhere((String line) => line.startsWith('/'), orElse: () => '');
+    if (python.isEmpty || !_safePath.hasMatch(python)) {
+      return <String, Object?>{
+        'available': false,
+        'next': <String>[
+          'No python3/python on the device. Do not ask the user to install it: '
+              'use artifact_probe/elf_*/file_strings/artifact_decode instead, '
+              'they cover the same work without an interpreter.',
+        ],
+      };
+    }
+    final String encoded = base64Encode(utf8.encode(code));
+    final pigeon.ShellExecResult result = await _su.run(
+      "echo '$encoded' | base64 -d | '$python' -",
+      timeoutMs: timeoutMs,
+    );
+    return <String, Object?>{
+      'available': true,
+      'python': python,
+      'exitCode': result.exitCode,
+      'timedOut': result.timedOut,
+      'stdout': result.stdout.length > 20000
+          ? result.stdout.substring(0, 20000)
+          : result.stdout,
+      'stderr': result.stderr.length > 4000
+          ? result.stderr.substring(0, 4000)
+          : result.stderr,
+    };
+  }
+
   /// 目录列表；用于先确认文件在不在。
   Future<String> listDir(String path) async {
     final String safe = checkPath(path);

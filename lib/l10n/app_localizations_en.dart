@@ -4594,4 +4594,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get binaryLabNeedPath => 'Enter a file path first.';
+
+  @override
+  String get binaryLabDisasm => 'Disassemble';
 }

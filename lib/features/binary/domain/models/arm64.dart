@@ -162,3 +162,198 @@ int? nearestFunctionStart(List<int> starts, int address) {
   }
   return best;
 }
+
+/// AArch64 反汇编（常用指令子集）。
+///
+/// 只覆盖「看函数体、确认 patch 点」需要的指令；不认识的一律按
+/// `.word 0x…` 原样保留，明确标出没有解码，不假装看懂了。
+String disassembleWord(int address, int word) {
+  final String hex =
+      '0x${word.toUnsigned(32).toRadixString(16).padLeft(8, '0')}';
+
+  if (word == 0xd503201f) return 'nop';
+  if (word == 0xd65f03c0) return 'ret';
+
+  // ret xn
+  if (word & 0xfffffc1f == 0xd65f0000) return 'ret ${_x((word >> 5) & 0x1f)}';
+  // br / blr xn
+  if (word & 0xfffffc1f == 0xd61f0000) return 'br ${_x((word >> 5) & 0x1f)}';
+  if (word & 0xfffffc1f == 0xd63f0000) return 'blr ${_x((word >> 5) & 0x1f)}';
+
+  // b / bl
+  final int? link = decodeBranchLink(address, word);
+  if (link != null) return 'bl 0x${link.toRadixString(16)}';
+  if (word & 0xfc000000 == 0x14000000) {
+    int imm = word & 0x03ffffff;
+    if (imm & 0x02000000 != 0) imm -= 0x04000000;
+    return 'b 0x${(address + (imm << 2)).toRadixString(16)}';
+  }
+  // b.cond
+  if (word & 0xff000010 == 0x54000000) {
+    int imm = (word >> 5) & 0x7ffff;
+    if (imm & 0x40000 != 0) imm -= 0x80000;
+    return 'b.${_cond((word & 0xf))} 0x${(address + (imm << 2)).toRadixString(16)}';
+  }
+  // cbz / cbnz
+  if (word & 0x7e000000 == 0x34000000) {
+    final bool is64 = (word >> 31) & 1 == 1;
+    final bool nonzero = (word >> 24) & 1 == 1;
+    int imm = (word >> 5) & 0x7ffff;
+    if (imm & 0x40000 != 0) imm -= 0x80000;
+    final int rt = word & 0x1f;
+    return '${nonzero ? 'cbnz' : 'cbz'} ${is64 ? _x(rt) : _w(rt)}, '
+        '0x${(address + (imm << 2)).toRadixString(16)}';
+  }
+
+  // adr / adrp
+  final Arm64Ref? adrp = decodeAdrp(address, word);
+  if (adrp != null) {
+    return 'adrp ${_x(word & 0x1f)}, 0x${adrp.page.toRadixString(16)}';
+  }
+  if (word & 0x9f000000 == 0x10000000) {
+    int imm = (((word >> 5) & 0x7ffff) << 2) | ((word >> 29) & 0x3);
+    if (imm & 0x100000 != 0) imm -= 0x200000;
+    return 'adr ${_x(word & 0x1f)}, 0x${(address + imm).toRadixString(16)}';
+  }
+
+  // add/sub immediate
+  if (word & 0x1f000000 == 0x11000000) {
+    final bool is64 = (word >> 31) & 1 == 1;
+    final bool sub = (word >> 30) & 1 == 1;
+    final bool setFlags = (word >> 29) & 1 == 1;
+    final int rd = word & 0x1f;
+    final int rn = (word >> 5) & 0x1f;
+    final int imm = (word >> 10) & 0xfff;
+    final int shift = (word >> 22) & 0x3;
+    final String name = setFlags
+        ? (sub ? 'cmp' : 'cmn')
+        : (sub ? 'sub' : 'add');
+    if (setFlags) {
+      return '$name ${_sp(is64, rn)}, #${imm << (shift == 1 ? 12 : 0)}';
+    }
+    return '$name ${_sp(is64, rd)}, ${_sp(is64, rn)}, '
+        '#${imm << (shift == 1 ? 12 : 0)}';
+  }
+
+  // movz / movn / movk
+  if (word & 0x7f800000 == 0x52800000) return _movWide(word, 'movz');
+  if (word & 0x7f800000 == 0x12800000) return _movWide(word, 'movn');
+  if (word & 0x7f800000 == 0x72800000) return _movWide(word, 'movk');
+
+  // mov (register) = orr rd, xzr, rm
+  if (word & 0x7fe0ffe0 == 0x2a0003e0) {
+    final bool is64 = (word >> 31) & 1 == 1;
+    final int rd = word & 0x1f;
+    final int rm = (word >> 16) & 0x1f;
+    return 'mov ${is64 ? _x(rd) : _w(rd)}, ${is64 ? _x(rm) : _w(rm)}';
+  }
+
+  // ldr/str unsigned offset
+  if (word & 0x3b000000 == 0x39000000) {
+    final int size = (word >> 30) & 0x3;
+    final int opc = (word >> 22) & 0x3;
+    final bool load = opc != 0;
+    final int rt = word & 0x1f;
+    final int rn = (word >> 5) & 0x1f;
+    final int imm = (word >> 10) & 0xfff;
+    final int scale = size;
+    final String suffix = switch (size) {
+      0 => 'b',
+      1 => 'h',
+      _ => '',
+    };
+    final String data = size == 3 ? _x(rt) : _w(rt);
+    final String base = rn == 31 ? 'sp' : _x(rn);
+    return '${load ? 'ldr' : 'str'}$suffix $data, [$base, #${imm << scale}]';
+  }
+
+  // ldp/stp (pre/post/offset)
+  if (word & 0x3a000000 == 0x28000000) {
+    final int opc = (word >> 30) & 0x3;
+    final bool load = (opc & 0x1) == 1;
+    final bool is64 = (opc & 0x2) != 0;
+    final int rt = word & 0x1f;
+    final int rn = (word >> 5) & 0x1f;
+    final int rt2 = (word >> 10) & 0x1f;
+    int imm = (word >> 15) & 0x7f;
+    if (imm & 0x40 != 0) imm -= 0x80;
+    final int mode = (word >> 23) & 0x3;
+    final int delta = imm * (is64 ? 8 : 4);
+    final String regs =
+        '${is64 ? _x(rt) : _w(rt)}, ${is64 ? _x(rt2) : _w(rt2)}';
+    final String base = rn == 31 ? 'sp' : _x(rn);
+    final String addr = switch (mode) {
+      1 => '[$base], #$delta',
+      3 => '[$base, #$delta]!',
+      _ => '[$base, #$delta]',
+    };
+    return '${load ? 'ldp' : 'stp'} $regs, $addr';
+  }
+
+  // csel
+  if (word & 0x1fe00000 == 0x1a800000) {
+    final bool is64 = (word >> 31) & 1 == 1;
+    final int rd = word & 0x1f;
+    final int rn = (word >> 5) & 0x1f;
+    final int rm = (word >> 16) & 0x1f;
+    final String r = is64 ? _x(rd) : _w(rd);
+    final String a = is64 ? _x(rn) : _w(rn);
+    final String b = is64 ? _x(rm) : _w(rm);
+    return 'csel $r, $a, $b, ${_cond((word >> 12) & 0xf)}';
+  }
+
+  // madd / msub
+  if (word & 0x1f000000 == 0x1b000000) {
+    final bool is64 = (word >> 31) & 1 == 1;
+    final bool sub = (word >> 15) & 1 == 1;
+    final int rd = word & 0x1f;
+    final int rn = (word >> 5) & 0x1f;
+    final int rm = (word >> 16) & 0x1f;
+    final int ra = (word >> 10) & 0x1f;
+    final String r = is64 ? _x(rd) : _w(rd);
+    final String a = is64 ? _x(rn) : _w(rn);
+    final String b = is64 ? _x(rm) : _w(rm);
+    final String acc = is64 ? _x(ra) : _w(ra);
+    return '${sub ? 'msub' : 'madd'} $r, $a, $b, $acc';
+  }
+
+  return '.word $hex';
+}
+
+String _movWide(int word, String mnemonic) {
+  final bool is64 = (word >> 31) & 1 == 1;
+  final int rd = word & 0x1f;
+  final int imm16 = (word >> 5) & 0xffff;
+  final int shift = ((word >> 21) & 0x3) * 16;
+  final String reg = is64 ? _x(rd) : _w(rd);
+  if (shift == 0) return '$mnemonic $reg, #$imm16';
+  return '$mnemonic $reg, #$imm16, lsl #$shift';
+}
+
+String _cond(int cond) => const <String>[
+  'eq',
+  'ne',
+  'cs',
+  'cc',
+  'mi',
+  'pl',
+  'vs',
+  'vc',
+  'hi',
+  'ls',
+  'ge',
+  'lt',
+  'gt',
+  'le',
+  'al',
+  'nv',
+][cond & 0xf];
+
+String _x(int reg) => reg == 31 ? 'xzr' : 'x$reg';
+
+String _w(int reg) => reg == 31 ? 'wzr' : 'w$reg';
+
+String _sp(bool is64, int reg) {
+  if (reg == 31) return is64 ? 'sp' : 'wsp';
+  return is64 ? 'x$reg' : 'w$reg';
+}

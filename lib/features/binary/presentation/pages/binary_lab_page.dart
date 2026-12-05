@@ -112,6 +112,23 @@ class BinaryLabPage extends HookConsumerWidget {
                             () async => pretty(
                               await ref
                                   .read(artifactAnalyzerProvider)
+                                  .disassemble(
+                                    path.text.trim(),
+                                    offset: int.tryParse(offset.text) ?? 0,
+                                    count:
+                                        (int.tryParse(length.text) ?? 256) ~/ 4,
+                                  ),
+                            ),
+                          ),
+                    child: Text(l10n.binaryLabDisasm),
+                  ),
+                  OutlinedButton(
+                    onPressed: busy.value
+                        ? null
+                        : () => run(
+                            () async => pretty(
+                              await ref
+                                  .read(artifactAnalyzerProvider)
                                   .hexRead(
                                     path.text.trim(),
                                     offset: int.tryParse(offset.text) ?? 0,

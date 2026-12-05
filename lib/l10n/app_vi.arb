@@ -2094,5 +2094,6 @@
   "binaryLabTextLoad": "Đọc text",
   "binaryLabTextSave": "Lưu text",
   "binaryLabEditor": "Nội dung text (.lua)",
-  "binaryLabNeedPath": "Nhập đường dẫn tệp trước."
+  "binaryLabNeedPath": "Nhập đường dẫn tệp trước.",
+  "binaryLabDisasm": "Disassemble"
 }

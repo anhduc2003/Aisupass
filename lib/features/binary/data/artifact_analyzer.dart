@@ -593,6 +593,132 @@ class ArtifactAnalyzer {
     };
   }
 
+  /// 反汇编一段代码：按文件偏移读 4 字节指令，地址用 program header 换算。
+  Future<Map<String, Object?>> disassemble(
+    String path, {
+    int offset = 0,
+    int count = 60,
+  }) async {
+    final int safeCount = count.clamp(1, 2000);
+    final Uint8List? bytes = await files.readRange(path, offset, safeCount * 4);
+    if (bytes == null) {
+      return <String, Object?>{'path': path, 'error': 'read failed'};
+    }
+    final _ElfView? view = await _readElf(path);
+    int address = offset;
+    if (view != null) {
+      final int? vaddr = fileOffsetToVaddr(view.programs, offset);
+      if (vaddr != null) address = vaddr;
+    }
+    final List<String> lines = <String>[];
+    final int words = bytes.length ~/ 4;
+    for (int i = 0; i < words; i++) {
+      final int word = readWord(bytes, i * 4);
+      final int at = address + i * 4;
+      lines.add(
+        '0x${at.toRadixString(16).padLeft(8, '0')}: '
+        '${word.toUnsigned(32).toRadixString(16).padLeft(8, '0')}  '
+        '${disassembleWord(at, word)}',
+      );
+    }
+    return <String, Object?>{
+      'path': path,
+      'offset': offset,
+      'address': '0x${address.toRadixString(16)}',
+      'words': words,
+      'lines': lines,
+      'next': <String>[
+        'Unknown .word lines mean the instruction is outside the decoder '
+            'subset; read raw bytes with binary_hex_read before patching.',
+      ],
+    };
+  }
+
+  /// 重定位表摘要：动态导入（JUMP_SLOT/GLOB_DAT）常常直接暴露库在用什么。
+  Future<Map<String, Object?>> relocations(String path) async {
+    final _ElfView? view = await _readElf(path);
+    if (view == null) return <String, Object?>{'path': path, 'elf': false};
+    final List<Map<String, Object?>> imports = <Map<String, Object?>>[];
+    int total = 0;
+    for (final ElfSection section in view.sections.where(
+      (ElfSection s) => s.type == 4, // SHT_RELA
+    )) {
+      final Uint8List? table = await files.readRange(
+        path,
+        section.offset,
+        min(section.size, 8 * 1024 * 1024),
+      );
+      if (table == null || section.link >= view.sections.length) continue;
+      final ElfSection symbols = view.sections[section.link];
+      final Uint8List? symtab = await files.readRange(
+        path,
+        symbols.offset,
+        min(symbols.size, 8 * 1024 * 1024),
+      );
+      final ElfSection? strtabSection = symbols.link < view.sections.length
+          ? view.sections[symbols.link]
+          : null;
+      final Uint8List? strtab = strtabSection == null
+          ? null
+          : await files.readRange(
+              path,
+              strtabSection.offset,
+              min(strtabSection.size, 8 * 1024 * 1024),
+            );
+      if (symtab == null || strtab == null) continue;
+      final List<ElfSymbol> symbolsList = parseSymbols(
+        symtab,
+        strtab,
+        is64: view.header.is64,
+        littleEndian: view.header.littleEndian,
+        limit: 20000,
+      );
+      final int entrySize = view.header.is64 ? 24 : 12;
+      for (int base = 0; base + entrySize <= table.length; base += entrySize) {
+        total++;
+        final int rOffset = view.header.is64
+            ? ByteData.sublistView(table).getUint64(
+                base,
+                view.header.littleEndian ? Endian.little : Endian.big,
+              )
+            : ByteData.sublistView(table).getUint32(
+                base,
+                view.header.littleEndian ? Endian.little : Endian.big,
+              );
+        final int rInfo = view.header.is64
+            ? ByteData.sublistView(table).getUint64(
+                base + 8,
+                view.header.littleEndian ? Endian.little : Endian.big,
+              )
+            : ByteData.sublistView(table).getUint32(
+                base + 4,
+                view.header.littleEndian ? Endian.little : Endian.big,
+              );
+        final int symIndex = view.header.is64 ? (rInfo >> 32) : (rInfo >> 8);
+        final int type = view.header.is64
+            ? (rInfo & 0xffffffff)
+            : (rInfo & 0xff);
+        if (symIndex <= 0 || symIndex >= symbolsList.length) continue;
+        if (type != 1025 && type != 1026) continue; // JUMP_SLOT / GLOB_DAT
+        imports.add(<String, Object?>{
+          'name': symbolsList[symIndex].name,
+          'type': type == 1025 ? 'jump_slot' : 'glob_dat',
+          'where': '0x${rOffset.toRadixString(16)}',
+        });
+        if (imports.length >= 500) break;
+      }
+    }
+    return <String, Object?>{
+      'path': path,
+      'relocations': total,
+      'imports': imports,
+      'next': <String>[
+        'Imports expose the runtime API this library uses (ptrace, fork, '
+            'stat, open…). Use them to explain behaviour instead of guessing.',
+      ],
+    };
+  }
+
   static ElfSection? _textSection(List<ElfSection> sections) {
     for (final ElfSection section in sections) {
       if (section.name == '.text') return section;

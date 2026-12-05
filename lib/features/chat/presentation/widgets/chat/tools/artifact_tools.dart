@@ -174,6 +174,88 @@ List<ChatToolDefinition> artifactTools(Ref ref) => <ChatToolDefinition>[
     },
   ),
   ChatToolDefinition(
+    name: 'arm64_disassemble',
+    description:
+        'Disassemble up to 2000 AArch64 instructions at a file offset (address '
+        'is mapped through PT_LOAD). Use it to confirm exactly which '
+        'instruction you are about to patch. Lines printed as `.word 0x…` are '
+        'outside the decoder subset — read raw bytes before touching them.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the ELF file.'),
+        'offset': intProperty(
+          description: 'File offset to start at (from elf_sections/xrefs).',
+        ),
+        'count': intProperty(
+          description: 'Instructions to decode. Defaults to 60.',
+          minimum: 1,
+          maximum: 2000,
+        ),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.disassemble(
+          requireString(arguments, 'path'),
+          offset: intArg(arguments, 'offset', fallback: 0) ?? 0,
+          count: intArg(arguments, 'count', fallback: 60) ?? 60,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'elf_relocations',
+    description:
+        'Summarise RELA relocations and list dynamic imports (JUMP_SLOT / '
+        'GLOB_DAT). Imports show which runtime APIs a stripped library uses '
+        '(ptrace, fork, open, stat…), which explains detection behaviour '
+        'without symbols.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path of the ELF file.'),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.relocations(requireString(arguments, 'path')),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'device_python',
+    description:
+        'Run a Python 3 script on the device, only if python3/python is '
+        'installed there (Termux). The app does not bundle Python: when it is '
+        'missing the result says so — then use the built-in artifact tools '
+        'instead of asking the user to install anything.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'code': stringProperty(
+          description: 'Python source to run; stdin is the script.',
+        ),
+        'timeoutMs': intProperty(
+          description: 'Timeout in milliseconds. Defaults to 300000.',
+          minimum: 1000,
+          maximum: 600000,
+        ),
+      },
+      required: <String>['code'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.files.runPython(
+          requireString(arguments, 'code'),
+          timeoutMs: intArg(arguments, 'timeoutMs', fallback: 300000) ?? 300000,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
     name: 'file_strings',
     description:
         'Scan printable strings inside a device file as root (tr|grep on the '

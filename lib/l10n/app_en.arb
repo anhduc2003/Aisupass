@@ -2336,5 +2336,6 @@
   "binaryLabTextLoad": "Load text",
   "binaryLabTextSave": "Save text",
   "binaryLabEditor": "Text content (.lua)",
-  "binaryLabNeedPath": "Enter a file path first."
+  "binaryLabNeedPath": "Enter a file path first.",
+  "binaryLabDisasm": "Disassemble"
 }

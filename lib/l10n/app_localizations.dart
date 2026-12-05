@@ -7953,6 +7953,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Nhập đường dẫn tệp trước.'**
   String get binaryLabNeedPath;
+
+  /// Button that disassembles the file at the given offset.
+  ///
+  /// In zh, this message translates to:
+  /// **'反汇编'**
+  String get binaryLabDisasm;
 }
 
 class _AppLocalizationsDelegate

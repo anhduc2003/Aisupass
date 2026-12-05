@@ -99,6 +99,30 @@ void main() {
     });
   });
 
+  group('disassembly', () {
+    test('renders common instructions', () {
+      expect(disassembleWord(0x1000, 0xd503201f), 'nop');
+      expect(disassembleWord(0x1000, 0xd65f03c0), 'ret');
+      expect(disassembleWord(0x1000, 0xa9bf7bfd), 'stp x29, x30, [sp, #-16]!');
+      expect(disassembleWord(0x1000, 0xd10043ff), 'sub sp, sp, #16');
+      expect(disassembleWord(0x1000, 0x910003fd), startsWith('add x29, sp'));
+      expect(disassembleWord(0x1000, 0xf9001020), 'str x0, [x1, #32]');
+      expect(disassembleWord(0x1000, 0xb9401020), 'ldr w0, [x1, #16]');
+      expect(disassembleWord(0x1000, 0xd2800020), 'movz x0, #1');
+    });
+
+    test('resolves branch targets and leaves unknown words visible', () {
+      const int at = 0x2000;
+      expect(disassembleWord(at, encodeBl(at, 0x3000)), 'bl 0x3000');
+      expect(disassembleWord(at, 0x0), '.word 0x00000000');
+    });
+
+    test('decodes adrp targets', () {
+      final int word = encodeAdrp(0x1000, 0x4000, 0);
+      expect(disassembleWord(0x1000, word), 'adrp x0, 0x4000');
+    });
+  });
+
   group('program headers', () {
     test('maps file offsets to virtual addresses on a real ELF', () async {
       final File file = File('/bin/ls');

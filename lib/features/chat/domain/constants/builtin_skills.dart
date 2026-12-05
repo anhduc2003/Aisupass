@@ -116,6 +116,7 @@ Quy trình bắt buộc:
 1. artifact_probe(path) trước tiên — không đoán theo đuôi file hay tên thư viện.
 2. File ELF: elf_sections lấy offset; elf_symbols(filter) tìm hàm cần quan tâm; file_strings cùng từ khoá để đọc literal quanh hàm đó.
    Lib bị strip (không symbol): dùng elf_string_xrefs(needle) để tìm đúng chuỗi và lấy offset code + offset hàm chứa nó; nếu không có xref thì arm64_functions để xem hàm được gọi nhiều nhất.
+   Cần xem thân hàm: arm64_disassemble(offset, count) — chỉ rõ dòng nào là `.word` (ngoài tập lệnh đã giải mã) và đọc byte thô trước khi kết luận. elf_relocations cho biết lib dùng API runtime nào (ptrace, fork, open…).
 3. File Lua: nếu là source thì text_read để đọc, text_write để sửa (luôn giữ backup). Nếu là bytecode thì file_strings đọc hằng số; muốn ra source phải nói rõ cần decompiler, không bịa code.
 4. Entropy > 7.5 hoặc magic trống: file_strings với "xxtea|decrypt|aes|cipher|key" trên .so liên quan để tìm thuật toán/khoá, rồi artifact_decode với đúng scheme + key (key hex thì để dạng 0x…, text thì thêm tiền tố text:).
 5. Sửa byte: binary_patch(offset, bytes) — đọc lại bằng binary_hex_read trước khi vá, nêu rõ offset và file backup sau khi xong. Vô hiệu một lệnh bằng NOP (1f 20 03 d5) chỉ sau khi đã xác nhận đúng offset.
@@ -123,6 +124,7 @@ Quy trình bắt buộc:
 Kỷ luật:
 - Mỗi hướng chỉ thử tối đa hai lần; hết thì báo đã thử gì và cần gì thêm.
 - Không lặp logcat/ps khi câu hỏi là về nội dung file.
+- device_python chỉ dùng khi máy thật sự có python; không có thì dùng các tool sẵn có, không yêu cầu người dùng cài thêm.
 - Không khẳng định hành vi runtime nếu chưa chạy app; chỉ nói điều file chứng minh được.
 ''',
   ),

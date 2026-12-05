@@ -5486,5 +5486,9 @@
   "binaryLabNeedPath": "Nhập đường dẫn tệp trước.",
   "@binaryLabNeedPath": {
     "description": "Shown when an action runs without a file path."
+  },
+  "binaryLabDisasm": "反汇编",
+  "@binaryLabDisasm": {
+    "description": "Button that disassembles the file at the given offset."
   }
 }

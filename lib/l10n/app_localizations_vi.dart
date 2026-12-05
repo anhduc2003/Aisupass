@@ -4611,4 +4611,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get binaryLabNeedPath => 'Nhập đường dẫn tệp trước.';
+
+  @override
+  String get binaryLabDisasm => 'Disassemble';
 }
