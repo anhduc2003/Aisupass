@@ -719,6 +719,82 @@ class ArtifactAnalyzer {
     };
   }
 
+  /// 设备上可用的外部工具（radare2/gdb/lldb/clang/apktool/luac/nsenter/lsof…）。
+  Future<Map<String, Object?>> toolchains() async {
+    final Map<String, String> tools = await files.probeTools();
+    return <String, Object?>{
+      'tools': tools.map(
+        (String tool, String path) =>
+            MapEntry<String, bool>(tool, path.isNotEmpty),
+      ),
+      'paths': tools,
+      'bundledInApp': <String>[
+        'artifact_probe',
+        'elf_sections',
+        'elf_symbols',
+        'elf_relocations',
+        'elf_string_xrefs',
+        'arm64_functions',
+        'arm64_disassemble',
+        'arm64_assemble',
+        'file_strings',
+        'binary_hex_read',
+        'binary_patch',
+        'artifact_decode',
+        'device_lsof',
+        'device_mounts',
+        'device_python',
+      ],
+    };
+  }
+
+  Future<Map<String, Object?>> runTool(
+    String tool,
+    List<String> arguments, {
+    int timeoutMs = 120000,
+  }) => files.runTool(tool, arguments, timeoutMs: timeoutMs);
+
+  Future<Map<String, Object?>> openBy(String path) => files.openBy(path);
+
+  Future<Map<String, Object?>> mounts(String path) => files.mounts(path);
+
+  /// 汇编一段补丁代码；逐行给出结果，写不出的行保留错误而不是猜字节。
+  Map<String, Object?> assemble(int address, List<String> lines) {
+    final List<Map<String, Object?>> results = <Map<String, Object?>>[];
+    final List<int> bytes = <int>[];
+    int at = address;
+    for (final String line in lines) {
+      try {
+        final int word = assembleAarch64(at, line);
+        bytes.addAll(<int>[
+          word & 0xff,
+          (word >> 8) & 0xff,
+          (word >> 16) & 0xff,
+          (word >> 24) & 0xff,
+        ]);
+        results.add(<String, Object?>{
+          'line': line,
+          'address': '0x${at.toRadixString(16)}',
+          'word': '0x${word.toUnsigned(32).toRadixString(16).padLeft(8, '0')}',
+        });
+        at += 4;
+      } catch (error) {
+        results.add(<String, Object?>{'line': line, 'error': '$error'});
+      }
+    }
+    return <String, Object?>{
+      'address': '0x${address.toRadixString(16)}',
+      'bytes': bytes
+          .map((int b) => b.toRadixString(16).padLeft(2, '0'))
+          .join(' '),
+      'lines': results,
+      'next': <String>[
+        'Feed `bytes` to binary_patch at the same file offset; verify with '
+            'arm64_disassemble after the read-back.',
+      ],
+    };
+  }
+
   static ElfSection? _textSection(List<ElfSection> sections) {
     for (final ElfSection section in sections) {
       if (section.name == '.text') return section;

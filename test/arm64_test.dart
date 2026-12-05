@@ -123,6 +123,29 @@ void main() {
     });
   });
 
+  group('assembler', () {
+    test('builds the bytes for common patch instructions', () {
+      expect(assembleAarch64(0, 'nop'), 0xd503201f);
+      expect(assembleAarch64(0, 'ret'), 0xd65f03c0);
+      expect(assembleAarch64(0, 'movz x0, #1'), 0xd2800020);
+      expect(assembleAarch64(0, 'add x0, x1, #0x10'), 0x91004020);
+      expect(assembleAarch64(0, 'ldr x0, [x1, #32]'), 0xf9401020);
+      expect(assembleAarch64(0, 'b 0x100'), 0x14000040);
+    });
+
+    test('round-trips through the disassembler', () {
+      for (final String line in <String>['nop', 'ret', 'movz x0, #1']) {
+        final int word = assembleAarch64(0, line);
+        expect(disassembleWord(0, word), line);
+      }
+    });
+
+    test('rejects unsupported input instead of guessing', () {
+      expect(() => assembleAarch64(0, 'frobnicate x0'), throwsFormatException);
+      expect(() => assembleAarch64(0, 'movz x99, #1'), throwsFormatException);
+    });
+  });
+
   group('program headers', () {
     test('maps file offsets to virtual addresses on a real ELF', () async {
       final File file = File('/bin/ls');

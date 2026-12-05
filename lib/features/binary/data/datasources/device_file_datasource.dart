@@ -140,6 +140,164 @@ class DeviceFileDatasource {
         .toList(growable: false);
   }
 
+  /// 允许外部工具运行的白名单：命令名 → 探测用候选路径/命令名。
+  ///
+  /// 应用不打包这些二进制（每个都几十 MB 起），设备（Termux/ROM 自带）装了
+  /// 就能用；没装就如实报告，不让模型以为有。
+  static const Map<String, List<String>> externalTools = <String, List<String>>{
+    'radare2': <String>['r2', 'radare2'],
+    'gdb': <String>['gdb'],
+    'lldb': <String>['lldb'],
+    'clang': <String>['clang'],
+    'gcc': <String>['gcc'],
+    'nasm': <String>['nasm'],
+    'nm': <String>['nm', 'llvm-nm'],
+    'objdump': <String>['objdump', 'llvm-objdump'],
+    'readelf': <String>['readelf', 'llvm-readelf'],
+    'hexdump': <String>['hexdump', 'xxd'],
+    'apktool': <String>['apktool'],
+    'baksmali': <String>['baksmali'],
+    'smali': <String>['smali'],
+    'luac': <String>['luac', 'luac5.1', 'luac5.3', 'luac5.4'],
+    'unluac': <String>['unluac'],
+    'nsenter': <String>['nsenter'],
+    'lsof': <String>['lsof'],
+    'mountpoint': <String>['mountpoint'],
+    'busybox': <String>['busybox'],
+  };
+
+  /// 探测设备上装了哪些外部工具；返回 工具名 → 路径（空串表示没有）。
+  Future<Map<String, String>> probeTools() async {
+    final List<String> names = externalTools.keys.toList(growable: false);
+    final StringBuffer script = StringBuffer();
+    for (final String name in names) {
+      final List<String> candidates = externalTools[name]!;
+      script.write('echo "::$name"');
+      for (final String candidate in candidates) {
+        script.write('; command -v $candidate 2>/dev/null | head -n 1');
+      }
+    }
+    final pigeon.ShellExecResult result = await _su.run(
+      script.toString(),
+      timeoutMs: 60000,
+    );
+    final Map<String, String> found = <String, String>{};
+    String current = '';
+    for (final String line in result.stdout.split('\n')) {
+      final String text = line.trim();
+      if (text.startsWith('::')) {
+        current = text.substring(2);
+        if (current.isNotEmpty) found[current] = '';
+      } else if (text.startsWith('/') && current.isNotEmpty) {
+        found[current] = text;
+      }
+    }
+    return found;
+  }
+
+  /// 运行一个白名单内的外部工具；参数经 base64 传入，避免被 shell 解释。
+  Future<Map<String, Object?>> runTool(
+    String tool,
+    List<String> arguments, {
+    int timeoutMs = 120000,
+  }) async {
+    final List<String>? candidates = externalTools[tool];
+    if (candidates == null) {
+      return <String, Object?>{
+        'tool': tool,
+        'available': false,
+        'error': 'not in the allowed tool list',
+      };
+    }
+    final Map<String, String> probe = await probeTools();
+    final String path = probe[tool] ?? '';
+    if (path.isEmpty) {
+      return <String, Object?>{
+        'tool': tool,
+        'available': false,
+        'next': <String>[
+          'The device does not have $tool. Do not ask the user to install it: '
+              'use the built-in artifact_*/elf_*/arm64_* tools, which cover '
+              'inspection, xrefs, disassembly and patching.',
+        ],
+      };
+    }
+    final String quoted = arguments
+        .map((String arg) => _singleQuote(arg))
+        .join(' ');
+    final pigeon.ShellExecResult result = await _su.run(
+      "'$path' $quoted",
+      timeoutMs: timeoutMs,
+    );
+    return <String, Object?>{
+      'tool': tool,
+      'path': path,
+      'available': true,
+      'exitCode': result.exitCode,
+      'timedOut': result.timedOut,
+      'stdout': result.stdout.length > 20000
+          ? result.stdout.substring(0, 20000)
+          : result.stdout,
+      'stderr': result.stderr.length > 4000
+          ? result.stderr.substring(0, 4000)
+          : result.stderr,
+    };
+  }
+
+  /// 哪些进程打开了 [path]：/proc/*/fd 扫描，不依赖 lsof。
+  Future<Map<String, Object?>> openBy(String path) async {
+    final String safe = checkPath(path);
+    final pigeon.ShellExecResult result = await _su.run(
+      'for p in /proc/[0-9]*; do '
+      '  pid=\${p#/proc/}; '
+      '  for f in \$p/fd/*; do '
+      '    t=\$(readlink "\$f" 2>/dev/null) || continue; '
+      '    [ "\$t" = "$safe" ] && echo "\$pid \$f"; '
+      '  done; '
+      'done',
+      timeoutMs: 120000,
+    );
+    final List<Map<String, String>> rows = <Map<String, String>>[];
+    for (final String line in result.stdout.split('\n')) {
+      final List<String> parts = line.trim().split(' ');
+      if (parts.length < 2) continue;
+      rows.add(<String, String>{'pid': parts[0], 'fd': parts[1]});
+      if (rows.length >= 200) break;
+    }
+    return <String, Object?>{'path': safe, 'openBy': rows};
+  }
+
+  /// 与 [path] 相关的挂载（/proc/self/mounts 里前缀匹配）；可判断是否挂载点。
+  Future<Map<String, Object?>> mounts(String path) async {
+    final String safe = checkPath(path);
+    final pigeon.ShellExecResult result = await _su.run(
+      'cat /proc/self/mounts 2>/dev/null',
+      timeoutMs: 30000,
+    );
+    final List<Map<String, String>> matching = <Map<String, String>>[];
+    bool isMountpoint = false;
+    for (final String line in result.stdout.split('\n')) {
+      final List<String> parts = line.split(' ');
+      if (parts.length < 4) continue;
+      final String mountPoint = parts[1];
+      if (mountPoint == safe) isMountpoint = true;
+      if (mountPoint.startsWith(safe) || safe.startsWith(mountPoint)) {
+        matching.add(<String, String>{
+          'device': parts[0],
+          'mountPoint': mountPoint,
+          'type': parts[2],
+          'options': parts[3],
+        });
+      }
+      if (matching.length >= 100) break;
+    }
+    return <String, Object?>{
+      'path': safe,
+      'isMountpoint': isMountpoint,
+      'mounts': matching,
+    };
+  }
+
   /// 在设备上执行 Python 脚本（仅当设备已安装 python3/python）。
   ///
   /// 应用不内置 Python：解释器动辄几十 MB，而且这里需要的 ELF 解析、找
@@ -195,6 +353,10 @@ class DeviceFileDatasource {
     );
     return result.stdout.trim();
   }
+
+  /// 单引号包裹一个参数：内部单引号按 shell 规则断开再拼回。
+  static String _singleQuote(String value) =>
+      "'${value.replaceAll("'", "'\\''")}'";
 
   static Uint8List? _decodeBase64(String text) {
     final String cleaned = text.replaceAll(RegExp(r'\s'), '');

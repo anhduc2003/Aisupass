@@ -357,3 +357,133 @@ String _sp(bool is64, int reg) {
   if (reg == 31) return is64 ? 'sp' : 'wsp';
   return is64 ? 'x$reg' : 'w$reg';
 }
+
+/// 汇编一小段 ARM64，生成用于 patch 的机器码。
+///
+/// 只支持几类「打补丁真的会用到」的写法：nop / ret / br / blr / b / bl /
+/// movz / movk / movn / add / sub / cmp / ldr / str。写不出来就抛
+/// [FormatException]，绝不返回猜测的字节。
+int assembleAarch64(int address, String source) {
+  final String text = source.trim().replaceAll(RegExp(r'\s+'), ' ');
+  final List<String> parts = text.split(' ');
+  final String mnemonic = parts.first.toLowerCase();
+
+  switch (mnemonic) {
+    case 'nop':
+      return 0xd503201f;
+    case 'ret':
+      return 0xd65f03c0;
+    case 'br':
+      return 0xd61f0000 | (_parseReg(parts[1]) << 5);
+    case 'blr':
+      return 0xd63f0000 | (_parseReg(parts[1]) << 5);
+    case 'b':
+    case 'bl':
+      final int target = _parseAddress(parts[1]);
+      final int delta = (target - address) >> 2;
+      if (delta < -0x2000000 || delta > 0x1ffffff) {
+        throw FormatException('branch target out of range: ${parts[1]}');
+      }
+      final int opcode = mnemonic == 'bl' ? 0x94000000 : 0x14000000;
+      return opcode | (delta & 0x03ffffff);
+  }
+
+  if (RegExp(r'^(movz|movn|movk)$').hasMatch(mnemonic)) {
+    final List<String> operands = parts
+        .sublist(1)
+        .join(' ')
+        .split(',')
+        .map((String item) => item.trim())
+        .toList(growable: false);
+    final int rd = _parseReg(operands[0]);
+    final int imm = _parseHash(operands[1]);
+    final int shift = operands.length > 2 && operands[2].contains('lsl')
+        ? _parseHash(operands[2].replaceAll('lsl', ''))
+        : 0;
+    final bool is64 = operands[0].trim().toLowerCase().startsWith('x');
+    final int base = switch (mnemonic) {
+      'movz' => 0x52800000,
+      'movn' => 0x12800000,
+      _ => 0x72800000,
+    };
+    return (is64 ? base | 0x80000000 : base) |
+        ((shift ~/ 16) << 21) |
+        ((imm & 0xffff) << 5) |
+        rd;
+  }
+
+  if (mnemonic == 'add' || mnemonic == 'sub' || mnemonic == 'cmp') {
+    final List<String> ops = parts
+        .sublist(1)
+        .join(' ')
+        .split(',')
+        .map((String item) => item.trim())
+        .toList(growable: false);
+    if (mnemonic == 'cmp') {
+      final int rn = _parseReg(ops[0]);
+      final int imm = _parseHash(ops[1]);
+      return 0xf1000000 | ((imm & 0xfff) << 10) | (rn << 5) | 31;
+    }
+    final int rd = _parseReg(ops[0]);
+    final int rn = _parseReg(ops[1]);
+    final int imm = _parseHash(ops[2]);
+    final int base = mnemonic == 'sub' ? 0xd1000000 : 0x91000000;
+    return base | ((imm & 0xfff) << 10) | (rn << 5) | rd;
+  }
+
+  if (mnemonic == 'ldr' || mnemonic == 'str') {
+    final int spaceIndex = text.indexOf('[');
+    if (spaceIndex < 0) throw FormatException('missing [base]: $source');
+    final List<String> head = text
+        .substring(mnemonic.length, spaceIndex)
+        .split(',')
+        .map((String item) => item.trim())
+        .where((String item) => item.isNotEmpty)
+        .toList(growable: false);
+    final int rt = _parseReg(head.first);
+    final String inside = text.substring(spaceIndex + 1, text.indexOf(']'));
+    final List<String> insideParts = inside
+        .split(',')
+        .map((String item) => item.trim())
+        .where((String item) => item.isNotEmpty)
+        .toList(growable: false);
+    final int rn = _parseReg(insideParts.first);
+    final int imm = insideParts.length > 1 ? _parseHash(insideParts[1]) : 0;
+    final bool is64 = head.first.toLowerCase().startsWith('x');
+    final int scale = is64 ? 3 : 2;
+    final int base =
+        (mnemonic == 'ldr' ? 0xf9400000 : 0xf9000000) | (is64 ? 0 : 0x40000000);
+    return base | ((imm ~/ (1 << scale)) << 10) | (rn << 5) | rt;
+  }
+
+  throw FormatException('unsupported instruction: $source');
+}
+
+int _parseReg(String value) {
+  final String text = value.trim().toLowerCase();
+  if (text == 'xzr' || text == 'wzr') return 31;
+  if (text == 'sp' || text == 'wsp') return 31;
+  final RegExpMatch? match = RegExp(r'^[xw](\d{1,2})$').firstMatch(text);
+  if (match == null) throw FormatException('bad register: $value');
+  final int reg = int.parse(match.group(1)!);
+  if (reg < 0 || reg > 30) throw FormatException('bad register: $value');
+  return reg;
+}
+
+int _parseHash(String value) {
+  final String text = value.trim().replaceAll('#', '');
+  final int? parsed = text.startsWith('0x')
+      ? int.tryParse(text.substring(2), radix: 16)
+      : int.tryParse(text);
+  if (parsed == null) throw FormatException('bad immediate: $value');
+  return parsed;
+}
+
+int _parseAddress(String value) {
+  final String text = value.trim();
+  final int? parsed = text.startsWith('0x')
+      ? int.tryParse(text.substring(2), radix: 16)
+      : int.tryParse(text);
+  if (parsed == null) throw FormatException('bad address: $value');
+  return parsed;
+}

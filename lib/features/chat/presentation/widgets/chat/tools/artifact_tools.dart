@@ -174,6 +174,133 @@ List<ChatToolDefinition> artifactTools(Ref ref) => <ChatToolDefinition>[
     },
   ),
   ChatToolDefinition(
+    name: 'device_toolchains',
+    description:
+        'List which analysis tools exist on the device right now (radare2, '
+        'gdb, lldb, clang, nasm, nm, objdump, readelf, hexdump, apktool, '
+        'baksmali, luac, unluac, nsenter, lsof, mountpoint, busybox, python). '
+        'The app itself ships the artifact_*/elf_*/arm64_* tools; the rest is '
+        'used only when the device has them. Call this before planning work '
+        'that needs an external tool.',
+    parameters: noArgsSchema,
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(await analyzer.toolchains());
+    },
+  ),
+  ChatToolDefinition(
+    name: 'device_tool_run',
+    description:
+        'Run one whitelisted external tool on the device (only when present): '
+        'radare2, gdb, lldb, clang, gcc, nasm, nm, objdump, readelf, hexdump, '
+        'apktool, baksmali, smali, luac, unluac, nsenter, lsof, mountpoint, '
+        'busybox. Arguments are passed as an array (no shell quoting needed). '
+        'If the tool is missing the result says so; then use built-in tools.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'tool': stringProperty(
+          description: 'Tool name from device_toolchains, e.g. "radare2".',
+        ),
+        'args': stringListProperty(
+          description: 'Arguments passed verbatim to the tool.',
+          maxItems: 64,
+        ),
+        'timeoutMs': intProperty(
+          description: 'Timeout in milliseconds. Defaults to 120000.',
+          minimum: 1000,
+          maximum: 600000,
+        ),
+      },
+      required: <String>['tool'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      final List<String> args =
+          (arguments['args'] as List<Object?>? ?? const <Object?>[])
+              .map((Object? item) => '$item')
+              .toList(growable: false);
+      return jsonEncode(
+        await analyzer.runTool(
+          requireString(arguments, 'tool'),
+          args,
+          timeoutMs: intArg(arguments, 'timeoutMs', fallback: 120000) ?? 120000,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'device_lsof',
+    description:
+        'List processes that currently hold a given file open (scans /proc, no '
+        'lsof binary needed). Useful to prove whether a running app has the '
+        'library/script you are about to patch already mapped.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute file path.'),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.openBy(requireString(arguments, 'path')),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'device_mounts',
+    description:
+        'Show mounts related to a path and whether it is a mount point, from '
+        '/proc/self/mounts (no mountpoint binary needed). Answers questions '
+        'about /data/adb, tmpfs, noexec and overlay layouts.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'path': stringProperty(description: 'Absolute path to inspect.'),
+      },
+      required: <String>['path'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      return jsonEncode(
+        await analyzer.mounts(requireString(arguments, 'path')),
+      );
+    },
+  ),
+  ChatToolDefinition(
+    name: 'arm64_assemble',
+    description:
+        'Assemble a few AArch64 instructions into the exact bytes for '
+        'binary_patch (nop, ret, br, blr, b, bl, movz, movn, movk, add, sub, '
+        'cmp, ldr, str). Pass the code address when using b/bl. Unknown '
+        'instructions return an error per line instead of guessed bytes.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'address': intProperty(
+          description: 'Virtual address of the first instruction (for b/bl).',
+        ),
+        'lines': stringListProperty(
+          description: 'One instruction per entry, e.g. "nop".',
+          minItems: 1,
+          maxItems: 64,
+        ),
+      },
+      required: <String>['address', 'lines'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      final List<String> lines =
+          (arguments['lines'] as List<Object?>? ?? const <Object?>[])
+              .map((Object? item) => '$item')
+              .toList(growable: false);
+      return jsonEncode(
+        analyzer.assemble(
+          intArg(arguments, 'address', fallback: 0) ?? 0,
+          lines,
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
     name: 'arm64_disassemble',
     description:
         'Disassemble up to 2000 AArch64 instructions at a file offset (address '
