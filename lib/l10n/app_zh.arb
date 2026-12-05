@@ -5361,5 +5361,13 @@
         "type": "String"
       }
     }
+  },
+  "channelNotReadyHint": "Trang này cần kênh lệnh: bật Gỡ lỗi không dây và ghép nối, hoặc bật dịch vụ Stellar ở trang chủ, rồi quay lại bấm làm mới.",
+  "@channelNotReadyHint": {
+    "description": "Shown on root-only pages when no ADB or Stellar command channel is connected."
+  },
+  "channelOpenHome": "Mở trang chủ",
+  "@channelOpenHome": {
+    "description": "Button that goes back to the home screen where the ADB/Stellar connection lives."
   }
 }

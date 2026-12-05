@@ -7773,6 +7773,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'写入设备失败：{error}'**
   String fridaInstallPushFailed(String error);
+
+  /// Shown on root-only pages when no ADB or Stellar command channel is connected.
+  ///
+  /// In zh, this message translates to:
+  /// **'Trang này cần kênh lệnh: bật Gỡ lỗi không dây và ghép nối, hoặc bật dịch vụ Stellar ở trang chủ, rồi quay lại bấm làm mới.'**
+  String get channelNotReadyHint;
+
+  /// Button that goes back to the home screen where the ADB/Stellar connection lives.
+  ///
+  /// In zh, this message translates to:
+  /// **'Mở trang chủ'**
+  String get channelOpenHome;
 }
 
 class _AppLocalizationsDelegate

@@ -4496,4 +4496,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String fridaInstallPushFailed(String error) {
     return 'Writing to the device failed: $error';
   }
+
+  @override
+  String get channelNotReadyHint =>
+      'This page needs a command channel: turn on wireless debugging and pair, or start the Stellar service on the home screen, then come back and refresh.';
+
+  @override
+  String get channelOpenHome => 'Open home screen';
 }

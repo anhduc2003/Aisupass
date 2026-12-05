@@ -2064,5 +2064,7 @@
   "fridaInstallNotElf": "Tệp tải về không phải binary Frida hợp lệ nên đã dừng cài.",
   "fridaInstallPushTimeout": "Ghi vào thiết bị quá thời gian chờ, tệp có thể chưa trọn vẹn. Thử lại.",
   "fridaInstallDownloadFailed": "Tải thất bại: {error}",
-  "fridaInstallPushFailed": "Ghi vào thiết bị thất bại: {error}"
+  "fridaInstallPushFailed": "Ghi vào thiết bị thất bại: {error}",
+  "channelNotReadyHint": "Trang này cần kênh lệnh: bật Gỡ lỗi không dây và ghép nối, hoặc bật dịch vụ Stellar ở trang chủ, rồi quay lại bấm làm mới.",
+  "channelOpenHome": "Mở trang chủ"
 }

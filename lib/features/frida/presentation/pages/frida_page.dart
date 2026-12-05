@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_channel_not_ready_hint.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -60,6 +61,10 @@ class FridaPage extends HookConsumerWidget {
               children: <Widget>[
                 _ServerCard(status: status),
                 SizedBox(height: 16.h),
+                if (status.failed) ...<Widget>[
+                  AppChannelNotReadyHint(message: l10n.susfsProbeError),
+                  SizedBox(height: 16.h),
+                ],
                 if (!status.failed &&
                     (!status.serverAvailable || !status.canInject)) ...<Widget>[
                   if (!status.serverAvailable)

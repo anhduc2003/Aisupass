@@ -2306,5 +2306,7 @@
   "fridaInstallNotElf": "The download is not a valid Frida binary, so the installation stopped.",
   "fridaInstallPushTimeout": "Timed out writing to the device; the file may be incomplete. Try again.",
   "fridaInstallDownloadFailed": "Download failed: {error}",
-  "fridaInstallPushFailed": "Writing to the device failed: {error}"
+  "fridaInstallPushFailed": "Writing to the device failed: {error}",
+  "channelNotReadyHint": "This page needs a command channel: turn on wireless debugging and pair, or start the Stellar service on the home screen, then come back and refresh.",
+  "channelOpenHome": "Open home screen"
 }

@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_channel_not_ready_hint.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -198,13 +199,15 @@ class _UnavailableCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final ColorScheme scheme = context.colorScheme;
-    final String message = status.failed
-        ? l10n.susfsProbeFailed(
-            status.probeError.isEmpty ? '—' : status.probeError,
-          )
-        : l10n.susfsMissingHint;
+    if (status.failed) {
+      return AppChannelNotReadyHint(
+        message: l10n.susfsProbeFailed(
+          status.probeError.isEmpty ? '—' : status.probeError,
+        ),
+      );
+    }
     return Text(
-      message,
+      l10n.susfsMissingHint,
       style: TextStyle(
         fontSize: 12.5.sp,
         height: 1.55,

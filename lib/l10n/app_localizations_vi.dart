@@ -4514,4 +4514,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String fridaInstallPushFailed(String error) {
     return 'Ghi vào thiết bị thất bại: $error';
   }
+
+  @override
+  String get channelNotReadyHint =>
+      'Trang này cần kênh lệnh: bật Gỡ lỗi không dây và ghép nối, hoặc bật dịch vụ Stellar ở trang chủ, rồi quay lại bấm làm mới.';
+
+  @override
+  String get channelOpenHome => 'Mở trang chủ';
 }
