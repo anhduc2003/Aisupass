@@ -4,6 +4,7 @@ import 'package:Aisupass/features/frida/data/datasources/frida_datasource.dart';
 import 'package:Aisupass/features/frida/data/datasources/frida_install_datasource.dart';
 import 'package:Aisupass/features/frida/domain/models/frida_install.dart';
 import 'package:Aisupass/features/frida/domain/models/frida_status.dart';
+import 'package:Aisupass/features/frida/domain/models/frida_target.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 脚本草稿的存储键：退出应用再回来不用重写。
@@ -71,14 +72,31 @@ class FridaProbe extends AsyncNotifier<FridaStatus> {
   Future<String> runScript({
     required String target,
     required String script,
+    String pid = '',
   }) async {
     final FridaStatus status =
         state.value ?? await ref.read(fridaDatasourceProvider).probe();
     final FridaDataSource datasource = ref.read(fridaDatasourceProvider);
     final String written = await datasource.writeScript(script);
+    // 先从真实进程表里对出 PID：名字对不上时 `-n` 会直接报 Process not
+    // found，而用户要的其实是「hook 这个应用」。
+    String resolvedPid = pid.trim();
+    if (resolvedPid.isEmpty) {
+      try {
+        for (final FridaTarget item in await datasource.targets()) {
+          if (item.name == target.trim() && item.pid.isNotEmpty) {
+            resolvedPid = item.pid;
+            break;
+          }
+        }
+      } catch (_) {
+        // 拿不到进程表就退回按名字注入，让 frida 自己报错。
+      }
+    }
     final String injected = await datasource.inject(
       status: status,
       target: target,
+      pid: resolvedPid,
     );
     await ref
         .read(preferencesStoreProvider)
@@ -87,6 +105,14 @@ class FridaProbe extends AsyncNotifier<FridaStatus> {
   }
 
   Future<String> logs() => ref.read(fridaDatasourceProvider).logs();
+
+  /// 当前可注入的进程列表。
+  Future<List<FridaTarget>> targets() =>
+      ref.read(fridaDatasourceProvider).targets();
+
+  /// 打开目标应用，返回设备上的原文。
+  Future<String> launch(String package) =>
+      ref.read(fridaDatasourceProvider).launch(package);
 }
 
 /// Frida 状态。

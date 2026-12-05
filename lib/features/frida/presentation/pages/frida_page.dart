@@ -5,6 +5,7 @@ import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:Aisupass/features/frida/domain/models/frida_install.dart';
 import 'package:Aisupass/features/frida/domain/models/frida_status.dart';
+import 'package:Aisupass/features/frida/domain/models/frida_target.dart';
 import 'package:Aisupass/features/frida/presentation/providers/frida_provider.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -349,6 +350,8 @@ class _RunCard extends HookConsumerWidget {
     final TextEditingController target = useTextEditingController();
     final ValueNotifier<String> output = useState<String>('');
     final ValueNotifier<bool> busy = useState<bool>(false);
+    // 从进程表里选中的 PID；手改目标名就作废，免得注入到别的进程。
+    final ValueNotifier<String> pid = useState<String>('');
 
     useEffect(() {
       if (draft.hasValue && script.text.isEmpty) {
@@ -356,6 +359,37 @@ class _RunCard extends HookConsumerWidget {
       }
       return null;
     }, <Object?>[draft.value]);
+
+    Future<void> pickTarget() async {
+      final FridaTarget? chosen = await showModalBottomSheet<FridaTarget>(
+        context: context,
+        showDragHandle: true,
+        builder: (BuildContext sheetContext) => const _TargetPickerSheet(),
+      );
+      if (chosen == null || !context.mounted) return;
+      target.text = chosen.name;
+      pid.value = chosen.pid;
+    }
+
+    Future<void> launchTarget() async {
+      if (busy.value) return;
+      final String package = target.text.trim();
+      if (package.isEmpty) {
+        ToastMessage.show(l10n.fridaNeedTarget);
+        return;
+      }
+      busy.value = true;
+      try {
+        final String result = await ref
+            .read(fridaProbeProvider.notifier)
+            .launch(package);
+        if (context.mounted) ToastMessage.success(result);
+      } catch (error) {
+        if (context.mounted) ToastMessage.error('$error');
+      } finally {
+        if (context.mounted) busy.value = false;
+      }
+    }
 
     Future<void> run() async {
       if (busy.value) return;
@@ -377,7 +411,11 @@ class _RunCard extends HookConsumerWidget {
       try {
         final String result = await ref
             .read(fridaProbeProvider.notifier)
-            .runScript(target: target.text, script: script.text);
+            .runScript(
+              target: target.text,
+              script: script.text,
+              pid: pid.value,
+            );
         if (context.mounted) output.value = result;
       } catch (error) {
         if (context.mounted) output.value = '$error';
@@ -404,13 +442,30 @@ class _RunCard extends HookConsumerWidget {
           SizedBox(height: 8.h),
           TextField(
             controller: target,
+            onChanged: (_) => pid.value = '',
             decoration: InputDecoration(
               labelText: l10n.fridaTarget,
               hintText: 'com.example.app',
               isDense: true,
+              suffixIcon: IconButton(
+                onPressed: busy.value ? null : pickTarget,
+                icon: Icon(Icons.apps_rounded, size: 20.sp),
+                tooltip: l10n.fridaPickTarget,
+              ),
             ),
           ),
-          SizedBox(height: 8.h),
+          Row(
+            children: <Widget>[
+              TextButton.icon(
+                onPressed: busy.value ? null : launchTarget,
+                icon: Icon(Icons.play_circle_outline_rounded, size: 18.sp),
+                label: Text(
+                  l10n.fridaLaunchApp,
+                  style: TextStyle(fontSize: 12.sp),
+                ),
+              ),
+            ],
+          ),
           Row(
             children: <Widget>[
               TextButton(
@@ -507,6 +562,81 @@ class _LogCard extends HookConsumerWidget {
         if (logs.value.isNotEmpty)
           _OutputBox(title: l10n.fridaLogs, body: logs.value),
       ],
+    );
+  }
+}
+
+/// 进程选择面板：列出设备上真实运行的应用进程，前台包排最前。
+class _TargetPickerSheet extends HookConsumerWidget {
+  const _TargetPickerSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final AsyncSnapshot<List<FridaTarget>> snapshot = useFuture(
+      useMemoized(() => ref.read(fridaProbeProvider.notifier).targets()),
+    );
+
+    return SafeArea(
+      child: SizedBox(
+        height: 420.h,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
+              child: Text(
+                l10n.fridaTargetsTitle,
+                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700),
+              ),
+            ),
+            if (snapshot.connectionState != ConnectionState.done)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (snapshot.hasError)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Text('${snapshot.error}'),
+              )
+            else if ((snapshot.data ?? const <FridaTarget>[]).isEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Text(l10n.fridaNoTargets),
+              )
+            else
+              Expanded(
+                child: ListView.builder(
+                  itemCount: snapshot.data!.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final FridaTarget item = snapshot.data![index];
+                    return ListTile(
+                      dense: true,
+                      leading: Icon(
+                        item.foreground
+                            ? Icons.play_circle_fill_rounded
+                            : Icons.terminal_rounded,
+                        size: 20.sp,
+                        color: item.foreground
+                            ? context.colorScheme.primary
+                            : context.colorScheme.onSurfaceVariant,
+                      ),
+                      title: Text(item.name, style: TextStyle(fontSize: 13.sp)),
+                      subtitle: Text(
+                        item.foreground
+                            ? '${item.pid} · ${l10n.fridaForeground}'
+                            : item.pid,
+                        style: TextStyle(fontSize: 11.sp),
+                      ),
+                      onTap: () => Navigator.of(context).pop(item),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

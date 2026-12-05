@@ -4209,4 +4209,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get channelOpenHome => 'Mở trang chủ';
+
+  @override
+  String get fridaPickTarget => 'Chọn app đang chạy';
+
+  @override
+  String get fridaTargetsTitle => 'Tiến trình đang chạy';
+
+  @override
+  String get fridaNoTargets =>
+      'Không thấy tiến trình ứng dụng nào. Mở app rồi thử lại.';
+
+  @override
+  String get fridaForeground => 'đang mở';
+
+  @override
+  String get fridaLaunchApp => 'Mở app';
 }

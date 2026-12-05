@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:Aisupass/core/utils/su_shell.dart';
 import 'package:Aisupass/features/frida/domain/models/frida_status.dart';
+import 'package:Aisupass/features/frida/domain/models/frida_target.dart';
 import 'package:Aisupass/generated/adb_shell.g.dart' as pigeon;
 
 /// Frida 数据源：以 root 身份探测、启停 frida-server，写脚本并调用注入。
@@ -77,20 +78,69 @@ class FridaDataSource {
   }
 
   /// 用 frida-inject 把脚本注入目标进程。
+  ///
+  /// 有 [pid] 时按 PID 注入：名字只认进程名，多进程应用容易对不上；没有
+  /// PID 才退回 `-n`，输出原样带回。
   Future<String> inject({
     required FridaStatus status,
     required String target,
+    String pid = '',
   }) async {
     if (status.injectPath.isEmpty) {
       throw ArgumentError('frida-inject not found');
     }
     final String trimmed = target.trim();
-    if (!_safeTarget.hasMatch(trimmed)) {
+    final String trimmedPid = pid.trim();
+    if (trimmedPid.isEmpty && !_safeTarget.hasMatch(trimmed)) {
       throw ArgumentError.value(target, 'target');
     }
+    if (trimmedPid.isNotEmpty && !RegExp(r'^\d+$').hasMatch(trimmedPid)) {
+      throw ArgumentError.value(pid, 'pid');
+    }
+    final String selector = trimmedPid.isNotEmpty
+        ? '-p "$trimmedPid"'
+        : '-n "$trimmed"';
     return _run(
-      '"${status.injectPath}" -n "$trimmed" -s "$fridaRemoteScriptPath" '
+      '"${status.injectPath}" $selector -s "$fridaRemoteScriptPath" '
       '2>&1 | tail -n 40',
+    );
+  }
+
+  /// 设备上正在运行的应用进程，前台包排在最前。
+  ///
+  /// 名字和 PID 一起取：`frida-inject -n` 只认进程名，多进程应用（:push 之类）
+  /// 用包名根本对不上，界面上让用户从真实列表里选，再按 PID 注入。
+  Future<List<FridaTarget>> targets() async {
+    final pigeon.ShellExecResult ps = await _su.run(
+      'ps -A -o PID,NAME 2>/dev/null',
+      timeoutMs: 30000,
+    );
+    final pigeon.ShellExecResult fg = await _su.run(
+      "dumpsys activity activities 2>/dev/null "
+      "| grep -E 'topResumedActivity|mResumedActivity' | head -n 1",
+      timeoutMs: 30000,
+    );
+    return parseFridaTargets(
+      ps.stdout,
+      foreground: parseFridaForeground(fg.stdout),
+    );
+  }
+
+  /// 打开目标应用（monkey/am 由系统自己找 launcher activity）。
+  Future<String> launch(String package) async {
+    final String trimmed = package.trim();
+    if (!_safeTarget.hasMatch(trimmed)) {
+      throw ArgumentError.value(package, 'package');
+    }
+    return _run(
+      'ACT=\$(cmd package resolve-activity --brief "$trimmed" 2>/dev/null '
+      '| tail -n 1); '
+      'case "\$ACT" in '
+      '*/*) am start -n "\$ACT" >/dev/null 2>&1 && echo "started \$ACT" '
+      '|| echo "am start failed";; '
+      '*) monkey -p "$trimmed" -c android.intent.category.LAUNCHER 1 '
+      '>/dev/null 2>&1 && echo "started via monkey" '
+      '|| echo "no launcher activity for $trimmed";; esac',
     );
   }
 

@@ -7785,6 +7785,36 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Mở trang chủ'**
   String get channelOpenHome;
+
+  /// Tooltip of the button that lists running app processes to target.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chọn app đang chạy'**
+  String get fridaPickTarget;
+
+  /// Title of the sheet that lists running app processes on the device.
+  ///
+  /// In zh, this message translates to:
+  /// **'Tiến trình đang chạy'**
+  String get fridaTargetsTitle;
+
+  /// Shown when the device reports no injectable app processes.
+  ///
+  /// In zh, this message translates to:
+  /// **'Không thấy tiến trình ứng dụng nào. Mở app rồi thử lại.'**
+  String get fridaNoTargets;
+
+  /// Badge on the process that is currently in the foreground.
+  ///
+  /// In zh, this message translates to:
+  /// **'đang mở'**
+  String get fridaForeground;
+
+  /// Button that launches the target app on the device before hooking it.
+  ///
+  /// In zh, this message translates to:
+  /// **'Mở app'**
+  String get fridaLaunchApp;
 }
 
 class _AppLocalizationsDelegate

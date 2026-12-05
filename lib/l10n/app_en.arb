@@ -2308,5 +2308,10 @@
   "fridaInstallDownloadFailed": "Download failed: {error}",
   "fridaInstallPushFailed": "Writing to the device failed: {error}",
   "channelNotReadyHint": "This page needs a command channel: turn on wireless debugging and pair, or start the Stellar service on the home screen, then come back and refresh.",
-  "channelOpenHome": "Open home screen"
+  "channelOpenHome": "Open home screen",
+  "fridaPickTarget": "Pick a running app",
+  "fridaTargetsTitle": "Running processes",
+  "fridaNoTargets": "No app process found. Open the app and try again.",
+  "fridaForeground": "in foreground",
+  "fridaLaunchApp": "Open app"
 }

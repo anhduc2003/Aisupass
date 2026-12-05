@@ -4503,4 +4503,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelOpenHome => 'Open home screen';
+
+  @override
+  String get fridaPickTarget => 'Pick a running app';
+
+  @override
+  String get fridaTargetsTitle => 'Running processes';
+
+  @override
+  String get fridaNoTargets =>
+      'No app process found. Open the app and try again.';
+
+  @override
+  String get fridaForeground => 'in foreground';
+
+  @override
+  String get fridaLaunchApp => 'Open app';
 }

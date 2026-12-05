@@ -2066,5 +2066,10 @@
   "fridaInstallDownloadFailed": "Tải thất bại: {error}",
   "fridaInstallPushFailed": "Ghi vào thiết bị thất bại: {error}",
   "channelNotReadyHint": "Trang này cần kênh lệnh: bật Gỡ lỗi không dây và ghép nối, hoặc bật dịch vụ Stellar ở trang chủ, rồi quay lại bấm làm mới.",
-  "channelOpenHome": "Mở trang chủ"
+  "channelOpenHome": "Mở trang chủ",
+  "fridaPickTarget": "Chọn app đang chạy",
+  "fridaTargetsTitle": "Tiến trình đang chạy",
+  "fridaNoTargets": "Không thấy tiến trình ứng dụng nào. Mở app rồi thử lại.",
+  "fridaForeground": "đang mở",
+  "fridaLaunchApp": "Mở app"
 }

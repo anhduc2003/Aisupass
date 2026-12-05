@@ -5369,5 +5369,25 @@
   "channelOpenHome": "Mở trang chủ",
   "@channelOpenHome": {
     "description": "Button that goes back to the home screen where the ADB/Stellar connection lives."
+  },
+  "fridaPickTarget": "Chọn app đang chạy",
+  "@fridaPickTarget": {
+    "description": "Tooltip of the button that lists running app processes to target."
+  },
+  "fridaTargetsTitle": "Tiến trình đang chạy",
+  "@fridaTargetsTitle": {
+    "description": "Title of the sheet that lists running app processes on the device."
+  },
+  "fridaNoTargets": "Không thấy tiến trình ứng dụng nào. Mở app rồi thử lại.",
+  "@fridaNoTargets": {
+    "description": "Shown when the device reports no injectable app processes."
+  },
+  "fridaForeground": "đang mở",
+  "@fridaForeground": {
+    "description": "Badge on the process that is currently in the foreground."
+  },
+  "fridaLaunchApp": "Mở app",
+  "@fridaLaunchApp": {
+    "description": "Button that launches the target app on the device before hooking it."
   }
 }
