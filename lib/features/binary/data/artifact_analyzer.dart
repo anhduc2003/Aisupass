@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:Aisupass/features/binary/data/datasources/device_file_datasource.dart';
+import 'package:Aisupass/features/binary/domain/models/ai_shell.dart';
 import 'package:Aisupass/features/binary/domain/models/arm64.dart';
 import 'package:Aisupass/features/binary/domain/models/artifact_codecs.dart';
 import 'package:Aisupass/features/binary/domain/models/binary_info.dart';
@@ -791,6 +792,102 @@ class ArtifactAnalyzer {
       'next': <String>[
         'Feed `bytes` to binary_patch at the same file offset; verify with '
             'arm64_disassemble after the read-back.',
+      ],
+    };
+  }
+
+  /// AI 的持久 shell：一个进程里保留 cd/env，命令之间不用重复设置。
+  Future<Map<String, Object?>> aiShellStart() => files.aiShellStart();
+
+  Future<Map<String, Object?>> aiShellRun(
+    String command, {
+    int waitMs = 1500,
+  }) => files.aiShellRun(command, waitMs: waitMs);
+
+  Future<Map<String, Object?>> aiShellRead(int offset) =>
+      files.aiShellRead(offset);
+
+  Future<Map<String, Object?>> aiShellStop() => files.aiShellStop();
+
+  /// 检查一组工具；缺的可以用 Termux 官方包管理器补齐（需用户明确要求）。
+  ///
+  /// 不做任意 URL 下载：二进制只从系统包管理器或已集成路径来，来源可查。
+  Future<Map<String, Object?>> toolchainEnsure(
+    List<String> tools, {
+    bool install = false,
+  }) async {
+    Map<String, String> probe = await files.probeTools();
+    final Map<String, Object?> before = <String, Object?>{
+      for (final String tool in tools) tool: (probe[tool] ?? '').isNotEmpty,
+    };
+    final List<String> missing = tools
+        .where((String tool) => (probe[tool] ?? '').isEmpty)
+        .toList(growable: false);
+    if (missing.isEmpty || !install) {
+      return <String, Object?>{
+        'before': before,
+        'missing': missing,
+        'installed': const <String>[],
+        'installSkipped': install ? false : true,
+        'next': missing.isEmpty
+            ? <String>['All requested tools are available; call them directly.']
+            : <String>[
+                'Missing tools are not bundled. Call toolchain_ensure with '
+                    'install=true only when the user agreed to install them '
+                    'through Termux.',
+              ],
+      };
+    }
+    final bool termux = await files.termuxAvailable();
+    if (!termux) {
+      return <String, Object?>{
+        'before': before,
+        'missing': missing,
+        'installed': const <String>[],
+        'reason': 'termuxMissing',
+        'next': <String>[
+          'Termux is not installed. Ask the user once to install Termux from '
+              'F-Droid, then retry. Never download or install APKs yourself.',
+        ],
+      };
+    }
+    final List<Map<String, Object?>> attempts = <Map<String, Object?>>[];
+    final List<String> installed = <String>[];
+    final Set<String> packages = <String>{};
+    for (final String tool in missing) {
+      final String? package = termuxPackages[tool];
+      if (package == null) {
+        attempts.add(<String, Object?>{
+          'tool': tool,
+          'installed': false,
+          'reason': 'noPackage',
+        });
+        continue;
+      }
+      if (!packages.add(package)) continue;
+      final Map<String, Object?> result = await files.termuxInstall(package);
+      attempts.add(<String, Object?>{
+        'tool': tool,
+        'package': package,
+        'installed': result['installed'] == true,
+        'output': result['output'],
+      });
+    }
+    probe = await files.probeTools();
+    for (final String tool in missing) {
+      if ((probe[tool] ?? '').isNotEmpty) installed.add(tool);
+    }
+    return <String, Object?>{
+      'before': before,
+      'missing': missing,
+      'attempts': attempts,
+      'installed': installed,
+      'after': <String, Object?>{
+        for (final String tool in tools) tool: (probe[tool] ?? '').isNotEmpty,
+      },
+      'next': <String>[
+        'Call device_toolchains again before use; only report tools that now '
+            'have a real path.',
       ],
     };
   }

@@ -174,6 +174,95 @@ List<ChatToolDefinition> artifactTools(Ref ref) => <ChatToolDefinition>[
     },
   ),
   ChatToolDefinition(
+    name: 'ai_shell',
+    description:
+        'The AI terminal: a persistent root shell on the device whose cd/env/'
+        'variables survive between calls. action=start boots it; action=run '
+        'appends a command and returns the newest output plus whether the done '
+        'marker appeared; action=read returns output from an offset (page long '
+        'results); action=stop cleans up. Prefer this over many one-shot shell '
+        'calls when a task needs several steps in the same directory.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'action': stringProperty(
+          description: 'start, run, read or stop.',
+          allowedValues: <String>['start', 'run', 'read', 'stop'],
+        ),
+        'command': stringProperty(description: 'Command for action=run.'),
+        'offset': intProperty(
+          description: 'Byte offset for action=read (from nextOffset).',
+        ),
+        'waitMs': intProperty(
+          description: 'How long to wait after sending. Defaults to 1500.',
+          minimum: 200,
+          maximum: 10000,
+        ),
+      },
+      required: <String>['action'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      final String action = requireString(arguments, 'action');
+      switch (action) {
+        case 'start':
+          return jsonEncode(await analyzer.aiShellStart());
+        case 'run':
+          return jsonEncode(
+            await analyzer.aiShellRun(
+              requireString(arguments, 'command'),
+              waitMs: intArg(arguments, 'waitMs', fallback: 1500) ?? 1500,
+            ),
+          );
+        case 'read':
+          return jsonEncode(
+            await analyzer.aiShellRead(
+              intArg(arguments, 'offset', fallback: 0) ?? 0,
+            ),
+          );
+        case 'stop':
+          return jsonEncode(await analyzer.aiShellStop());
+        default:
+          return jsonEncode(<String, Object?>{'error': 'unknown action'});
+      }
+    },
+  ),
+  ChatToolDefinition(
+    name: 'toolchain_ensure',
+    description:
+        'Check a list of tools and, when the user agreed, install the missing '
+        'ones through Termux\'s official package manager (signed packages). '
+        'Reports before/after availability. Never downloads arbitrary binaries; '
+        'when Termux is missing it says so and asks the user once to install '
+        'Termux from F-Droid.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'tools': stringListProperty(
+          description: 'Tool names, e.g. ["radare2", "lsof"].',
+          minItems: 1,
+          maxItems: 20,
+        ),
+        'install': boolProperty(
+          description:
+              'Install missing tools through Termux. Defaults to false.',
+        ),
+      },
+      required: <String>['tools'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final ArtifactAnalyzer analyzer = ref.read(artifactAnalyzerProvider);
+      final List<String> tools =
+          (arguments['tools'] as List<Object?>? ?? const <Object?>[])
+              .map((Object? item) => '$item')
+              .toList(growable: false);
+      return jsonEncode(
+        await analyzer.toolchainEnsure(
+          tools,
+          install: boolArg(arguments, 'install', fallback: false),
+        ),
+      );
+    },
+  ),
+  ChatToolDefinition(
     name: 'device_toolchains',
     description:
         'List which analysis tools exist on the device right now (radare2, '

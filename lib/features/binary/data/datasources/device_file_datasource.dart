@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:Aisupass/core/utils/su_shell.dart';
+import 'package:Aisupass/features/binary/domain/models/ai_shell.dart';
 import 'package:Aisupass/generated/adb_shell.g.dart' as pigeon;
 
 /// 设备文件读写：一切经 root shell，应用进程不必自己持有文件权限。
@@ -138,6 +139,115 @@ class DeviceFileDatasource {
         .map((String line) => line.trim())
         .where((String line) => line.isNotEmpty)
         .toList(growable: false);
+  }
+
+  /// 启动持久 shell（AI 的终端）：返回 pid 与输出文件。
+  Future<Map<String, Object?>> aiShellStart() async {
+    final pigeon.ShellExecResult result = await _su.run(
+      aiShellStartScript,
+      timeoutMs: 30000,
+    );
+    final String pid = result.stdout.trim().split('\n').last;
+    return <String, Object?>{
+      'started': result.exitCode == 0 && RegExp(r'^\d+$').hasMatch(pid),
+      'pid': pid,
+      'output': aiShellOutput,
+      'exitCode': result.exitCode,
+      'stderr': result.stderr.trim(),
+      'next': <String>[
+        'Send commands with ai_shell action=run, then read with action=read '
+            'using the returned offset.',
+      ],
+    };
+  }
+
+  /// 把一条命令追加给持久 shell；marker 出现即表示执行完。
+  Future<Map<String, Object?>> aiShellRun(
+    String command, {
+    int waitMs = 1500,
+  }) async {
+    final String appended = _singleQuote(buildAiShellCommand(command));
+    final String wait = (waitMs.clamp(200, 10000) / 1000).toStringAsFixed(2);
+    final pigeon.ShellExecResult run = await _su.run(
+      'printf %s\\n $appended >> $aiShellInput; '
+      'sleep $wait; '
+      'tail -n 200 $aiShellOutput 2>/dev/null',
+      timeoutMs: 30000,
+    );
+    return <String, Object?>{
+      'running': run.exitCode != -1,
+      'sent': command,
+      'tail': run.stdout,
+      'done': run.stdout.contains(aiShellMarker),
+    };
+  }
+
+  /// 读取持久 shell 从 [offset] 开始的输出。
+  Future<Map<String, Object?>> aiShellRead(int offset) async {
+    final pigeon.ShellExecResult result = await _su.run(
+      buildAiShellReadCommand(offset),
+      timeoutMs: 30000,
+    );
+    final ({int size, String text}) parsed = parseAiShellRead(result.stdout);
+    return <String, Object?>{
+      'offset': offset,
+      'nextOffset': parsed.size,
+      'text': parsed.text,
+    };
+  }
+
+  /// 停止持久 shell。
+  Future<Map<String, Object?>> aiShellStop() async {
+    final pigeon.ShellExecResult result = await _su.run(
+      aiShellStopScript,
+      timeoutMs: 30000,
+    );
+    return <String, Object?>{'stopped': result.stdout.contains('stopped')};
+  }
+
+  /// Termux 是否可用（root 下可直接调用它的包管理器）。
+  Future<bool> termuxAvailable() async {
+    final pigeon.ShellExecResult result = await _su.run(
+      '[ -x /data/data/com.termux/files/usr/bin/pkg ] && echo yes',
+      timeoutMs: 15000,
+    );
+    return result.stdout.contains('yes');
+  }
+
+  /// 用 Termux 的包管理器装一个包（仅在用户明确要求时调用）。
+  ///
+  /// 只走 Termux 官方仓库：包有签名、来源可查；不从任意 URL 拉二进制。
+  Future<Map<String, Object?>> termuxInstall(String package) async {
+    if (!RegExp(r'^[a-z0-9][a-z0-9+.-]*$').hasMatch(package)) {
+      return <String, Object?>{'installed': false, 'error': 'bad package name'};
+    }
+    if (!await termuxAvailable()) {
+      return <String, Object?>{
+        'installed': false,
+        'reason': 'termuxMissing',
+        'next': <String>[
+          'Termux is not installed. Tell the user once: install Termux from '
+              'F-Droid, then retry. Do not try to download APKs yourself.',
+        ],
+      };
+    }
+    final pigeon.ShellExecResult result = await _su.run(
+      'PREFIX=/data/data/com.termux/files/usr; '
+      'export PREFIX; '
+      'export PATH=\$PREFIX/bin:\$PATH; '
+      'export LD_LIBRARY_PATH=\$PREFIX/lib; '
+      '\$PREFIX/bin/pkg install -y \'$package\' 2>&1 | tail -n 40',
+      timeoutMs: 600000,
+    );
+    final String output = '${result.stdout}${result.stderr}'.trim();
+    return <String, Object?>{
+      'installed':
+          result.exitCode == 0 &&
+          !output.toLowerCase().contains('unable to locate package'),
+      'package': package,
+      'exitCode': result.exitCode,
+      'output': output.length > 6000 ? output.substring(0, 6000) : output,
+    };
   }
 
   /// 允许外部工具运行的白名单：命令名 → 探测用候选路径/命令名。
