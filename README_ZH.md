@@ -40,6 +40,7 @@
 | 提权 | GhostLock（CVE-2026-43499）、DirtyFrag（CVE-2026-43284）、GhostKey（CVE-2026-98260） |
 | 内核表 | 从 `boot.img` 或 OTA 包导入，查看与编辑 |
 | 排障 | 逐次运行记录与失败诊断 |
+| GitHub | 在设置页绑定 personal access token，浏览、创建、编辑与删除仓库，阅读代码并在应用内提交文件修改 |
 
 ## 上游代码怎么用
 
@@ -69,6 +70,17 @@ flutter build apk --debug
 | `flutter gen-l10n` | 重新生成 `lib/l10n/app_localizations*.dart`，改动任何 `.arb` 后都要执行 |
 | 原生编译 | 三条提权链由 Gradle + CMake 依据 [jni/CMakeLists.txt](android/app/src/main/jni/CMakeLists.txt) 构建 |
 | 预编译产物 | `libvrext.so` 与 `libaisup_probe.so` 随仓库提交；重建 `libvrext.so` 需在 [jni/vrext](android/app/src/main/jni/vrext) 内执行 `cargo build --release --features http`，交叉编译配置在该目录的 `.cargo/config.toml` |
+
+## GitHub 集成
+
+**设置 → GitHub** 绑定 personal access token，无需内置 OAuth 应用或 client secret：
+
+- Classic token：勾选 `repo` scope；需要在应用内删除仓库时再勾选 `delete_repo`。
+- Fine-grained token：为要管理的仓库授予 **Contents**（读写）、**Metadata**（读取）和 **Administration**（读写）。
+
+绑定后可浏览自己创建或参与的仓库，支持搜索、可见性筛选与排序。进入仓库可切换分支、浏览目录与 README、查看最近提交、编辑或新建文件、删除文件，并为每次改动填写提交说明。二进制文件与超过 GitHub Contents API 上限（1 MB）的文件只读；提交时文件已被他人修改会返回冲突提示，不会覆盖新内容。
+
+Token 保存在平台安全存储（Keystore / Keychain / DPAPI / libsecret），只会发送到 `api.github.com`。
 
 ## 许可证
 

@@ -4638,4 +4638,502 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get toolchainNoTermux =>
       'Termux is missing — install it from F-Droid first.';
+
+  @override
+  String get settingsGithubSection => 'GitHub';
+
+  @override
+  String get githubTitle => 'GitHub';
+
+  @override
+  String get githubEntrySubtitle =>
+      'Manage repositories, browse files and commit in the app';
+
+  @override
+  String get githubSignInTitle => 'Connect GitHub';
+
+  @override
+  String get githubSignInSubtitle =>
+      'Paste a personal access token to manage repositories and edit files in the app.';
+
+  @override
+  String get githubTokenLabel => 'Personal access token';
+
+  @override
+  String get githubTokenHint => 'ghp_… or github_pat_…';
+
+  @override
+  String get githubSignInAction => 'Connect';
+
+  @override
+  String get githubSigningIn => 'Validating token…';
+
+  @override
+  String get githubTokenScopeTitle => 'Required scopes';
+
+  @override
+  String get githubTokenScopeBody =>
+      'Classic token: select the repo scope (and delete_repo to delete repositories). Fine-grained token: grant Contents (read and write), Metadata (read) and Administration (read and write) on the repositories you want to manage.';
+
+  @override
+  String get githubTokenPrivacy =>
+      'The token is stored in the device secure storage and only sent to api.github.com.';
+
+  @override
+  String get githubCreateToken => 'Create a token on GitHub';
+
+  @override
+  String get githubOpenTokenPageFailed => 'Could not open the link';
+
+  @override
+  String get githubSignOut => 'Disconnect';
+
+  @override
+  String githubRepositoryCount(int count) {
+    return '$count repositories';
+  }
+
+  @override
+  String get githubSearchHint => 'Search your repositories';
+
+  @override
+  String get githubFilterAll => 'All';
+
+  @override
+  String get githubFilterPublic => 'Public';
+
+  @override
+  String get githubFilterPrivate => 'Private';
+
+  @override
+  String get githubSortUpdated => 'Recently updated';
+
+  @override
+  String get githubSortName => 'Name A→Z';
+
+  @override
+  String get githubSortCreated => 'Recently created';
+
+  @override
+  String get githubSortTooltip => 'Sort';
+
+  @override
+  String get githubRefresh => 'Refresh';
+
+  @override
+  String get githubCreateRepo => 'New repository';
+
+  @override
+  String get githubNoRepos =>
+      'No repositories yet. Create your first one to get started.';
+
+  @override
+  String get githubNoReposMatch => 'No repositories match your search.';
+
+  @override
+  String get githubLoadMoreFailed => 'Could not load more. Tap to retry.';
+
+  @override
+  String get githubPrivate => 'Private';
+
+  @override
+  String get githubPublic => 'Public';
+
+  @override
+  String get githubArchived => 'Archived';
+
+  @override
+  String get githubRepoNameLabel => 'Repository name';
+
+  @override
+  String get githubRepoNameHint => 'my-project';
+
+  @override
+  String get githubRepoDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get githubRepoPrivateLabel => 'Private repository';
+
+  @override
+  String get githubRepoPrivateHint =>
+      'Only you and invited collaborators can see it.';
+
+  @override
+  String get githubRepoAutoInitLabel => 'Initialize with a README';
+
+  @override
+  String get githubCreateAction => 'Create';
+
+  @override
+  String get githubSave => 'Save';
+
+  @override
+  String get githubCancel => 'Cancel';
+
+  @override
+  String get githubRepoNameInvalid =>
+      'Use only letters, numbers, dots, hyphens or underscores (100 characters max).';
+
+  @override
+  String githubRepoCreated(String name) {
+    return 'Created $name';
+  }
+
+  @override
+  String githubCreateRepoFailed(String reason) {
+    return 'Could not create repository: $reason';
+  }
+
+  @override
+  String get githubTabOverview => 'Overview';
+
+  @override
+  String get githubTabFiles => 'Files';
+
+  @override
+  String get githubTabCommits => 'Commits';
+
+  @override
+  String get githubOpenOnGithub => 'Open on GitHub';
+
+  @override
+  String get githubCopyCloneUrl => 'Copy clone URL';
+
+  @override
+  String get githubCloneUrlCopied => 'Clone URL copied';
+
+  @override
+  String get githubCopyPath => 'Copy path';
+
+  @override
+  String get githubPathCopied => 'Path copied';
+
+  @override
+  String get githubEditRepo => 'Edit details';
+
+  @override
+  String get githubDeleteRepo => 'Delete repository';
+
+  @override
+  String get githubDeleteRepoTitle => 'Delete repository?';
+
+  @override
+  String githubDeleteRepoBody(String name) {
+    return 'This permanently deletes $name on GitHub and cannot be undone.';
+  }
+
+  @override
+  String githubDeleteRepoConfirmLabel(String name) {
+    return 'Type $name to confirm';
+  }
+
+  @override
+  String get githubDeleteAction => 'Delete permanently';
+
+  @override
+  String get githubRepoDeleted => 'Repository deleted';
+
+  @override
+  String githubDeleteRepoFailed(String reason) {
+    return 'Could not delete repository: $reason';
+  }
+
+  @override
+  String get githubRepoDescEmpty => 'No description yet.';
+
+  @override
+  String get githubReadmeEmpty => 'This repository has no README yet.';
+
+  @override
+  String get githubReadmeFailed => 'Could not load the README.';
+
+  @override
+  String get githubDetails => 'Details';
+
+  @override
+  String get githubVisibility => 'Visibility';
+
+  @override
+  String get githubLanguage => 'Language';
+
+  @override
+  String get githubIssuesCount => 'Open issues';
+
+  @override
+  String get githubSize => 'Size';
+
+  @override
+  String get githubHomepage => 'Homepage';
+
+  @override
+  String get githubOwner => 'Owner';
+
+  @override
+  String get githubNotSet => 'Not set';
+
+  @override
+  String get githubDangerZone => 'Danger zone';
+
+  @override
+  String get githubDangerZoneHint =>
+      'Deleting a repository removes all code, issues and history.';
+
+  @override
+  String get githubEditRepoTitle => 'Edit repository';
+
+  @override
+  String get githubSaved => 'Changes saved';
+
+  @override
+  String githubSaveFailed(String reason) {
+    return 'Could not save: $reason';
+  }
+
+  @override
+  String get githubRepoHomepageLabel => 'Homepage (optional)';
+
+  @override
+  String get githubArchivedLabel => 'Archive repository';
+
+  @override
+  String get githubArchivedHint => 'Archived repositories are read-only.';
+
+  @override
+  String get githubBranch => 'Branch';
+
+  @override
+  String get githubBranchTooltip => 'Choose branch';
+
+  @override
+  String githubBranchesFailed(String reason) {
+    return 'Could not load branches: $reason';
+  }
+
+  @override
+  String get githubEmptyDirectory => 'This directory is empty.';
+
+  @override
+  String get githubAddFile => 'New file';
+
+  @override
+  String get githubAddFileTitle => 'Create a file';
+
+  @override
+  String get githubFilePathLabel => 'File path';
+
+  @override
+  String get githubFilePathHint => 'docs/readme.md';
+
+  @override
+  String get githubFilePathInvalid => 'Invalid path.';
+
+  @override
+  String githubDirectoryFailed(String reason) {
+    return 'Could not load the directory: $reason';
+  }
+
+  @override
+  String get githubFileMenuDelete => 'Delete';
+
+  @override
+  String get githubFileMenuOpen => 'Open on GitHub';
+
+  @override
+  String githubFileLoadFailed(String reason) {
+    return 'Could not load the file: $reason';
+  }
+
+  @override
+  String get githubFileBinary => 'Binary files cannot be edited in the app.';
+
+  @override
+  String get githubFileTooLarge =>
+      'The file exceeds the 1 MB GitHub API limit and cannot be edited.';
+
+  @override
+  String get githubFileNotEditable => 'This file cannot be edited in the app.';
+
+  @override
+  String get githubFileNewTitle => 'New file';
+
+  @override
+  String get githubFilePreview => 'Preview';
+
+  @override
+  String get githubCommitMessageLabel => 'Commit message';
+
+  @override
+  String get githubCommitAction => 'Commit';
+
+  @override
+  String githubCommitSuccess(String sha) {
+    return 'Committed $sha';
+  }
+
+  @override
+  String githubCommitFailed(String reason) {
+    return 'Commit failed: $reason';
+  }
+
+  @override
+  String githubFileDeleted(String path) {
+    return 'Deleted $path';
+  }
+
+  @override
+  String get githubDeleteFileTitle => 'Delete file?';
+
+  @override
+  String githubDeleteFileBody(String path, String branch) {
+    return '$path will be deleted from branch $branch.';
+  }
+
+  @override
+  String get githubDeleteFileAction => 'Delete file';
+
+  @override
+  String get githubUnsavedTitle => 'Discard changes?';
+
+  @override
+  String get githubUnsavedBody =>
+      'You have uncommitted changes that will be lost.';
+
+  @override
+  String get githubStay => 'Stay';
+
+  @override
+  String get githubLeave => 'Leave';
+
+  @override
+  String githubLinesCount(int count) {
+    return '$count lines';
+  }
+
+  @override
+  String githubCharsCount(int count) {
+    return '$count characters';
+  }
+
+  @override
+  String githubCommitsFailed(String reason) {
+    return 'Could not load commits: $reason';
+  }
+
+  @override
+  String get githubNoCommits => 'No commits yet.';
+
+  @override
+  String get githubRecentCommits => 'Recent commits';
+
+  @override
+  String get githubErrorUnauthorized =>
+      'The token is invalid or expired. Disconnect and sign in again.';
+
+  @override
+  String get githubErrorForbidden =>
+      'The token is not allowed to perform this action.';
+
+  @override
+  String get githubErrorNotFound => 'Repository or file not found.';
+
+  @override
+  String get githubErrorRateLimited =>
+      'GitHub API rate limit reached. Try again later.';
+
+  @override
+  String githubErrorRateLimitedUntil(String time) {
+    return 'GitHub API rate limit reached. Retry after $time.';
+  }
+
+  @override
+  String get githubErrorConflict =>
+      'The file changed elsewhere. Reload and try again.';
+
+  @override
+  String githubErrorValidation(String reason) {
+    return 'GitHub rejected the request: $reason';
+  }
+
+  @override
+  String get githubErrorNetwork =>
+      'Could not reach GitHub. Check your connection and retry.';
+
+  @override
+  String get githubErrorTooLarge =>
+      'The file exceeds the 1 MB GitHub API limit.';
+
+  @override
+  String get githubErrorInvalidResponse =>
+      'GitHub returned an unexpected response.';
+
+  @override
+  String githubErrorUnknown(String reason) {
+    return 'Something went wrong: $reason';
+  }
+
+  @override
+  String get githubRetry => 'Retry';
+
+  @override
+  String get githubTimeJustNow => 'just now';
+
+  @override
+  String githubTimeMinutes(int count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String githubTimeHours(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String githubTimeDays(int count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String githubTimeMonths(int count) {
+    return '${count}mo ago';
+  }
+
+  @override
+  String githubTimeYears(int count) {
+    return '${count}y ago';
+  }
+
+  @override
+  String get githubTimeUnknown => 'unknown';
+
+  @override
+  String get githubLoading => 'Loading…';
+
+  @override
+  String githubSignInFailed(String reason) {
+    return 'Sign-in failed: $reason';
+  }
+
+  @override
+  String get githubReadOnly => 'Read-only';
+
+  @override
+  String get githubAccountTooltip => 'GitHub account';
+
+  @override
+  String get githubTokenVisible => 'Show token';
+
+  @override
+  String get githubTokenHidden => 'Hide token';
+
+  @override
+  String get githubCommitTitle => 'Commit changes';
+
+  @override
+  String get githubCommitMessageRequired => 'Commit message cannot be empty.';
+
+  @override
+  String get githubDefaultBranchLabel => 'Default branch';
+
+  @override
+  String get githubReadmeTitle => 'README';
 }

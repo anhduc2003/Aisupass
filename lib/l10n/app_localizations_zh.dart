@@ -4343,4 +4343,487 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get toolchainNoTermux =>
       'Chưa có Termux — cài Termux từ F-Droid trước.';
+
+  @override
+  String get settingsGithubSection => 'GitHub';
+
+  @override
+  String get githubTitle => 'GitHub';
+
+  @override
+  String get githubEntrySubtitle => '管理仓库、浏览文件并在应用内提交修改';
+
+  @override
+  String get githubSignInTitle => '连接 GitHub';
+
+  @override
+  String get githubSignInSubtitle =>
+      '粘贴 personal access token，即可在应用内管理仓库、编辑文件并提交。';
+
+  @override
+  String get githubTokenLabel => 'Personal access token';
+
+  @override
+  String get githubTokenHint => 'ghp_… 或 github_pat_…';
+
+  @override
+  String get githubSignInAction => '连接';
+
+  @override
+  String get githubSigningIn => '正在校验 token…';
+
+  @override
+  String get githubTokenScopeTitle => '需要授予的权限';
+
+  @override
+  String get githubTokenScopeBody =>
+      'Classic token 勾选 repo（删除仓库还需 delete_repo）。Fine-grained token 为要管理的仓库授予 Contents（读写）、Metadata（读取）和 Administration（读写）。';
+
+  @override
+  String get githubTokenPrivacy => 'Token 保存在设备的安全存储中，只会发送到 api.github.com。';
+
+  @override
+  String get githubCreateToken => '在 GitHub 上创建 token';
+
+  @override
+  String get githubOpenTokenPageFailed => '无法打开链接';
+
+  @override
+  String get githubSignOut => '断开连接';
+
+  @override
+  String githubRepositoryCount(int count) {
+    return '$count 个仓库';
+  }
+
+  @override
+  String get githubSearchHint => '搜索你的仓库';
+
+  @override
+  String get githubFilterAll => '全部';
+
+  @override
+  String get githubFilterPublic => '公开';
+
+  @override
+  String get githubFilterPrivate => '私有';
+
+  @override
+  String get githubSortUpdated => '最近更新';
+
+  @override
+  String get githubSortName => '名称 A→Z';
+
+  @override
+  String get githubSortCreated => '最近创建';
+
+  @override
+  String get githubSortTooltip => '排序';
+
+  @override
+  String get githubRefresh => '刷新';
+
+  @override
+  String get githubCreateRepo => '新建仓库';
+
+  @override
+  String get githubNoRepos => '还没有仓库。创建第一个仓库开始吧。';
+
+  @override
+  String get githubNoReposMatch => '没有匹配的仓库。';
+
+  @override
+  String get githubLoadMoreFailed => '加载更多失败，点击重试。';
+
+  @override
+  String get githubPrivate => '私有';
+
+  @override
+  String get githubPublic => '公开';
+
+  @override
+  String get githubArchived => '已归档';
+
+  @override
+  String get githubRepoNameLabel => '仓库名称';
+
+  @override
+  String get githubRepoNameHint => 'my-project';
+
+  @override
+  String get githubRepoDescriptionLabel => '描述（可选）';
+
+  @override
+  String get githubRepoPrivateLabel => '私有仓库';
+
+  @override
+  String get githubRepoPrivateHint => '只有你和受邀成员可见。';
+
+  @override
+  String get githubRepoAutoInitLabel => '用 README 初始化';
+
+  @override
+  String get githubCreateAction => '创建';
+
+  @override
+  String get githubSave => '保存';
+
+  @override
+  String get githubCancel => '取消';
+
+  @override
+  String get githubRepoNameInvalid => '名称只能包含字母、数字、点、短横线或下划线（最多 100 个字符）。';
+
+  @override
+  String githubRepoCreated(String name) {
+    return '已创建 $name';
+  }
+
+  @override
+  String githubCreateRepoFailed(String reason) {
+    return '创建仓库失败：$reason';
+  }
+
+  @override
+  String get githubTabOverview => '概览';
+
+  @override
+  String get githubTabFiles => '文件';
+
+  @override
+  String get githubTabCommits => '提交';
+
+  @override
+  String get githubOpenOnGithub => '在 GitHub 中打开';
+
+  @override
+  String get githubCopyCloneUrl => '复制克隆地址';
+
+  @override
+  String get githubCloneUrlCopied => '已复制克隆地址';
+
+  @override
+  String get githubCopyPath => '复制路径';
+
+  @override
+  String get githubPathCopied => '已复制路径';
+
+  @override
+  String get githubEditRepo => '编辑信息';
+
+  @override
+  String get githubDeleteRepo => '删除仓库';
+
+  @override
+  String get githubDeleteRepoTitle => '删除仓库？';
+
+  @override
+  String githubDeleteRepoBody(String name) {
+    return '此操作将在 GitHub 上永久删除 $name，无法撤销。';
+  }
+
+  @override
+  String githubDeleteRepoConfirmLabel(String name) {
+    return '输入 $name 以确认';
+  }
+
+  @override
+  String get githubDeleteAction => '永久删除';
+
+  @override
+  String get githubRepoDeleted => '已删除仓库';
+
+  @override
+  String githubDeleteRepoFailed(String reason) {
+    return '删除仓库失败：$reason';
+  }
+
+  @override
+  String get githubRepoDescEmpty => '暂无描述。';
+
+  @override
+  String get githubReadmeEmpty => '仓库还没有 README。';
+
+  @override
+  String get githubReadmeFailed => '无法加载 README。';
+
+  @override
+  String get githubDetails => '信息';
+
+  @override
+  String get githubVisibility => '可见性';
+
+  @override
+  String get githubLanguage => '语言';
+
+  @override
+  String get githubIssuesCount => '未关闭 Issue';
+
+  @override
+  String get githubSize => '大小';
+
+  @override
+  String get githubHomepage => '主页';
+
+  @override
+  String get githubOwner => '所有者';
+
+  @override
+  String get githubNotSet => '未设置';
+
+  @override
+  String get githubDangerZone => '危险操作';
+
+  @override
+  String get githubDangerZoneHint => '删除仓库会一并删除代码、Issue 与历史记录。';
+
+  @override
+  String get githubEditRepoTitle => '编辑仓库信息';
+
+  @override
+  String get githubSaved => '已保存';
+
+  @override
+  String githubSaveFailed(String reason) {
+    return '保存失败：$reason';
+  }
+
+  @override
+  String get githubRepoHomepageLabel => '主页（可选）';
+
+  @override
+  String get githubArchivedLabel => '归档仓库';
+
+  @override
+  String get githubArchivedHint => '归档后仓库变为只读。';
+
+  @override
+  String get githubBranch => '分支';
+
+  @override
+  String get githubBranchTooltip => '选择分支';
+
+  @override
+  String githubBranchesFailed(String reason) {
+    return '无法加载分支：$reason';
+  }
+
+  @override
+  String get githubEmptyDirectory => '空目录。';
+
+  @override
+  String get githubAddFile => '新建文件';
+
+  @override
+  String get githubAddFileTitle => '新建文件';
+
+  @override
+  String get githubFilePathLabel => '文件路径';
+
+  @override
+  String get githubFilePathHint => 'docs/readme.md';
+
+  @override
+  String get githubFilePathInvalid => '路径无效。';
+
+  @override
+  String githubDirectoryFailed(String reason) {
+    return '无法加载目录：$reason';
+  }
+
+  @override
+  String get githubFileMenuDelete => '删除';
+
+  @override
+  String get githubFileMenuOpen => '在 GitHub 中打开';
+
+  @override
+  String githubFileLoadFailed(String reason) {
+    return '无法加载文件：$reason';
+  }
+
+  @override
+  String get githubFileBinary => '二进制文件无法在应用内编辑。';
+
+  @override
+  String get githubFileTooLarge => '文件超过 GitHub API 的 1 MB 限制，无法编辑。';
+
+  @override
+  String get githubFileNotEditable => '此文件无法在应用内编辑。';
+
+  @override
+  String get githubFileNewTitle => '新建文件';
+
+  @override
+  String get githubFilePreview => '预览';
+
+  @override
+  String get githubCommitMessageLabel => '提交说明';
+
+  @override
+  String get githubCommitAction => '提交';
+
+  @override
+  String githubCommitSuccess(String sha) {
+    return '已提交 $sha';
+  }
+
+  @override
+  String githubCommitFailed(String reason) {
+    return '提交失败：$reason';
+  }
+
+  @override
+  String githubFileDeleted(String path) {
+    return '已删除 $path';
+  }
+
+  @override
+  String get githubDeleteFileTitle => '删除文件？';
+
+  @override
+  String githubDeleteFileBody(String path, String branch) {
+    return '$path 将从分支 $branch 中删除。';
+  }
+
+  @override
+  String get githubDeleteFileAction => '删除文件';
+
+  @override
+  String get githubUnsavedTitle => '放弃修改？';
+
+  @override
+  String get githubUnsavedBody => '有尚未提交的修改，离开后将丢失。';
+
+  @override
+  String get githubStay => '留在本页';
+
+  @override
+  String get githubLeave => '离开';
+
+  @override
+  String githubLinesCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String githubCharsCount(int count) {
+    return '$count 个字符';
+  }
+
+  @override
+  String githubCommitsFailed(String reason) {
+    return '无法加载提交：$reason';
+  }
+
+  @override
+  String get githubNoCommits => '还没有提交。';
+
+  @override
+  String get githubRecentCommits => '最近的提交';
+
+  @override
+  String get githubErrorUnauthorized => 'Token 无效或已过期，请断开连接后重新登录。';
+
+  @override
+  String get githubErrorForbidden => '当前 token 没有执行此操作的权限。';
+
+  @override
+  String get githubErrorNotFound => '找不到仓库或文件。';
+
+  @override
+  String get githubErrorRateLimited => '已达到 GitHub API 调用上限，请稍后再试。';
+
+  @override
+  String githubErrorRateLimitedUntil(String time) {
+    return '已达到 GitHub API 调用上限，请在 $time 之后重试。';
+  }
+
+  @override
+  String get githubErrorConflict => '文件已在别处修改，请重新加载后再试。';
+
+  @override
+  String githubErrorValidation(String reason) {
+    return 'GitHub 拒绝了请求：$reason';
+  }
+
+  @override
+  String get githubErrorNetwork => '无法连接 GitHub，请检查网络后重试。';
+
+  @override
+  String get githubErrorTooLarge => '文件超过 GitHub API 的 1 MB 限制。';
+
+  @override
+  String get githubErrorInvalidResponse => 'GitHub 返回了无法解析的数据。';
+
+  @override
+  String githubErrorUnknown(String reason) {
+    return '发生错误：$reason';
+  }
+
+  @override
+  String get githubRetry => '重试';
+
+  @override
+  String get githubTimeJustNow => '刚刚';
+
+  @override
+  String githubTimeMinutes(int count) {
+    return '$count 分钟前';
+  }
+
+  @override
+  String githubTimeHours(int count) {
+    return '$count 小时前';
+  }
+
+  @override
+  String githubTimeDays(int count) {
+    return '$count 天前';
+  }
+
+  @override
+  String githubTimeMonths(int count) {
+    return '$count 个月前';
+  }
+
+  @override
+  String githubTimeYears(int count) {
+    return '$count 年前';
+  }
+
+  @override
+  String get githubTimeUnknown => '未知时间';
+
+  @override
+  String get githubLoading => '正在加载…';
+
+  @override
+  String githubSignInFailed(String reason) {
+    return '连接失败：$reason';
+  }
+
+  @override
+  String get githubReadOnly => '只读';
+
+  @override
+  String get githubAccountTooltip => 'GitHub 账号';
+
+  @override
+  String get githubTokenVisible => '显示 token';
+
+  @override
+  String get githubTokenHidden => '隐藏 token';
+
+  @override
+  String get githubCommitTitle => '提交修改';
+
+  @override
+  String get githubCommitMessageRequired => '提交说明不能为空。';
+
+  @override
+  String get githubDefaultBranchLabel => '默认分支';
+
+  @override
+  String get githubReadmeTitle => 'README';
 }

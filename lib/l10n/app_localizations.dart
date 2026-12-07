@@ -8031,6 +8031,864 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Chưa có Termux — cài Termux từ F-Droid trước.'**
   String get toolchainNoTermux;
+
+  /// No description provided for @settingsGithubSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'GitHub'**
+  String get settingsGithubSection;
+
+  /// No description provided for @githubTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'GitHub'**
+  String get githubTitle;
+
+  /// No description provided for @githubEntrySubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理仓库、浏览文件并在应用内提交修改'**
+  String get githubEntrySubtitle;
+
+  /// No description provided for @githubSignInTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接 GitHub'**
+  String get githubSignInTitle;
+
+  /// No description provided for @githubSignInSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'粘贴 personal access token，即可在应用内管理仓库、编辑文件并提交。'**
+  String get githubSignInSubtitle;
+
+  /// No description provided for @githubTokenLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'Personal access token'**
+  String get githubTokenLabel;
+
+  /// No description provided for @githubTokenHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'ghp_… 或 github_pat_…'**
+  String get githubTokenHint;
+
+  /// No description provided for @githubSignInAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接'**
+  String get githubSignInAction;
+
+  /// No description provided for @githubSigningIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在校验 token…'**
+  String get githubSigningIn;
+
+  /// No description provided for @githubTokenScopeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要授予的权限'**
+  String get githubTokenScopeTitle;
+
+  /// No description provided for @githubTokenScopeBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'Classic token 勾选 repo（删除仓库还需 delete_repo）。Fine-grained token 为要管理的仓库授予 Contents（读写）、Metadata（读取）和 Administration（读写）。'**
+  String get githubTokenScopeBody;
+
+  /// No description provided for @githubTokenPrivacy.
+  ///
+  /// In zh, this message translates to:
+  /// **'Token 保存在设备的安全存储中，只会发送到 api.github.com。'**
+  String get githubTokenPrivacy;
+
+  /// No description provided for @githubCreateToken.
+  ///
+  /// In zh, this message translates to:
+  /// **'在 GitHub 上创建 token'**
+  String get githubCreateToken;
+
+  /// No description provided for @githubOpenTokenPageFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开链接'**
+  String get githubOpenTokenPageFailed;
+
+  /// No description provided for @githubSignOut.
+  ///
+  /// In zh, this message translates to:
+  /// **'断开连接'**
+  String get githubSignOut;
+
+  /// No description provided for @githubRepositoryCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 个仓库'**
+  String githubRepositoryCount(int count);
+
+  /// No description provided for @githubSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索你的仓库'**
+  String get githubSearchHint;
+
+  /// No description provided for @githubFilterAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get githubFilterAll;
+
+  /// No description provided for @githubFilterPublic.
+  ///
+  /// In zh, this message translates to:
+  /// **'公开'**
+  String get githubFilterPublic;
+
+  /// No description provided for @githubFilterPrivate.
+  ///
+  /// In zh, this message translates to:
+  /// **'私有'**
+  String get githubFilterPrivate;
+
+  /// No description provided for @githubSortUpdated.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近更新'**
+  String get githubSortUpdated;
+
+  /// No description provided for @githubSortName.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称 A→Z'**
+  String get githubSortName;
+
+  /// No description provided for @githubSortCreated.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近创建'**
+  String get githubSortCreated;
+
+  /// No description provided for @githubSortTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'排序'**
+  String get githubSortTooltip;
+
+  /// No description provided for @githubRefresh.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新'**
+  String get githubRefresh;
+
+  /// No description provided for @githubCreateRepo.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建仓库'**
+  String get githubCreateRepo;
+
+  /// No description provided for @githubNoRepos.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有仓库。创建第一个仓库开始吧。'**
+  String get githubNoRepos;
+
+  /// No description provided for @githubNoReposMatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的仓库。'**
+  String get githubNoReposMatch;
+
+  /// No description provided for @githubLoadMoreFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多失败，点击重试。'**
+  String get githubLoadMoreFailed;
+
+  /// No description provided for @githubPrivate.
+  ///
+  /// In zh, this message translates to:
+  /// **'私有'**
+  String get githubPrivate;
+
+  /// No description provided for @githubPublic.
+  ///
+  /// In zh, this message translates to:
+  /// **'公开'**
+  String get githubPublic;
+
+  /// No description provided for @githubArchived.
+  ///
+  /// In zh, this message translates to:
+  /// **'已归档'**
+  String get githubArchived;
+
+  /// No description provided for @githubRepoNameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'仓库名称'**
+  String get githubRepoNameLabel;
+
+  /// No description provided for @githubRepoNameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'my-project'**
+  String get githubRepoNameHint;
+
+  /// No description provided for @githubRepoDescriptionLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'描述（可选）'**
+  String get githubRepoDescriptionLabel;
+
+  /// No description provided for @githubRepoPrivateLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'私有仓库'**
+  String get githubRepoPrivateLabel;
+
+  /// No description provided for @githubRepoPrivateHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'只有你和受邀成员可见。'**
+  String get githubRepoPrivateHint;
+
+  /// No description provided for @githubRepoAutoInitLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'用 README 初始化'**
+  String get githubRepoAutoInitLabel;
+
+  /// No description provided for @githubCreateAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建'**
+  String get githubCreateAction;
+
+  /// No description provided for @githubSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get githubSave;
+
+  /// No description provided for @githubCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get githubCancel;
+
+  /// No description provided for @githubRepoNameInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称只能包含字母、数字、点、短横线或下划线（最多 100 个字符）。'**
+  String get githubRepoNameInvalid;
+
+  /// No description provided for @githubRepoCreated.
+  ///
+  /// In zh, this message translates to:
+  /// **'已创建 {name}'**
+  String githubRepoCreated(String name);
+
+  /// No description provided for @githubCreateRepoFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建仓库失败：{reason}'**
+  String githubCreateRepoFailed(String reason);
+
+  /// No description provided for @githubTabOverview.
+  ///
+  /// In zh, this message translates to:
+  /// **'概览'**
+  String get githubTabOverview;
+
+  /// No description provided for @githubTabFiles.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件'**
+  String get githubTabFiles;
+
+  /// No description provided for @githubTabCommits.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交'**
+  String get githubTabCommits;
+
+  /// No description provided for @githubOpenOnGithub.
+  ///
+  /// In zh, this message translates to:
+  /// **'在 GitHub 中打开'**
+  String get githubOpenOnGithub;
+
+  /// No description provided for @githubCopyCloneUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制克隆地址'**
+  String get githubCopyCloneUrl;
+
+  /// No description provided for @githubCloneUrlCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制克隆地址'**
+  String get githubCloneUrlCopied;
+
+  /// No description provided for @githubCopyPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制路径'**
+  String get githubCopyPath;
+
+  /// No description provided for @githubPathCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制路径'**
+  String get githubPathCopied;
+
+  /// No description provided for @githubEditRepo.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑信息'**
+  String get githubEditRepo;
+
+  /// No description provided for @githubDeleteRepo.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除仓库'**
+  String get githubDeleteRepo;
+
+  /// No description provided for @githubDeleteRepoTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除仓库？'**
+  String get githubDeleteRepoTitle;
+
+  /// No description provided for @githubDeleteRepoBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'此操作将在 GitHub 上永久删除 {name}，无法撤销。'**
+  String githubDeleteRepoBody(String name);
+
+  /// No description provided for @githubDeleteRepoConfirmLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入 {name} 以确认'**
+  String githubDeleteRepoConfirmLabel(String name);
+
+  /// No description provided for @githubDeleteAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'永久删除'**
+  String get githubDeleteAction;
+
+  /// No description provided for @githubRepoDeleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已删除仓库'**
+  String get githubRepoDeleted;
+
+  /// No description provided for @githubDeleteRepoFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除仓库失败：{reason}'**
+  String githubDeleteRepoFailed(String reason);
+
+  /// No description provided for @githubRepoDescEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无描述。'**
+  String get githubRepoDescEmpty;
+
+  /// No description provided for @githubReadmeEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'仓库还没有 README。'**
+  String get githubReadmeEmpty;
+
+  /// No description provided for @githubReadmeFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载 README。'**
+  String get githubReadmeFailed;
+
+  /// No description provided for @githubDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'信息'**
+  String get githubDetails;
+
+  /// No description provided for @githubVisibility.
+  ///
+  /// In zh, this message translates to:
+  /// **'可见性'**
+  String get githubVisibility;
+
+  /// No description provided for @githubLanguage.
+  ///
+  /// In zh, this message translates to:
+  /// **'语言'**
+  String get githubLanguage;
+
+  /// No description provided for @githubIssuesCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'未关闭 Issue'**
+  String get githubIssuesCount;
+
+  /// No description provided for @githubSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'大小'**
+  String get githubSize;
+
+  /// No description provided for @githubHomepage.
+  ///
+  /// In zh, this message translates to:
+  /// **'主页'**
+  String get githubHomepage;
+
+  /// No description provided for @githubOwner.
+  ///
+  /// In zh, this message translates to:
+  /// **'所有者'**
+  String get githubOwner;
+
+  /// No description provided for @githubNotSet.
+  ///
+  /// In zh, this message translates to:
+  /// **'未设置'**
+  String get githubNotSet;
+
+  /// No description provided for @githubDangerZone.
+  ///
+  /// In zh, this message translates to:
+  /// **'危险操作'**
+  String get githubDangerZone;
+
+  /// No description provided for @githubDangerZoneHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除仓库会一并删除代码、Issue 与历史记录。'**
+  String get githubDangerZoneHint;
+
+  /// No description provided for @githubEditRepoTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑仓库信息'**
+  String get githubEditRepoTitle;
+
+  /// No description provided for @githubSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存'**
+  String get githubSaved;
+
+  /// No description provided for @githubSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存失败：{reason}'**
+  String githubSaveFailed(String reason);
+
+  /// No description provided for @githubRepoHomepageLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'主页（可选）'**
+  String get githubRepoHomepageLabel;
+
+  /// No description provided for @githubArchivedLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'归档仓库'**
+  String get githubArchivedLabel;
+
+  /// No description provided for @githubArchivedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'归档后仓库变为只读。'**
+  String get githubArchivedHint;
+
+  /// No description provided for @githubBranch.
+  ///
+  /// In zh, this message translates to:
+  /// **'分支'**
+  String get githubBranch;
+
+  /// No description provided for @githubBranchTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择分支'**
+  String get githubBranchTooltip;
+
+  /// No description provided for @githubBranchesFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载分支：{reason}'**
+  String githubBranchesFailed(String reason);
+
+  /// No description provided for @githubEmptyDirectory.
+  ///
+  /// In zh, this message translates to:
+  /// **'空目录。'**
+  String get githubEmptyDirectory;
+
+  /// No description provided for @githubAddFile.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建文件'**
+  String get githubAddFile;
+
+  /// No description provided for @githubAddFileTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建文件'**
+  String get githubAddFileTitle;
+
+  /// No description provided for @githubFilePathLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件路径'**
+  String get githubFilePathLabel;
+
+  /// No description provided for @githubFilePathHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'docs/readme.md'**
+  String get githubFilePathHint;
+
+  /// No description provided for @githubFilePathInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'路径无效。'**
+  String get githubFilePathInvalid;
+
+  /// No description provided for @githubDirectoryFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载目录：{reason}'**
+  String githubDirectoryFailed(String reason);
+
+  /// No description provided for @githubFileMenuDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get githubFileMenuDelete;
+
+  /// No description provided for @githubFileMenuOpen.
+  ///
+  /// In zh, this message translates to:
+  /// **'在 GitHub 中打开'**
+  String get githubFileMenuOpen;
+
+  /// No description provided for @githubFileLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载文件：{reason}'**
+  String githubFileLoadFailed(String reason);
+
+  /// No description provided for @githubFileBinary.
+  ///
+  /// In zh, this message translates to:
+  /// **'二进制文件无法在应用内编辑。'**
+  String get githubFileBinary;
+
+  /// No description provided for @githubFileTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件超过 GitHub API 的 1 MB 限制，无法编辑。'**
+  String get githubFileTooLarge;
+
+  /// No description provided for @githubFileNotEditable.
+  ///
+  /// In zh, this message translates to:
+  /// **'此文件无法在应用内编辑。'**
+  String get githubFileNotEditable;
+
+  /// No description provided for @githubFileNewTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建文件'**
+  String get githubFileNewTitle;
+
+  /// No description provided for @githubFilePreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览'**
+  String get githubFilePreview;
+
+  /// No description provided for @githubCommitMessageLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交说明'**
+  String get githubCommitMessageLabel;
+
+  /// No description provided for @githubCommitAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交'**
+  String get githubCommitAction;
+
+  /// No description provided for @githubCommitSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已提交 {sha}'**
+  String githubCommitSuccess(String sha);
+
+  /// No description provided for @githubCommitFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交失败：{reason}'**
+  String githubCommitFailed(String reason);
+
+  /// No description provided for @githubFileDeleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已删除 {path}'**
+  String githubFileDeleted(String path);
+
+  /// No description provided for @githubDeleteFileTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除文件？'**
+  String get githubDeleteFileTitle;
+
+  /// No description provided for @githubDeleteFileBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'{path} 将从分支 {branch} 中删除。'**
+  String githubDeleteFileBody(String path, String branch);
+
+  /// No description provided for @githubDeleteFileAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除文件'**
+  String get githubDeleteFileAction;
+
+  /// No description provided for @githubUnsavedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'放弃修改？'**
+  String get githubUnsavedTitle;
+
+  /// No description provided for @githubUnsavedBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'有尚未提交的修改，离开后将丢失。'**
+  String get githubUnsavedBody;
+
+  /// No description provided for @githubStay.
+  ///
+  /// In zh, this message translates to:
+  /// **'留在本页'**
+  String get githubStay;
+
+  /// No description provided for @githubLeave.
+  ///
+  /// In zh, this message translates to:
+  /// **'离开'**
+  String get githubLeave;
+
+  /// No description provided for @githubLinesCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 行'**
+  String githubLinesCount(int count);
+
+  /// No description provided for @githubCharsCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 个字符'**
+  String githubCharsCount(int count);
+
+  /// No description provided for @githubCommitsFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载提交：{reason}'**
+  String githubCommitsFailed(String reason);
+
+  /// No description provided for @githubNoCommits.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有提交。'**
+  String get githubNoCommits;
+
+  /// No description provided for @githubRecentCommits.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近的提交'**
+  String get githubRecentCommits;
+
+  /// No description provided for @githubErrorUnauthorized.
+  ///
+  /// In zh, this message translates to:
+  /// **'Token 无效或已过期，请断开连接后重新登录。'**
+  String get githubErrorUnauthorized;
+
+  /// No description provided for @githubErrorForbidden.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前 token 没有执行此操作的权限。'**
+  String get githubErrorForbidden;
+
+  /// No description provided for @githubErrorNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'找不到仓库或文件。'**
+  String get githubErrorNotFound;
+
+  /// No description provided for @githubErrorRateLimited.
+  ///
+  /// In zh, this message translates to:
+  /// **'已达到 GitHub API 调用上限，请稍后再试。'**
+  String get githubErrorRateLimited;
+
+  /// No description provided for @githubErrorRateLimitedUntil.
+  ///
+  /// In zh, this message translates to:
+  /// **'已达到 GitHub API 调用上限，请在 {time} 之后重试。'**
+  String githubErrorRateLimitedUntil(String time);
+
+  /// No description provided for @githubErrorConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件已在别处修改，请重新加载后再试。'**
+  String get githubErrorConflict;
+
+  /// No description provided for @githubErrorValidation.
+  ///
+  /// In zh, this message translates to:
+  /// **'GitHub 拒绝了请求：{reason}'**
+  String githubErrorValidation(String reason);
+
+  /// No description provided for @githubErrorNetwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法连接 GitHub，请检查网络后重试。'**
+  String get githubErrorNetwork;
+
+  /// No description provided for @githubErrorTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件超过 GitHub API 的 1 MB 限制。'**
+  String get githubErrorTooLarge;
+
+  /// No description provided for @githubErrorInvalidResponse.
+  ///
+  /// In zh, this message translates to:
+  /// **'GitHub 返回了无法解析的数据。'**
+  String get githubErrorInvalidResponse;
+
+  /// No description provided for @githubErrorUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'发生错误：{reason}'**
+  String githubErrorUnknown(String reason);
+
+  /// No description provided for @githubRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get githubRetry;
+
+  /// No description provided for @githubTimeJustNow.
+  ///
+  /// In zh, this message translates to:
+  /// **'刚刚'**
+  String get githubTimeJustNow;
+
+  /// No description provided for @githubTimeMinutes.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 分钟前'**
+  String githubTimeMinutes(int count);
+
+  /// No description provided for @githubTimeHours.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 小时前'**
+  String githubTimeHours(int count);
+
+  /// No description provided for @githubTimeDays.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 天前'**
+  String githubTimeDays(int count);
+
+  /// No description provided for @githubTimeMonths.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 个月前'**
+  String githubTimeMonths(int count);
+
+  /// No description provided for @githubTimeYears.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 年前'**
+  String githubTimeYears(int count);
+
+  /// No description provided for @githubTimeUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'未知时间'**
+  String get githubTimeUnknown;
+
+  /// No description provided for @githubLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载…'**
+  String get githubLoading;
+
+  /// No description provided for @githubSignInFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接失败：{reason}'**
+  String githubSignInFailed(String reason);
+
+  /// No description provided for @githubReadOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'只读'**
+  String get githubReadOnly;
+
+  /// No description provided for @githubAccountTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'GitHub 账号'**
+  String get githubAccountTooltip;
+
+  /// No description provided for @githubTokenVisible.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示 token'**
+  String get githubTokenVisible;
+
+  /// No description provided for @githubTokenHidden.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏 token'**
+  String get githubTokenHidden;
+
+  /// No description provided for @githubCommitTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交修改'**
+  String get githubCommitTitle;
+
+  /// No description provided for @githubCommitMessageRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交说明不能为空。'**
+  String get githubCommitMessageRequired;
+
+  /// No description provided for @githubDefaultBranchLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认分支'**
+  String get githubDefaultBranchLabel;
+
+  /// No description provided for @githubReadmeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'README'**
+  String get githubReadmeTitle;
 }
 
 class _AppLocalizationsDelegate

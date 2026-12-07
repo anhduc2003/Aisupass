@@ -9,6 +9,9 @@ import 'package:Aisupass/features/chat/presentation/pages/chat_page.dart';
 import 'package:Aisupass/features/binary/presentation/pages/binary_lab_page.dart';
 import 'package:Aisupass/features/binary/presentation/pages/toolchain_page.dart';
 import 'package:Aisupass/features/frida/presentation/pages/frida_page.dart';
+import 'package:Aisupass/features/github/presentation/pages/github_file_page.dart';
+import 'package:Aisupass/features/github/presentation/pages/github_page.dart';
+import 'package:Aisupass/features/github/presentation/pages/github_repo_page.dart';
 import 'package:Aisupass/features/susfs/presentation/pages/susfs_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_skills_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/in_app_browser_page.dart';
@@ -121,6 +124,32 @@ class AppRoute {
   static String runLogDetail(String fileName) =>
       '$runLog?file=${Uri.encodeComponent(fileName)}';
 
+  // GitHub（仓库浏览、管理与文件编辑）
+  static const github = '/github';
+
+  /// 仓库详情页；完整仓库名（owner/repo）编码进 query。
+  static const githubRepo = '/github/repo';
+
+  static String githubRepoPath(String fullName) =>
+      '$githubRepo?name=${Uri.encodeComponent(fullName)}';
+
+  /// 文件查看 / 编辑页。
+  static const githubFile = '/github/file';
+
+  /// 文件页路径；仓库名、文件路径与分支都编码进 query。
+  static String githubFilePath({
+    required String fullName,
+    required String path,
+    required String branch,
+    bool isNew = false,
+  }) {
+    final String base =
+        '$githubFile?repo=${Uri.encodeComponent(fullName)}'
+        '&path=${Uri.encodeComponent(path)}'
+        '&branch=${Uri.encodeComponent(branch)}';
+    return isNew ? '$base&new=1' : base;
+  }
+
   // 开源许可（本项目协议、第三方声明与许可证全文）
   static const openSourceLicense = '/openSourceLicense';
 
@@ -218,6 +247,24 @@ final List<GoRoute> appRoutes = [
     path: AppRoute.runLog,
     builder: (context, state) =>
         RunLogPage(openedFile: state.uri.queryParameters['file']),
+  ),
+  GoRoute(
+    path: AppRoute.github,
+    builder: (context, state) => const GithubPage(),
+  ),
+  GoRoute(
+    path: AppRoute.githubRepo,
+    builder: (context, state) =>
+        GithubRepoPage(fullName: state.uri.queryParameters['name'] ?? ''),
+  ),
+  GoRoute(
+    path: AppRoute.githubFile,
+    builder: (context, state) => GithubFilePage(
+      fullName: state.uri.queryParameters['repo'] ?? '',
+      path: state.uri.queryParameters['path'] ?? '',
+      branch: state.uri.queryParameters['branch'] ?? '',
+      isNew: state.uri.queryParameters['new'] == '1',
+    ),
   ),
   GoRoute(
     path: AppRoute.openSourceLicense,

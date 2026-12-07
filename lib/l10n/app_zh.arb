@@ -5543,5 +5543,333 @@
   "toolchainNoTermux": "Chưa có Termux — cài Termux từ F-Droid trước.",
   "@toolchainNoTermux": {
     "description": "Shown when installing a toolchain needs Termux."
-  }
+  },
+    "settingsGithubSection": "GitHub",
+  "githubTitle": "GitHub",
+  "githubEntrySubtitle": "管理仓库、浏览文件并在应用内提交修改",
+  "githubSignInTitle": "连接 GitHub",
+  "githubSignInSubtitle": "粘贴 personal access token，即可在应用内管理仓库、编辑文件并提交。",
+  "githubTokenLabel": "Personal access token",
+  "githubTokenHint": "ghp_… 或 github_pat_…",
+  "githubSignInAction": "连接",
+  "githubSigningIn": "正在校验 token…",
+  "githubTokenScopeTitle": "需要授予的权限",
+  "githubTokenScopeBody": "Classic token 勾选 repo（删除仓库还需 delete_repo）。Fine-grained token 为要管理的仓库授予 Contents（读写）、Metadata（读取）和 Administration（读写）。",
+  "githubTokenPrivacy": "Token 保存在设备的安全存储中，只会发送到 api.github.com。",
+  "githubCreateToken": "在 GitHub 上创建 token",
+  "githubOpenTokenPageFailed": "无法打开链接",
+  "githubSignOut": "断开连接",
+  "githubRepositoryCount": "{count} 个仓库",
+  "@githubRepositoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubSearchHint": "搜索你的仓库",
+  "githubFilterAll": "全部",
+  "githubFilterPublic": "公开",
+  "githubFilterPrivate": "私有",
+  "githubSortUpdated": "最近更新",
+  "githubSortName": "名称 A→Z",
+  "githubSortCreated": "最近创建",
+  "githubSortTooltip": "排序",
+  "githubRefresh": "刷新",
+  "githubCreateRepo": "新建仓库",
+  "githubNoRepos": "还没有仓库。创建第一个仓库开始吧。",
+  "githubNoReposMatch": "没有匹配的仓库。",
+  "githubLoadMoreFailed": "加载更多失败，点击重试。",
+  "githubPrivate": "私有",
+  "githubPublic": "公开",
+  "githubArchived": "已归档",
+  "githubRepoNameLabel": "仓库名称",
+  "githubRepoNameHint": "my-project",
+  "githubRepoDescriptionLabel": "描述（可选）",
+  "githubRepoPrivateLabel": "私有仓库",
+  "githubRepoPrivateHint": "只有你和受邀成员可见。",
+  "githubRepoAutoInitLabel": "用 README 初始化",
+  "githubCreateAction": "创建",
+  "githubSave": "保存",
+  "githubCancel": "取消",
+  "githubRepoNameInvalid": "名称只能包含字母、数字、点、短横线或下划线（最多 100 个字符）。",
+  "githubRepoCreated": "已创建 {name}",
+  "@githubRepoCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "githubCreateRepoFailed": "创建仓库失败：{reason}",
+  "@githubCreateRepoFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubTabOverview": "概览",
+  "githubTabFiles": "文件",
+  "githubTabCommits": "提交",
+  "githubOpenOnGithub": "在 GitHub 中打开",
+  "githubCopyCloneUrl": "复制克隆地址",
+  "githubCloneUrlCopied": "已复制克隆地址",
+  "githubCopyPath": "复制路径",
+  "githubPathCopied": "已复制路径",
+  "githubEditRepo": "编辑信息",
+  "githubDeleteRepo": "删除仓库",
+  "githubDeleteRepoTitle": "删除仓库？",
+  "githubDeleteRepoBody": "此操作将在 GitHub 上永久删除 {name}，无法撤销。",
+  "@githubDeleteRepoBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "githubDeleteRepoConfirmLabel": "输入 {name} 以确认",
+  "@githubDeleteRepoConfirmLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "githubDeleteAction": "永久删除",
+  "githubRepoDeleted": "已删除仓库",
+  "githubDeleteRepoFailed": "删除仓库失败：{reason}",
+  "@githubDeleteRepoFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubRepoDescEmpty": "暂无描述。",
+  "githubReadmeEmpty": "仓库还没有 README。",
+  "githubReadmeFailed": "无法加载 README。",
+  "githubDetails": "信息",
+  "githubVisibility": "可见性",
+  "githubLanguage": "语言",
+  "githubIssuesCount": "未关闭 Issue",
+  "githubSize": "大小",
+  "githubHomepage": "主页",
+  "githubOwner": "所有者",
+  "githubNotSet": "未设置",
+  "githubDangerZone": "危险操作",
+  "githubDangerZoneHint": "删除仓库会一并删除代码、Issue 与历史记录。",
+  "githubEditRepoTitle": "编辑仓库信息",
+  "githubSaved": "已保存",
+  "githubSaveFailed": "保存失败：{reason}",
+  "@githubSaveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubRepoHomepageLabel": "主页（可选）",
+  "githubArchivedLabel": "归档仓库",
+  "githubArchivedHint": "归档后仓库变为只读。",
+  "githubBranch": "分支",
+  "githubBranchTooltip": "选择分支",
+  "githubBranchesFailed": "无法加载分支：{reason}",
+  "@githubBranchesFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubEmptyDirectory": "空目录。",
+  "githubAddFile": "新建文件",
+  "githubAddFileTitle": "新建文件",
+  "githubFilePathLabel": "文件路径",
+  "githubFilePathHint": "docs/readme.md",
+  "githubFilePathInvalid": "路径无效。",
+  "githubDirectoryFailed": "无法加载目录：{reason}",
+  "@githubDirectoryFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubFileMenuDelete": "删除",
+  "githubFileMenuOpen": "在 GitHub 中打开",
+  "githubFileLoadFailed": "无法加载文件：{reason}",
+  "@githubFileLoadFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubFileBinary": "二进制文件无法在应用内编辑。",
+  "githubFileTooLarge": "文件超过 GitHub API 的 1 MB 限制，无法编辑。",
+  "githubFileNotEditable": "此文件无法在应用内编辑。",
+  "githubFileNewTitle": "新建文件",
+  "githubFilePreview": "预览",
+  "githubCommitMessageLabel": "提交说明",
+  "githubCommitAction": "提交",
+  "githubCommitSuccess": "已提交 {sha}",
+  "@githubCommitSuccess": {
+    "placeholders": {
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "githubCommitFailed": "提交失败：{reason}",
+  "@githubCommitFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubFileDeleted": "已删除 {path}",
+  "@githubFileDeleted": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "githubDeleteFileTitle": "删除文件？",
+  "githubDeleteFileBody": "{path} 将从分支 {branch} 中删除。",
+  "@githubDeleteFileBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "githubDeleteFileAction": "删除文件",
+  "githubUnsavedTitle": "放弃修改？",
+  "githubUnsavedBody": "有尚未提交的修改，离开后将丢失。",
+  "githubStay": "留在本页",
+  "githubLeave": "离开",
+  "githubLinesCount": "{count} 行",
+  "@githubLinesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubCharsCount": "{count} 个字符",
+  "@githubCharsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubCommitsFailed": "无法加载提交：{reason}",
+  "@githubCommitsFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubNoCommits": "还没有提交。",
+  "githubRecentCommits": "最近的提交",
+  "githubErrorUnauthorized": "Token 无效或已过期，请断开连接后重新登录。",
+  "githubErrorForbidden": "当前 token 没有执行此操作的权限。",
+  "githubErrorNotFound": "找不到仓库或文件。",
+  "githubErrorRateLimited": "已达到 GitHub API 调用上限，请稍后再试。",
+  "githubErrorRateLimitedUntil": "已达到 GitHub API 调用上限，请在 {time} 之后重试。",
+  "@githubErrorRateLimitedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "githubErrorConflict": "文件已在别处修改，请重新加载后再试。",
+  "githubErrorValidation": "GitHub 拒绝了请求：{reason}",
+  "@githubErrorValidation": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubErrorNetwork": "无法连接 GitHub，请检查网络后重试。",
+  "githubErrorTooLarge": "文件超过 GitHub API 的 1 MB 限制。",
+  "githubErrorInvalidResponse": "GitHub 返回了无法解析的数据。",
+  "githubErrorUnknown": "发生错误：{reason}",
+  "@githubErrorUnknown": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubRetry": "重试",
+  "githubTimeJustNow": "刚刚",
+  "githubTimeMinutes": "{count} 分钟前",
+  "@githubTimeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubTimeHours": "{count} 小时前",
+  "@githubTimeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubTimeDays": "{count} 天前",
+  "@githubTimeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubTimeMonths": "{count} 个月前",
+  "@githubTimeMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubTimeYears": "{count} 年前",
+  "@githubTimeYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubTimeUnknown": "未知时间",
+  "githubLoading": "正在加载…",
+  "githubSignInFailed": "连接失败：{reason}",
+  "@githubSignInFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "githubReadOnly": "只读",
+  "githubAccountTooltip": "GitHub 账号",
+  "githubTokenVisible": "显示 token",
+  "githubTokenHidden": "隐藏 token",
+  "githubCommitTitle": "提交修改",
+  "githubCommitMessageRequired": "提交说明不能为空。",
+  "githubDefaultBranchLabel": "默认分支",
+  "githubReadmeTitle": "README"
 }

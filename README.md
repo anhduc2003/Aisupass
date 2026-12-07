@@ -40,6 +40,7 @@
 | Escalation | GhostLock (CVE-2026-43499), DirtyFrag (CVE-2026-43284), GhostKey (CVE-2026-98260) |
 | Kernel profiles | Import from `boot.img` or OTA packages, then inspect and edit |
 | Diagnostics | Per-run logs with failure diagnosis |
+| GitHub | Link a personal access token from Settings, then browse, create, edit and delete repositories, read code, and commit file changes from the app |
 
 ## How upstream code is used
 
@@ -69,6 +70,17 @@ flutter build apk --debug
 | `flutter gen-l10n` | Regenerates `lib/l10n/app_localizations*.dart`; run it after editing any `.arb` |
 | Native build | The three escalation chains are compiled by Gradle + CMake from [jni/CMakeLists.txt](android/app/src/main/jni/CMakeLists.txt) |
 | Prebuilts | `libvrext.so` and `libaisup_probe.so` are committed; to rebuild `libvrext.so` run `cargo build --release --features http` inside [jni/vrext](android/app/src/main/jni/vrext), with cross-compile settings in that directory's `.cargo/config.toml` |
+
+## GitHub integration
+
+**Settings → GitHub** links a personal access token (no OAuth app or client secret is bundled):
+
+- Classic token: select the `repo` scope, plus `delete_repo` if you want to delete repositories from the app.
+- Fine-grained token: grant **Contents** (read and write), **Metadata** (read) and **Administration** (read and write) on the repositories you want to manage.
+
+Once linked, the page lists repositories you own or collaborate on, with search, visibility filters and sorting. Inside a repository you can switch branches, browse directories and the README, read recent commits, edit or create files, delete files, and commit every change with its own message. Binary files and blobs above the GitHub Contents API limit (1 MB) open read-only. A stale edit comes back as a conflict and is reported instead of overwriting newer work.
+
+The token is kept in the platform secure storage (Keystore / Keychain / DPAPI / libsecret) and is only sent to `api.github.com`.
 
 ## License
 
