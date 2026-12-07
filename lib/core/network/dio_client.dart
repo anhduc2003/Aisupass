@@ -24,6 +24,9 @@ const Map<String, String> kDefaultJsonHeaders = <String, String>{
 /// 1. 请求格式——默认按 JSON 收发、只放行 2xx、带统一超时；
 /// 2. 全局拦截器——日志（仅 debug）与错误归一化各挂一个；
 /// 3. 可覆写——[connectTimeout] 等入参用于个别接口的超时/头差异。
+///
+/// [logRequests] 为 false 时不下发请求日志：GitHub 一类会返回私有源码的
+/// 接口不适合把响应体打进 debug 控制台。
 Dio createAppDio({
   String baseUrl = '',
   Duration connectTimeout = kDefaultConnectTimeout,
@@ -32,6 +35,7 @@ Dio createAppDio({
   Map<String, String> headers = const <String, String>{},
   ResponseType responseType = ResponseType.json,
   ValidateStatus? validateStatus,
+  bool logRequests = true,
 }) {
   final Dio dio = Dio(
     BaseOptions(
@@ -45,10 +49,10 @@ Dio createAppDio({
     ),
   );
 
-  dio.interceptors.addAll(<Interceptor>[
-    const NetworkLogInterceptor(),
-    const NetworkErrorInterceptor(),
-  ]);
+  if (logRequests) {
+    dio.interceptors.add(const NetworkLogInterceptor());
+  }
+  dio.interceptors.add(const NetworkErrorInterceptor());
 
   return dio;
 }

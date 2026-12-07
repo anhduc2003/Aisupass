@@ -1,0 +1,400 @@
+// ignore_for_file: prefer_initializing_formals
+import 'dart:convert';
+
+import 'package:Aisupass/features/github/data/datasources/github_error_mapper.dart';
+import 'package:Aisupass/features/github/data/models/github_branch_dto.dart';
+import 'package:Aisupass/features/github/data/models/github_commit_dto.dart';
+import 'package:Aisupass/features/github/data/models/github_content_dto.dart';
+import 'package:Aisupass/features/github/data/models/github_repo_dto.dart';
+import 'package:Aisupass/features/github/data/models/github_user_dto.dart';
+import 'package:Aisupass/features/github/data/models/github_write_response_dto.dart';
+import 'package:Aisupass/features/github/domain/enums/github_repo_sort.dart';
+import 'package:Aisupass/features/github/domain/enums/github_visibility.dart';
+import 'package:Aisupass/features/github/domain/exceptions/github_exception.dart';
+import 'package:Aisupass/features/github/domain/enums/github_failure.dart';
+import 'package:Aisupass/features/github/domain/models/github_account.dart';
+import 'package:Aisupass/features/github/domain/models/github_branch.dart';
+import 'package:Aisupass/features/github/domain/models/github_commit.dart';
+import 'package:Aisupass/features/github/domain/models/github_content.dart';
+import 'package:Aisupass/features/github/domain/models/github_file_change.dart';
+import 'package:Aisupass/features/github/domain/models/github_repo.dart';
+import 'package:Aisupass/features/github/domain/models/github_repo_draft.dart';
+import 'package:Aisupass/features/github/domain/models/github_repo_page.dart';
+import 'package:dio/dio.dart';
+
+/// GitHub REST API v3 数据源。
+///
+/// 只做 HTTP 与结构映射；分页、错误归类与界面状态分别由上层处理。
+/// token 为空时请求会得到 401，由 [mapGithubError] 转成未授权失败。
+class GithubApiDatasource {
+  const GithubApiDatasource({required Dio dio, required String token})
+    : _dio = dio,
+      _token = token;
+
+  final Dio _dio;
+  final String _token;
+
+  /// GitHub 要求带版本头，避免接口升级后行为漂移。
+  static const String apiVersion = '2022-11-28';
+
+  static const int defaultPageSize = 30;
+
+  Options get _options => Options(
+    headers: <String, dynamic>{
+      'Authorization': 'Bearer $_token',
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': apiVersion,
+    },
+  );
+
+  /// 校验 token 并读取当前账号。
+  Future<GithubAccount> fetchAccount() async {
+    final Map<String, dynamic> json = _asMap(
+      (await _get('/user')).data,
+      'GET /user',
+    );
+    return GithubUserDto.fromJson(json).toEntity();
+  }
+
+  /// 当前账号可见的仓库，按 [sort] 排序。
+  Future<GithubRepoPage> fetchRepos({
+    required int page,
+    required int perPage,
+    required GithubVisibility visibility,
+    required GithubRepoSort sort,
+  }) async {
+    final Response<dynamic> response = await _get(
+      '/user/repos',
+      queryParameters: <String, dynamic>{
+        'affiliation': 'owner,collaborator,organization_member',
+        'visibility': visibility.apiValue,
+        'sort': sort.apiValue,
+        'direction': sort == GithubRepoSort.fullName ? 'asc' : 'desc',
+        'per_page': perPage,
+        'page': page,
+      },
+    );
+    final List<dynamic> items = _asList(response.data, 'GET /user/repos');
+    final List<GithubRepo> repos = <GithubRepo>[
+      for (final dynamic item in items)
+        GithubRepoDto.fromJson(_asMap(item, 'GET /user/repos')).toEntity(),
+    ];
+    return GithubRepoPage(
+      items: repos,
+      page: page,
+      hasMore: _hasNextPage(response.headers, repos.length, perPage),
+    );
+  }
+
+  /// 在 [owner] 名下的仓库里搜索；Search API 的 `user:` 限定归属。
+  Future<GithubRepoPage> searchRepos({
+    required String query,
+    required String owner,
+    required GithubVisibility visibility,
+    required int page,
+    required int perPage,
+  }) async {
+    final List<String> qualifiers = <String>[
+      if (query.trim().isNotEmpty) query.trim(),
+      'user:$owner',
+      if (visibility == GithubVisibility.private)
+        'is:private'
+      else if (visibility == GithubVisibility.public)
+        'is:public',
+    ];
+    final String qualified = qualifiers.join(' ');
+    final Response<dynamic> response = await _get(
+      '/search/repositories',
+      queryParameters: <String, dynamic>{
+        'q': qualified,
+        'sort': 'updated',
+        'order': 'desc',
+        'per_page': perPage,
+        'page': page,
+      },
+    );
+    final Map<String, dynamic> json = _asMap(
+      response.data,
+      'GET /search/repositories',
+    );
+    final GithubSearchDto dto = GithubSearchDto.fromJson(json);
+    final List<GithubRepo> repos = <GithubRepo>[
+      for (final GithubRepoDto item in dto.items) item.toEntity(),
+    ];
+    return GithubRepoPage(
+      items: repos,
+      page: page,
+      hasMore: repos.length >= perPage && page * perPage < dto.totalCount,
+    );
+  }
+
+  Future<GithubRepo> fetchRepo(String fullName) async {
+    final Map<String, dynamic> json = _asMap(
+      (await _get(_repoPath(fullName))).data,
+      'GET ${_repoPath(fullName)}',
+    );
+    return GithubRepoDto.fromJson(json).toEntity();
+  }
+
+  Future<List<GithubBranch>> fetchBranches(String fullName) async {
+    final String path = '${_repoPath(fullName)}/branches';
+    final List<GithubBranch> branches = <GithubBranch>[];
+    int page = 1;
+    while (true) {
+      final Response<dynamic> response = await _get(
+        path,
+        queryParameters: <String, dynamic>{'per_page': 100, 'page': page},
+      );
+      final List<dynamic> items = _asList(response.data, 'GET $path');
+      branches.addAll(<GithubBranch>[
+        for (final dynamic item in items)
+          GithubBranchDto.fromJson(_asMap(item, 'GET branches')).toEntity(),
+      ]);
+      if (items.length < 100) break;
+      page += 1;
+    }
+    return branches;
+  }
+
+  Future<GithubDirectory> fetchDirectory({
+    required String fullName,
+    required String path,
+    required String branch,
+  }) async {
+    final String apiPath = _contentsPath(fullName, path);
+    final Response<dynamic> response = await _get(
+      apiPath,
+      queryParameters: branch.isEmpty ? null : <String, dynamic>{'ref': branch},
+    );
+    if (response.data is! List) {
+      throw const GithubException(
+        GithubFailure.invalidResponse,
+        message: 'Đường dẫn không phải thư mục',
+      );
+    }
+    final List<dynamic> items = _asList(response.data, 'GET contents');
+    return GithubDirectory(
+      path: path,
+      branch: branch,
+      entries: <GithubContentEntry>[
+        for (final dynamic item in items)
+          GithubContentDto.fromJson(_asMap(item, 'GET contents')).toEntry(),
+      ],
+    );
+  }
+
+  Future<GithubFile> fetchFile({
+    required String fullName,
+    required String path,
+    required String branch,
+  }) async {
+    final String apiPath = _contentsPath(fullName, path);
+    final Response<dynamic> response = await _get(
+      apiPath,
+      queryParameters: branch.isEmpty ? null : <String, dynamic>{'ref': branch},
+    );
+    if (response.data is! Map) {
+      throw const GithubException(
+        GithubFailure.invalidResponse,
+        message: 'Đường dẫn không phải tệp',
+      );
+    }
+    return GithubContentDto.fromJson(_asMap(response.data, 'GET contents'))
+        .toFile();
+  }
+
+  Future<GithubFile> fetchReadme({
+    required String fullName,
+    required String branch,
+  }) async {
+    final Response<dynamic> response = await _get(
+      '${_repoPath(fullName)}/readme',
+      queryParameters: branch.isEmpty ? null : <String, dynamic>{'ref': branch},
+    );
+    return GithubContentDto.fromJson(_asMap(response.data, 'GET readme'))
+        .toFile();
+  }
+
+  Future<List<GithubCommit>> fetchCommits({
+    required String fullName,
+    required String branch,
+    required String path,
+    required int page,
+    int perPage = 30,
+  }) async {
+    final Map<String, dynamic> query = <String, dynamic>{
+      'per_page': perPage,
+      'page': page,
+    };
+    if (branch.isNotEmpty) query['sha'] = branch;
+    if (path.isNotEmpty) query['path'] = path;
+    final Response<dynamic> response = await _get(
+      '${_repoPath(fullName)}/commits',
+      queryParameters: query,
+    );
+    final List<dynamic> items = _asList(
+      response.data,
+      'GET ${_repoPath(fullName)}/commits',
+    );
+    return <GithubCommit>[
+      for (final dynamic item in items)
+        GithubCommitDto.fromJson(_asMap(item, 'GET commits')).toEntity(),
+    ];
+  }
+
+  Future<GithubRepo> createRepo(GithubRepoDraft draft) async {
+    final Map<String, dynamic> body = <String, dynamic>{
+      'name': draft.name.trim(),
+      'description': draft.description.trim(),
+      'private': draft.isPrivate,
+      'auto_init': draft.autoInit,
+    };
+    final Map<String, dynamic> json = _asMap(
+      (await _post('/user/repos', body: body)).data,
+      'POST /user/repos',
+    );
+    return GithubRepoDto.fromJson(json).toEntity();
+  }
+
+  Future<GithubRepo> updateRepo({
+    required String fullName,
+    required GithubRepoUpdate update,
+  }) async {
+    final Map<String, dynamic> json = _asMap(
+      (await _patch(
+        _repoPath(fullName),
+        body: <String, dynamic>{
+          'description': update.description.trim(),
+          'homepage': update.homepage.trim(),
+          'private': update.isPrivate,
+          'archived': update.archived,
+        },
+      )).data,
+      'PATCH ${_repoPath(fullName)}',
+    );
+    return GithubRepoDto.fromJson(json).toEntity();
+  }
+
+  Future<void> deleteRepo(String fullName) async {
+    await _delete(_repoPath(fullName));
+  }
+
+  Future<GithubFileCommit> saveFile(GithubFileChange change) async {
+    final Map<String, dynamic> body = <String, dynamic>{
+      'message': change.message.trim(),
+      'content': base64Encode(utf8.encode(change.content)),
+      if (change.branch.isNotEmpty) 'branch': change.branch,
+      if (change.sha != null && change.sha!.isNotEmpty) 'sha': change.sha,
+    };
+    final Map<String, dynamic> json = _asMap(
+      (await _put(
+        _contentsPath(change.fullName, change.path),
+        body: body,
+      )).data,
+      'PUT contents',
+    );
+    return GithubWriteResponseDto.fromJson(json).toEntity();
+  }
+
+  Future<GithubFileCommit> deleteFile(GithubFileDeletion deletion) async {
+    final Map<String, dynamic> body = <String, dynamic>{
+      'message': deletion.message.trim(),
+      'sha': deletion.sha,
+      if (deletion.branch.isNotEmpty) 'branch': deletion.branch,
+    };
+    final Map<String, dynamic> json = _asMap(
+      (await _delete(
+        _contentsPath(deletion.fullName, deletion.path),
+        body: body,
+      )).data,
+      'DELETE contents',
+    );
+    return GithubWriteResponseDto.fromJson(json).toEntity();
+  }
+
+  Future<Response<dynamic>> _get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) => _send(
+    () => _dio.get<dynamic>(
+      path,
+      queryParameters: queryParameters,
+      options: _options,
+    ),
+  );
+
+  Future<Response<dynamic>> _post(
+    String path, {
+    required Map<String, dynamic> body,
+  }) => _send(() => _dio.post<dynamic>(path, data: body, options: _options));
+
+  Future<Response<dynamic>> _put(
+    String path, {
+    required Map<String, dynamic> body,
+  }) => _send(() => _dio.put<dynamic>(path, data: body, options: _options));
+
+  Future<Response<dynamic>> _patch(
+    String path, {
+    required Map<String, dynamic> body,
+  }) => _send(() => _dio.patch<dynamic>(path, data: body, options: _options));
+
+  Future<Response<dynamic>> _delete(
+    String path, {
+    Map<String, dynamic>? body,
+  }) => _send(() => _dio.delete<dynamic>(path, data: body, options: _options));
+
+  Future<Response<dynamic>> _send(
+    Future<Response<dynamic>> Function() request,
+  ) async {
+    try {
+      return await request();
+    } on DioException catch (error) {
+      throw mapGithubError(error);
+    }
+  }
+
+  String _repoPath(String fullName) {
+    final List<String> parts = fullName.trim().split('/');
+    if (parts.length != 2 || parts.any((String part) => part.isEmpty)) {
+      throw const GithubException(
+        GithubFailure.validation,
+        message: 'Tên repository phải có dạng owner/repo',
+      );
+    }
+    return '/repos/${Uri.encodeComponent(parts[0])}/${Uri.encodeComponent(parts[1])}';
+  }
+
+  String _contentsPath(String fullName, String path) {
+    final String repo = _repoPath(fullName);
+    final String trimmed = path.trim().replaceAll(RegExp(r'^/+|/+$'), '');
+    if (trimmed.isEmpty) return '$repo/contents';
+    final String encoded = trimmed
+        .split('/')
+        .map(Uri.encodeComponent)
+        .join('/');
+    return '$repo/contents/$encoded';
+  }
+
+  Map<String, dynamic> _asMap(Object? data, String label) {
+    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return data.cast<String, dynamic>();
+    throw GithubException(
+      GithubFailure.invalidResponse,
+      message: '$label trả về dữ liệu không phải object',
+    );
+  }
+
+  List<dynamic> _asList(Object? data, String label) {
+    if (data is List) return data;
+    throw GithubException(
+      GithubFailure.invalidResponse,
+      message: '$label trả về dữ liệu không phải danh sách',
+    );
+  }
+
+  bool _hasNextPage(Headers headers, int itemCount, int perPage) {
+    final String link = headers.value('link') ?? '';
+    if (link.contains('rel="next"')) return true;
+    return itemCount >= perPage;
+  }
+}

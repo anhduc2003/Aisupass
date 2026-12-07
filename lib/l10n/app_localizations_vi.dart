@@ -4655,4 +4655,499 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get toolchainNoTermux =>
       'Chưa có Termux — cài Termux từ F-Droid trước.';
+
+  @override
+  String get settingsGithubSection => 'GitHub';
+
+  @override
+  String get githubTitle => 'GitHub';
+
+  @override
+  String get githubEntrySubtitle =>
+      'Quản lý repo, duyệt tệp và commit ngay trong app';
+
+  @override
+  String get githubSignInTitle => 'Kết nối GitHub';
+
+  @override
+  String get githubSignInSubtitle =>
+      'Dán personal access token để quản lý repository và sửa tệp ngay trong app.';
+
+  @override
+  String get githubTokenLabel => 'Personal access token';
+
+  @override
+  String get githubTokenHint => 'ghp_… hoặc github_pat_…';
+
+  @override
+  String get githubSignInAction => 'Kết nối';
+
+  @override
+  String get githubSigningIn => 'Đang kiểm tra token…';
+
+  @override
+  String get githubTokenScopeTitle => 'Quyền cần cấp';
+
+  @override
+  String get githubTokenScopeBody =>
+      'Classic token: chọn scope repo (và delete_repo nếu muốn xoá repository). Fine-grained token: cấp Contents (Read and write), Metadata (Read) và Administration (Read and write) cho các repository bạn muốn quản lý.';
+
+  @override
+  String get githubTokenPrivacy =>
+      'Token được lưu trong kho bảo mật của thiết bị và chỉ gửi tới api.github.com.';
+
+  @override
+  String get githubCreateToken => 'Tạo token trên GitHub';
+
+  @override
+  String get githubOpenTokenPageFailed => 'Không mở được liên kết';
+
+  @override
+  String get githubSignOut => 'Ngắt kết nối';
+
+  @override
+  String githubRepositoryCount(int count) {
+    return '$count repository';
+  }
+
+  @override
+  String get githubSearchHint => 'Tìm repository của bạn';
+
+  @override
+  String get githubFilterAll => 'Tất cả';
+
+  @override
+  String get githubFilterPublic => 'Công khai';
+
+  @override
+  String get githubFilterPrivate => 'Riêng tư';
+
+  @override
+  String get githubSortUpdated => 'Mới cập nhật';
+
+  @override
+  String get githubSortName => 'Tên A→Z';
+
+  @override
+  String get githubSortCreated => 'Mới tạo';
+
+  @override
+  String get githubSortTooltip => 'Sắp xếp';
+
+  @override
+  String get githubRefresh => 'Làm mới';
+
+  @override
+  String get githubCreateRepo => 'Tạo repository';
+
+  @override
+  String get githubNoRepos =>
+      'Chưa có repository nào. Tạo repository đầu tiên để bắt đầu.';
+
+  @override
+  String get githubNoReposMatch => 'Không có repository khớp tìm kiếm.';
+
+  @override
+  String get githubLoadMoreFailed => 'Không tải thêm được. Chạm để thử lại.';
+
+  @override
+  String get githubPrivate => 'Riêng tư';
+
+  @override
+  String get githubPublic => 'Công khai';
+
+  @override
+  String get githubArchived => 'Lưu trữ';
+
+  @override
+  String get githubRepoNameLabel => 'Tên repository';
+
+  @override
+  String get githubRepoNameHint => 'my-project';
+
+  @override
+  String get githubRepoDescriptionLabel => 'Mô tả (tuỳ chọn)';
+
+  @override
+  String get githubRepoPrivateLabel => 'Repository riêng tư';
+
+  @override
+  String get githubRepoPrivateHint => 'Chỉ bạn và người được mời thấy.';
+
+  @override
+  String get githubRepoAutoInitLabel => 'Khởi tạo với README';
+
+  @override
+  String get githubCreateAction => 'Tạo';
+
+  @override
+  String get githubSave => 'Lưu';
+
+  @override
+  String get githubCancel => 'Huỷ';
+
+  @override
+  String get githubRepoNameInvalid =>
+      'Tên chỉ gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới (tối đa 100 ký tự).';
+
+  @override
+  String githubRepoCreated(String name) {
+    return 'Đã tạo $name';
+  }
+
+  @override
+  String githubCreateRepoFailed(String reason) {
+    return 'Tạo repository thất bại: $reason';
+  }
+
+  @override
+  String get githubTabOverview => 'Tổng quan';
+
+  @override
+  String get githubTabFiles => 'Tệp';
+
+  @override
+  String get githubTabCommits => 'Commit';
+
+  @override
+  String get githubOpenOnGithub => 'Mở trên GitHub';
+
+  @override
+  String get githubCopyCloneUrl => 'Sao chép URL clone';
+
+  @override
+  String get githubCloneUrlCopied => 'Đã sao chép URL clone';
+
+  @override
+  String get githubCopyPath => 'Sao chép đường dẫn';
+
+  @override
+  String get githubPathCopied => 'Đã sao chép đường dẫn';
+
+  @override
+  String get githubEditRepo => 'Sửa thông tin';
+
+  @override
+  String get githubDeleteRepo => 'Xoá repository';
+
+  @override
+  String get githubDeleteRepoTitle => 'Xoá repository?';
+
+  @override
+  String githubDeleteRepoBody(String name) {
+    return 'Thao tác này xoá vĩnh viễn $name trên GitHub và không thể hoàn tác.';
+  }
+
+  @override
+  String githubDeleteRepoConfirmLabel(String name) {
+    return 'Gõ $name để xác nhận';
+  }
+
+  @override
+  String get githubDeleteAction => 'Xoá vĩnh viễn';
+
+  @override
+  String get githubRepoDeleted => 'Đã xoá repository';
+
+  @override
+  String githubDeleteRepoFailed(String reason) {
+    return 'Xoá repository thất bại: $reason';
+  }
+
+  @override
+  String get githubRepoDescEmpty => 'Chưa có mô tả.';
+
+  @override
+  String get githubReadmeEmpty => 'Repository chưa có README.';
+
+  @override
+  String get githubReadmeFailed => 'Không tải được README.';
+
+  @override
+  String get githubDetails => 'Thông tin';
+
+  @override
+  String get githubVisibility => 'Hiển thị';
+
+  @override
+  String get githubLanguage => 'Ngôn ngữ';
+
+  @override
+  String get githubIssuesCount => 'Issue đang mở';
+
+  @override
+  String get githubSize => 'Dung lượng';
+
+  @override
+  String get githubHomepage => 'Trang chủ';
+
+  @override
+  String get githubOwner => 'Chủ sở hữu';
+
+  @override
+  String get githubNotSet => 'Chưa đặt';
+
+  @override
+  String get githubDangerZone => 'Vùng nguy hiểm';
+
+  @override
+  String get githubDangerZoneHint =>
+      'Xoá repository sẽ xoá toàn bộ mã nguồn, issue và lịch sử.';
+
+  @override
+  String get githubEditRepoTitle => 'Sửa thông tin repository';
+
+  @override
+  String get githubSaved => 'Đã lưu thay đổi';
+
+  @override
+  String githubSaveFailed(String reason) {
+    return 'Lưu thất bại: $reason';
+  }
+
+  @override
+  String get githubRepoHomepageLabel => 'Trang chủ (tuỳ chọn)';
+
+  @override
+  String get githubArchivedLabel => 'Lưu trữ repository';
+
+  @override
+  String get githubArchivedHint => 'Repository lưu trữ chỉ đọc.';
+
+  @override
+  String get githubBranch => 'Nhánh';
+
+  @override
+  String get githubBranchTooltip => 'Chọn nhánh';
+
+  @override
+  String githubBranchesFailed(String reason) {
+    return 'Không tải được nhánh: $reason';
+  }
+
+  @override
+  String get githubEmptyDirectory => 'Thư mục trống.';
+
+  @override
+  String get githubAddFile => 'Thêm tệp';
+
+  @override
+  String get githubAddFileTitle => 'Tạo tệp mới';
+
+  @override
+  String get githubFilePathLabel => 'Đường dẫn tệp';
+
+  @override
+  String get githubFilePathHint => 'docs/readme.md';
+
+  @override
+  String get githubFilePathInvalid => 'Đường dẫn không hợp lệ.';
+
+  @override
+  String githubDirectoryFailed(String reason) {
+    return 'Không tải được thư mục: $reason';
+  }
+
+  @override
+  String get githubFileMenuDelete => 'Xoá';
+
+  @override
+  String get githubFileMenuOpen => 'Mở trên GitHub';
+
+  @override
+  String githubFileLoadFailed(String reason) {
+    return 'Không tải được tệp: $reason';
+  }
+
+  @override
+  String get githubFileBinary => 'Tệp nhị phân không thể sửa trong app.';
+
+  @override
+  String get githubFileTooLarge =>
+      'Tệp quá lớn để sửa qua GitHub API (giới hạn 1 MB).';
+
+  @override
+  String get githubFileNotEditable => 'Không thể sửa tệp này trong app.';
+
+  @override
+  String get githubFileNewTitle => 'Tệp mới';
+
+  @override
+  String get githubFilePreview => 'Xem trước';
+
+  @override
+  String get githubCommitMessageLabel => 'Nội dung commit';
+
+  @override
+  String get githubCommitAction => 'Commit';
+
+  @override
+  String githubCommitSuccess(String sha) {
+    return 'Đã commit $sha';
+  }
+
+  @override
+  String githubCommitFailed(String reason) {
+    return 'Commit thất bại: $reason';
+  }
+
+  @override
+  String githubFileDeleted(String path) {
+    return 'Đã xoá $path';
+  }
+
+  @override
+  String get githubDeleteFileTitle => 'Xoá tệp?';
+
+  @override
+  String githubDeleteFileBody(String path, String branch) {
+    return '$path sẽ bị xoá khỏi nhánh $branch.';
+  }
+
+  @override
+  String get githubDeleteFileAction => 'Xoá tệp';
+
+  @override
+  String get githubUnsavedTitle => 'Bỏ thay đổi?';
+
+  @override
+  String get githubUnsavedBody =>
+      'Bạn có thay đổi chưa commit. Rời trang sẽ mất các thay đổi này.';
+
+  @override
+  String get githubStay => 'Ở lại';
+
+  @override
+  String get githubLeave => 'Rời đi';
+
+  @override
+  String githubLinesCount(int count) {
+    return '$count dòng';
+  }
+
+  @override
+  String githubCharsCount(int count) {
+    return '$count ký tự';
+  }
+
+  @override
+  String githubCommitsFailed(String reason) {
+    return 'Không tải được commit: $reason';
+  }
+
+  @override
+  String get githubNoCommits => 'Chưa có commit.';
+
+  @override
+  String get githubRecentCommits => 'Commit gần đây';
+
+  @override
+  String get githubErrorUnauthorized =>
+      'Token không hợp lệ hoặc đã hết hạn. Hãy ngắt kết nối và đăng nhập lại.';
+
+  @override
+  String get githubErrorForbidden => 'Token không đủ quyền cho thao tác này.';
+
+  @override
+  String get githubErrorNotFound => 'Không tìm thấy repository hoặc tệp.';
+
+  @override
+  String get githubErrorRateLimited =>
+      'Đã chạm giới hạn API GitHub. Thử lại sau.';
+
+  @override
+  String githubErrorRateLimitedUntil(String time) {
+    return 'Đã chạm giới hạn API GitHub. Thử lại sau $time.';
+  }
+
+  @override
+  String get githubErrorConflict =>
+      'Tệp đã thay đổi ở nơi khác. Tải lại rồi thử lại.';
+
+  @override
+  String githubErrorValidation(String reason) {
+    return 'GitHub từ chối yêu cầu: $reason';
+  }
+
+  @override
+  String get githubErrorNetwork =>
+      'Không kết nối được GitHub. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get githubErrorTooLarge => 'Tệp vượt giới hạn 1 MB của GitHub API.';
+
+  @override
+  String get githubErrorInvalidResponse => 'Phản hồi GitHub không hợp lệ.';
+
+  @override
+  String githubErrorUnknown(String reason) {
+    return 'Đã xảy ra lỗi: $reason';
+  }
+
+  @override
+  String get githubRetry => 'Thử lại';
+
+  @override
+  String get githubTimeJustNow => 'vừa xong';
+
+  @override
+  String githubTimeMinutes(int count) {
+    return '$count phút trước';
+  }
+
+  @override
+  String githubTimeHours(int count) {
+    return '$count giờ trước';
+  }
+
+  @override
+  String githubTimeDays(int count) {
+    return '$count ngày trước';
+  }
+
+  @override
+  String githubTimeMonths(int count) {
+    return '$count tháng trước';
+  }
+
+  @override
+  String githubTimeYears(int count) {
+    return '$count năm trước';
+  }
+
+  @override
+  String get githubTimeUnknown => 'không rõ';
+
+  @override
+  String get githubLoading => 'Đang tải…';
+
+  @override
+  String githubSignInFailed(String reason) {
+    return 'Kết nối thất bại: $reason';
+  }
+
+  @override
+  String get githubReadOnly => 'Chỉ đọc';
+
+  @override
+  String get githubAccountTooltip => 'Tài khoản GitHub';
+
+  @override
+  String get githubTokenVisible => 'Hiện token';
+
+  @override
+  String get githubTokenHidden => 'Ẩn token';
+
+  @override
+  String get githubCommitTitle => 'Commit thay đổi';
+
+  @override
+  String get githubCommitMessageRequired =>
+      'Nội dung commit không được để trống.';
+
+  @override
+  String get githubDefaultBranchLabel => 'Nhánh mặc định';
+
+  @override
+  String get githubReadmeTitle => 'README';
 }
