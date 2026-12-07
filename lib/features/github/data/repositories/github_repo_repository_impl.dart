@@ -33,11 +33,13 @@ class GithubRepoRepositoryImpl implements GithubRepoRepository {
   Future<GithubRepoPage> searchRepos({
     required String query,
     required String owner,
+    required GithubVisibility visibility,
     required int page,
     required int perPage,
   }) => _datasource.searchRepos(
     query: query,
     owner: owner,
+    visibility: visibility,
     page: page,
     perPage: perPage,
   );

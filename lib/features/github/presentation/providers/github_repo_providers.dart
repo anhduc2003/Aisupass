@@ -145,6 +145,7 @@ class GithubRepoFeedController extends _$GithubRepoFeedController {
         ? await repository.searchRepos(
             query: _query.search.trim(),
             owner: session.account.login,
+            visibility: _query.visibility,
             page: page,
             perPage: pageSize,
           )

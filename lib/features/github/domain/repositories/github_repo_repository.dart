@@ -24,6 +24,7 @@ abstract interface class GithubRepoRepository {
   Future<GithubRepoPage> searchRepos({
     required String query,
     required String owner,
+    required GithubVisibility visibility,
     required int page,
     required int perPage,
   });

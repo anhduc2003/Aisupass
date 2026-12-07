@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:Aisupass/core/storage/json_codec.dart';
 import 'package:Aisupass/core/storage/secure_store.dart';
 import 'package:Aisupass/core/storage/storage_providers.dart';
@@ -38,6 +40,36 @@ void main() {
     expect(secure.token, 'test-token');
     expect(find.text('Duc Doan'), findsOneWidget);
     expect(find.textContaining('Chưa có repository nào'), findsOneWidget);
+  });
+
+  test('refresh 完成后不会把已退出的登录状态恢复', () async {
+    final _FakeSecureStore secure = _FakeSecureStore()..token = 'test-token';
+    final _DelayedAuthRepository authRepository = _DelayedAuthRepository();
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        secureStoreProvider.overrideWithValue(secure),
+        githubAuthRepositoryProvider.overrideWithValue(authRepository),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(githubAuthProvider, (_, _) {});
+
+    final session = await container.read(githubAuthProvider.future);
+    expect(session?.token, 'test-token');
+
+    final Future<void> refresh = container
+        .read(githubAuthProvider.notifier)
+        .refresh();
+    expect(authRepository.calls, 2);
+
+    await container.read(githubAuthProvider.notifier).signOut();
+    expect(container.read(githubAuthProvider).value, isNull);
+
+    authRepository.refreshGate.complete();
+    await refresh;
+
+    expect(container.read(githubAuthProvider).value, isNull);
+    expect(secure.token, isNull);
   });
 
   testWidgets('token 无效时停在表单并显示失败原因', (WidgetTester tester) async {
@@ -148,4 +180,24 @@ class _FakeRepoRepository implements GithubRepoRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _DelayedAuthRepository implements GithubAuthRepository {
+  final Completer<void> refreshGate = Completer<void>();
+  int calls = 0;
+
+  @override
+  Future<GithubAccount> fetchAccount(String token) async {
+    calls += 1;
+    if (calls == 1) return _account;
+    await refreshGate.future;
+    return _account;
+  }
+
+  static const GithubAccount _account = GithubAccount(
+    login: 'dugongzi',
+    name: 'Duc Doan',
+    publicRepos: 1,
+    privateRepos: 1,
+  );
 }

@@ -517,8 +517,15 @@ class _OverviewTab extends ConsumerWidget {
                   data: text,
                   selectable: true,
                   onTapLink: (String text, String? href, String title) {
-                    if (href != null) {
-                      unawaited(openExternalLink(context, href));
+                    if (href == null) return;
+                    final String? link = GithubLinks.resolveMarkdownLink(
+                      href: href,
+                      fullName: repo.fullName,
+                      branch: branch,
+                      sourcePath: file?.path ?? 'README.md',
+                    );
+                    if (link != null) {
+                      unawaited(openExternalLink(context, link));
                     }
                   },
                   styleSheet: MarkdownStyleSheet.fromTheme(context.theme)

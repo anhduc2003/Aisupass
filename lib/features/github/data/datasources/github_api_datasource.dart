@@ -90,12 +90,19 @@ class GithubApiDatasource {
   Future<GithubRepoPage> searchRepos({
     required String query,
     required String owner,
+    required GithubVisibility visibility,
     required int page,
     required int perPage,
   }) async {
-    final String qualified = query.trim().isEmpty
-        ? 'user:$owner'
-        : '$query user:$owner';
+    final List<String> qualifiers = <String>[
+      if (query.trim().isNotEmpty) query.trim(),
+      'user:$owner',
+      if (visibility == GithubVisibility.private)
+        'is:private'
+      else if (visibility == GithubVisibility.public)
+        'is:public',
+    ];
+    final String qualified = qualifiers.join(' ');
     final Response<dynamic> response = await _get(
       '/search/repositories',
       queryParameters: <String, dynamic>{
@@ -130,18 +137,23 @@ class GithubApiDatasource {
   }
 
   Future<List<GithubBranch>> fetchBranches(String fullName) async {
-    final Response<dynamic> response = await _get(
-      '${_repoPath(fullName)}/branches',
-      queryParameters: <String, dynamic>{'per_page': 100},
-    );
-    final List<dynamic> items = _asList(
-      response.data,
-      'GET ${_repoPath(fullName)}/branches',
-    );
-    return <GithubBranch>[
-      for (final dynamic item in items)
-        GithubBranchDto.fromJson(_asMap(item, 'GET branches')).toEntity(),
-    ];
+    final String path = '${_repoPath(fullName)}/branches';
+    final List<GithubBranch> branches = <GithubBranch>[];
+    int page = 1;
+    while (true) {
+      final Response<dynamic> response = await _get(
+        path,
+        queryParameters: <String, dynamic>{'per_page': 100, 'page': page},
+      );
+      final List<dynamic> items = _asList(response.data, 'GET $path');
+      branches.addAll(<GithubBranch>[
+        for (final dynamic item in items)
+          GithubBranchDto.fromJson(_asMap(item, 'GET branches')).toEntity(),
+      ]);
+      if (items.length < 100) break;
+      page += 1;
+    }
+    return branches;
   }
 
   Future<GithubDirectory> fetchDirectory({

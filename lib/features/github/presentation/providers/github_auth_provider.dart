@@ -51,6 +51,9 @@ String githubAccessToken(Ref ref) =>
 /// 网络失败则保留 token 并让页面显示重试入口，避免断网把登录状态清空。
 @Riverpod(keepAlive: true)
 class GithubAuth extends _$GithubAuth {
+  /// 登录代数：登录 / 退出都会 +1，用来丢弃过期的异步结果。
+  int _revision = 0;
+
   @override
   Future<GithubSession?> build() async {
     final SecureStore secure = ref.read(secureStoreProvider);
@@ -82,13 +85,15 @@ class GithubAuth extends _$GithubAuth {
       );
     }
 
+    final int revision = ++_revision;
     final GithubAccount account = await ref
         .read(githubAuthRepositoryProvider)
         .fetchAccount(token);
+    if (!ref.mounted || revision != _revision) return account;
     await ref
         .read(secureStoreProvider)
         .write<String>(githubTokenStorageKey, token);
-    if (!ref.mounted) return account;
+    if (!ref.mounted || revision != _revision) return account;
     state = AsyncData<GithubSession?>(
       GithubSession(token: token, account: account),
     );
@@ -97,6 +102,7 @@ class GithubAuth extends _$GithubAuth {
 
   /// 断开连接并删除本地 token。
   Future<void> signOut() async {
+    _revision += 1;
     await ref.read(secureStoreProvider).delete(githubTokenStorageKey);
     if (!ref.mounted) return;
     state = const AsyncData<GithubSession?>(null);
@@ -109,18 +115,22 @@ class GithubAuth extends _$GithubAuth {
       ref.invalidateSelf();
       return;
     }
+
+    final int revision = _revision;
     try {
       final GithubAccount account = await ref
           .read(githubAuthRepositoryProvider)
           .fetchAccount(previous.token);
-      if (!ref.mounted) return;
+      if (!ref.mounted || revision != _revision) return;
+      if (state.value?.token != previous.token) return;
       state = AsyncData<GithubSession?>(previous.copyWith(account: account));
     } on GithubException catch (error, stackTrace) {
+      if (!ref.mounted || revision != _revision) return;
       if (error.isUnauthorized) {
         await signOut();
         return;
       }
-      if (!ref.mounted) return;
+      if (state.value?.token != previous.token) return;
       state = AsyncData<GithubSession?>(previous);
       Error.throwWithStackTrace(error, stackTrace);
     }

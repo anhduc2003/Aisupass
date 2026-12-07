@@ -154,6 +154,58 @@ void main() {
     expect(commit.shortSha, 'commit-');
   });
 
+  test('search sends visibility qualifier and updated sort', () async {
+    late RequestOptions sent;
+    final _FakeAdapter adapter = _FakeAdapter((RequestOptions options) {
+      sent = options;
+      return _json(<String, dynamic>{'total_count': 0, 'items': <dynamic>[]});
+    });
+    final GithubApiDatasource api = _api(adapter);
+
+    await api.searchRepos(
+      query: 'dart',
+      owner: 'dugongzi',
+      visibility: GithubVisibility.private,
+      page: 1,
+      perPage: 30,
+    );
+
+    expect(sent.uri.queryParameters['q'], 'dart user:dugongzi is:private');
+    expect(sent.uri.queryParameters['sort'], 'updated');
+  });
+
+  test('branch listing aggregates pages until a short page arrives', () async {
+    int requests = 0;
+    final _FakeAdapter adapter = _FakeAdapter((RequestOptions options) {
+      requests += 1;
+      final int page = int.parse(options.uri.queryParameters['page']!);
+      expect(options.uri.queryParameters['per_page'], '100');
+      if (page == 1) {
+        return _json(<Map<String, dynamic>>[
+          for (int i = 0; i < 100; i += 1)
+            <String, dynamic>{
+              'name': 'branch-$i',
+              'commit': <String, dynamic>{'sha': 'sha-$i'},
+            },
+        ]);
+      }
+      return _json(<Map<String, dynamic>>[
+        <String, dynamic>{
+          'name': 'last-branch',
+          'commit': <String, dynamic>{'sha': 'last-sha'},
+        },
+      ]);
+    });
+    final GithubApiDatasource api = _api(adapter);
+
+    final branches = await api.fetchBranches('dugongzi/aisupass');
+
+    expect(requests, 2);
+    expect(branches, hasLength(101));
+    expect(branches.last.name, 'last-branch');
+    expect(branches.last.sha, 'last-sha');
+  });
+
   test('creating a repository posts the form and maps the response', () async {
     late RequestOptions sent;
     final _FakeAdapter adapter = _FakeAdapter((RequestOptions options) {

@@ -537,11 +537,15 @@ class _GithubRepoBrowser extends HookConsumerWidget {
                               ),
                             ),
                           ),
-                          SizedBox(width: 8.w),
-                          _SortButton(
-                            value: query.sort,
-                            onChanged: onSortChanged,
-                          ),
+                          // Search API 只支持按更新时间排序；搜索时隐藏排序，
+                          // 避免展示一个不会生效的选项。
+                          if (!query.isSearching) ...<Widget>[
+                            SizedBox(width: 8.w),
+                            _SortButton(
+                              value: query.sort,
+                              onChanged: onSortChanged,
+                            ),
+                          ],
                         ],
                       ),
                       SizedBox(height: 10.h),

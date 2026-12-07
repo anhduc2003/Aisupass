@@ -279,12 +279,13 @@ class GithubFilePage extends HookConsumerWidget {
         body: isNew
             ? _FileEditor(
                 controller: controller,
+                fullName: fullName,
                 path: path,
                 branch: branch,
                 sha: sha.value,
                 preview: preview.value,
                 isMarkdown: _isMarkdownPath(path),
-                readOnly: !canEdit,
+                readOnly: !canEdit || saving.value,
               )
             : fileAsync!.when(
                 loading: () => const Loading(),
@@ -305,12 +306,13 @@ class GithubFilePage extends HookConsumerWidget {
                   }
                   return _FileEditor(
                     controller: controller,
+                    fullName: fullName,
                     path: path,
                     branch: branch,
                     sha: file.sha,
                     preview: preview.value,
                     isMarkdown: file.isMarkdown,
-                    readOnly: !canEdit,
+                    readOnly: !canEdit || saving.value,
                   );
                 },
               ),
@@ -413,6 +415,7 @@ class _SaveButton extends StatelessWidget {
 class _FileEditor extends StatelessWidget {
   const _FileEditor({
     required this.controller,
+    required this.fullName,
     required this.path,
     required this.branch,
     required this.sha,
@@ -422,6 +425,7 @@ class _FileEditor extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final String fullName;
   final String path;
   final String branch;
   final String sha;
@@ -445,8 +449,15 @@ class _FileEditor extends StatelessWidget {
                     data: controller.text,
                     selectable: true,
                     onTapLink: (String text, String? href, String title) {
-                      if (href != null) {
-                        unawaited(openExternalLink(context, href));
+                      if (href == null) return;
+                      final String? link = GithubLinks.resolveMarkdownLink(
+                        href: href,
+                        fullName: fullName,
+                        branch: branch,
+                        sourcePath: path,
+                      );
+                      if (link != null) {
+                        unawaited(openExternalLink(context, link));
                       }
                     },
                   ),
