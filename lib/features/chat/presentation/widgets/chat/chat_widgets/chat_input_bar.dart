@@ -221,8 +221,12 @@ class ChatInputBar extends HookConsumerWidget {
             ),
             child: Row(
               children: <Widget>[
-                _RepoChip(repo: chatRepo, isDesktop: isDesktop),
-                const Spacer(),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _RepoChip(repo: chatRepo, isDesktop: isDesktop),
+                  ),
+                ),
                 _BarIconButton(
                   icon: Icons.smart_toy_outlined,
                   highlight: activeAgent != null,
