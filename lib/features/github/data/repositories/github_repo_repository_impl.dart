@@ -53,6 +53,36 @@ class GithubRepoRepositoryImpl implements GithubRepoRepository {
       _datasource.fetchBranches(fullName);
 
   @override
+  Future<List<String>> fetchTree({required String fullName, String ref = ''}) =>
+      _datasource.fetchTree(fullName: fullName, ref: ref);
+
+  @override
+  Future<void> createBranch({
+    required String fullName,
+    required String branch,
+    String from = '',
+  }) => _datasource.createBranch(
+    fullName: fullName,
+    branch: branch,
+    from: from,
+  );
+
+  @override
+  Future<String> createPullRequest({
+    required String fullName,
+    required String title,
+    required String head,
+    String base = '',
+    String body = '',
+  }) => _datasource.createPullRequest(
+    fullName: fullName,
+    title: title,
+    head: head,
+    base: base,
+    body: body,
+  );
+
+  @override
   Future<GithubDirectory> fetchDirectory({
     required String fullName,
     required String path,

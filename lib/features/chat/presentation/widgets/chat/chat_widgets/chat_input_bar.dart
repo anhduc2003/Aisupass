@@ -12,6 +12,9 @@ import 'package:Aisupass/features/chat/presentation/providers/chat_action_provid
 import 'package:Aisupass/features/chat/presentation/providers/chat_skill_provider.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/chat_prompt_sheet.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/prompt_expand_sheet.dart';
+import 'package:Aisupass/features/github/domain/models/github_chat_repo.dart';
+import 'package:Aisupass/features/github/presentation/providers/github_chat_provider.dart';
+import 'package:Aisupass/features/github/presentation/widgets/github_chat_repo_sheet.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -53,6 +56,10 @@ class ChatInputBar extends HookConsumerWidget {
         .watch(chatSkillsProvider)
         .value
         ?.activeAgent;
+    // 选中的 GitHub 仓库：chip 常驻输入栏，AI 工具默认读写它。
+    final GithubChatRepo? chatRepo = ref
+        .watch(githubChatRepoSelectionProvider)
+        .value;
 
     void submit() {
       if (streaming || !canSend) return;
@@ -213,8 +220,9 @@ class ChatInputBar extends HookConsumerWidget {
               isDesktop ? 6 : 6.h,
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
+                _RepoChip(repo: chatRepo, isDesktop: isDesktop),
+                const Spacer(),
                 _BarIconButton(
                   icon: Icons.smart_toy_outlined,
                   highlight: activeAgent != null,
@@ -517,6 +525,71 @@ class _SendButton extends StatelessWidget {
               color: active
                   ? colors.onPrimary
                   : colors.onSurfaceVariant.withValues(alpha: 0.55),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 输入栏左侧的仓库 chip：没选时提示「选 repo」，选中后显示 owner/name。
+class _RepoChip extends StatelessWidget {
+  const _RepoChip({required this.repo, required this.isDesktop});
+
+  final GithubChatRepo? repo;
+  final bool isDesktop;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = context.colorScheme;
+    final bool active = repo != null;
+    return Padding(
+      padding: EdgeInsets.only(left: isDesktop ? 2 : 2.w),
+      child: Tooltip(
+        message: active
+            ? context.l10n.githubChatChipTooltip
+            : context.l10n.githubChatPickRepo,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => showGithubChatRepoSheet(context),
+          child: Container(
+            height: isDesktop ? 26 : 26.h,
+            padding: EdgeInsets.symmetric(horizontal: isDesktop ? 8 : 8.w),
+            constraints: BoxConstraints(maxWidth: isDesktop ? 190 : 150.w),
+            decoration: BoxDecoration(
+              color: active
+                  ? colors.primary.withValues(alpha: 0.12)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: active
+                    ? colors.primary.withValues(alpha: 0.35)
+                    : colors.outline.withValues(alpha: 0.3),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  active ? Icons.code_rounded : Icons.add_link_rounded,
+                  size: isDesktop ? 14 : 14.sp,
+                  color: active ? colors.primary : colors.onSurfaceVariant,
+                ),
+                SizedBox(width: isDesktop ? 4 : 4.w),
+                Flexible(
+                  child: Text(
+                    active ? repo!.fullName : context.l10n.githubChatPickRepo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: isDesktop ? 11 : 11.sp,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                      color: active ? colors.primary : colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

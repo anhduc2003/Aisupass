@@ -5544,7 +5544,7 @@
   "@toolchainNoTermux": {
     "description": "Shown when installing a toolchain needs Termux."
   },
-    "settingsGithubSection": "GitHub",
+  "settingsGithubSection": "GitHub",
   "githubTitle": "GitHub",
   "githubEntrySubtitle": "管理仓库、浏览文件并在应用内提交修改",
   "githubSignInTitle": "连接 GitHub",
@@ -5871,5 +5871,14 @@
   "githubCommitTitle": "提交修改",
   "githubCommitMessageRequired": "提交说明不能为空。",
   "githubDefaultBranchLabel": "默认分支",
-  "githubReadmeTitle": "README"
+  "githubReadmeTitle": "README",
+  "githubChatPickRepo": "Chọn repo",
+  "githubChatChipTooltip": "AI sẽ đọc và sửa repo này",
+  "githubChatSheetTitle": "Repo cho AI trong chat",
+  "githubChatSignInHint": "Đăng nhập GitHub trong Cài đặt → GitHub để chọn repository cho AI.",
+  "githubChatSignIn": "Mở Cài đặt GitHub",
+  "githubChatSearch": "Tìm repository",
+  "githubChatReposFailed": "Không tải được repository — kiểm tra đăng nhập và mạng.",
+  "githubChatNoRepos": "Không có repository nào khớp.",
+  "githubChatClear": "Bỏ chọn repo"
 }

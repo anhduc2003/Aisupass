@@ -2108,7 +2108,7 @@
   "toolchainInstalled": "Đã cài {tool}",
   "toolchainInstallFailed": "Cài thất bại — xem log trong cửa sổ kết quả.",
   "toolchainNoTermux": "Chưa có Termux — cài Termux từ F-Droid trước.",
-    "settingsGithubSection": "GitHub",
+  "settingsGithubSection": "GitHub",
   "githubTitle": "GitHub",
   "githubEntrySubtitle": "Quản lý repo, duyệt tệp và commit ngay trong app",
   "githubSignInTitle": "Kết nối GitHub",
@@ -2250,5 +2250,14 @@
   "githubCommitTitle": "Commit thay đổi",
   "githubCommitMessageRequired": "Nội dung commit không được để trống.",
   "githubDefaultBranchLabel": "Nhánh mặc định",
-  "githubReadmeTitle": "README"
+  "githubReadmeTitle": "README",
+  "githubChatPickRepo": "Chọn repo",
+  "githubChatChipTooltip": "AI sẽ đọc và sửa repo này",
+  "githubChatSheetTitle": "Repo cho AI trong chat",
+  "githubChatSignInHint": "Đăng nhập GitHub trong Cài đặt → GitHub để chọn repository cho AI.",
+  "githubChatSignIn": "Mở Cài đặt GitHub",
+  "githubChatSearch": "Tìm repository",
+  "githubChatReposFailed": "Không tải được repository — kiểm tra đăng nhập và mạng.",
+  "githubChatNoRepos": "Không có repository nào khớp.",
+  "githubChatClear": "Bỏ chọn repo"
 }

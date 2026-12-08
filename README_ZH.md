@@ -40,7 +40,7 @@
 | 提权 | GhostLock（CVE-2026-43499）、DirtyFrag（CVE-2026-43284）、GhostKey（CVE-2026-98260） |
 | 内核表 | 从 `boot.img` 或 OTA 包导入，查看与编辑 |
 | 排障 | 逐次运行记录与失败诊断 |
-| GitHub | 在设置页绑定 personal access token，浏览、创建、编辑与删除仓库，阅读代码并在应用内提交文件修改 |
+| GitHub | 在设置页绑定 personal access token，浏览、创建、编辑与删除仓库，阅读代码、在应用内提交文件修改，并让对话里的 AI 直接读写输入栏选中的仓库、创建分支与 PR |
 
 ## 上游代码怎么用
 
@@ -79,6 +79,8 @@ flutter build apk --debug
 - Fine-grained token：为要管理的仓库授予 **Contents**（读写）、**Metadata**（读取）和 **Administration**（读写）。
 
 绑定后可浏览自己创建或参与的仓库，支持搜索、可见性筛选与排序。进入仓库可切换分支、浏览目录与 README、查看最近提交、编辑或新建文件、删除文件，并为每次改动填写提交说明。二进制文件与超过 GitHub Contents API 上限（1 MB）的文件只读；提交时文件已被他人修改会返回冲突提示，不会覆盖新内容。
+
+对话输入栏还有仓库 chip：选中后 AI 通过 `github_*` 工具直接操作该仓库——递归文件树、读取文件及其 blob sha、提交新版本（默认分支或临时评审分支）、创建分支、开 pull request。每次写入都是 GitHub 上的真实提交并返回链接，token 不会出现在工具结果里。
 
 Token 保存在平台安全存储（Keystore / Keychain / DPAPI / libsecret），只会发送到 `api.github.com`。
 

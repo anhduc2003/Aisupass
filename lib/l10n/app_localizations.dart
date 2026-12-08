@@ -8889,6 +8889,60 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'README'**
   String get githubReadmeTitle;
+
+  /// No description provided for @githubChatPickRepo.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chọn repo'**
+  String get githubChatPickRepo;
+
+  /// No description provided for @githubChatChipTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI sẽ đọc và sửa repo này'**
+  String get githubChatChipTooltip;
+
+  /// No description provided for @githubChatSheetTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Repo cho AI trong chat'**
+  String get githubChatSheetTitle;
+
+  /// No description provided for @githubChatSignInHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đăng nhập GitHub trong Cài đặt → GitHub để chọn repository cho AI.'**
+  String get githubChatSignInHint;
+
+  /// No description provided for @githubChatSignIn.
+  ///
+  /// In zh, this message translates to:
+  /// **'Mở Cài đặt GitHub'**
+  String get githubChatSignIn;
+
+  /// No description provided for @githubChatSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'Tìm repository'**
+  String get githubChatSearch;
+
+  /// No description provided for @githubChatReposFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'Không tải được repository — kiểm tra đăng nhập và mạng.'**
+  String get githubChatReposFailed;
+
+  /// No description provided for @githubChatNoRepos.
+  ///
+  /// In zh, this message translates to:
+  /// **'Không có repository nào khớp.'**
+  String get githubChatNoRepos;
+
+  /// No description provided for @githubChatClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'Bỏ chọn repo'**
+  String get githubChatClear;
 }
 
 class _AppLocalizationsDelegate

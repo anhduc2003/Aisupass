@@ -156,6 +156,100 @@ class GithubApiDatasource {
     return branches;
   }
 
+  /// 递归文件树；[ref] 为空时读默认分支。
+  ///
+  /// Contents API 一次只给一层目录，聊天里的模型需要完整路径才能定位文件，
+  /// 所以这里走 Git Trees API，一次拿到全仓库路径。
+  Future<List<String>> fetchTree({
+    required String fullName,
+    String ref = '',
+  }) async {
+    final String target = ref.trim().isEmpty
+        ? 'HEAD'
+        : _encodeRef(ref.trim());
+    final String path = '${_repoPath(fullName)}/git/trees/$target';
+    final Map<String, dynamic> json = _asMap(
+      (await _get(
+        path,
+        queryParameters: <String, dynamic>{'recursive': 1},
+      )).data,
+      'GET $path',
+    );
+    final List<dynamic> tree = _asList(json['tree'], 'GET git/trees');
+    final List<String> paths = <String>[];
+    for (final dynamic item in tree) {
+      final Map<String, dynamic> node = _asMap(item, 'GET git/trees');
+      final Object? nodePath = node['path'];
+      if (nodePath is String && nodePath.isNotEmpty) paths.add(nodePath);
+    }
+    return paths;
+  }
+
+  /// 从 [from]（默认分支）建新分支；分支已存在时视为成功。
+  Future<void> createBranch({
+    required String fullName,
+    required String branch,
+    String from = '',
+  }) async {
+    final String source = from.trim().isEmpty
+        ? (await fetchRepo(fullName)).defaultBranch
+        : from.trim();
+    final String refPath =
+        '${_repoPath(fullName)}/git/ref/heads/${_encodeRef(source)}';
+    final Map<String, dynamic> json = _asMap(
+      (await _get(refPath)).data,
+      'GET $refPath',
+    );
+    final Object? object = json['object'];
+    final Object? sha = object is Map ? object['sha'] : null;
+    if (sha is! String || sha.isEmpty) {
+      throw const GithubException(
+        GithubFailure.invalidResponse,
+        message: 'Thiếu sha của nhánh nguồn',
+      );
+    }
+    try {
+      await _post(
+        '${_repoPath(fullName)}/git/refs',
+        body: <String, dynamic>{'ref': 'refs/heads/$branch', 'sha': sha},
+      );
+    } on GithubException catch (error) {
+      // 422 "Reference already exists"：分支已存在，保持幂等。
+      if (error.statusCode == 422 &&
+          error.message.toLowerCase().contains('already exists')) {
+        return;
+      }
+      rethrow;
+    }
+  }
+
+  /// 建 PR；返回 html_url（GitHub 没给时为空串）。
+  Future<String> createPullRequest({
+    required String fullName,
+    required String title,
+    required String head,
+    String base = '',
+    String body = '',
+  }) async {
+    final String target = base.trim().isEmpty
+        ? (await fetchRepo(fullName)).defaultBranch
+        : base.trim();
+    final Map<String, dynamic> json = _asMap(
+      (await _post(
+        '${_repoPath(fullName)}/pulls',
+        body: <String, dynamic>{
+          'title': title,
+          'head': head,
+          'base': target,
+          'body': body,
+        },
+      )).data,
+      'POST ${_repoPath(fullName)}/pulls',
+    );
+    final Object? url = json['html_url'];
+    return url is String ? url : '';
+  }
+
   Future<GithubDirectory> fetchDirectory({
     required String fullName,
     required String path,
@@ -352,6 +446,10 @@ class GithubApiDatasource {
       throw mapGithubError(error);
     }
   }
+
+  /// ref 可能带 `/`（feature/x），逐段编码后拼进 URL。
+  String _encodeRef(String ref) =>
+      ref.split('/').map(Uri.encodeComponent).join('/');
 
   String _repoPath(String fullName) {
     final List<String> parts = fullName.trim().split('/');

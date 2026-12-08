@@ -5136,4 +5136,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get githubReadmeTitle => 'README';
+
+  @override
+  String get githubChatPickRepo => 'Pick repo';
+
+  @override
+  String get githubChatChipTooltip => 'The AI reads and edits this repo';
+
+  @override
+  String get githubChatSheetTitle => 'Repo for the chat AI';
+
+  @override
+  String get githubChatSignInHint =>
+      'Sign in under Settings → GitHub to pick a repository for the AI.';
+
+  @override
+  String get githubChatSignIn => 'Open GitHub settings';
+
+  @override
+  String get githubChatSearch => 'Search repositories';
+
+  @override
+  String get githubChatReposFailed =>
+      'Could not load repositories — check sign-in and network.';
+
+  @override
+  String get githubChatNoRepos => 'No repository matches.';
+
+  @override
+  String get githubChatClear => 'Clear repository';
 }

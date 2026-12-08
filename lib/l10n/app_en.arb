@@ -2350,7 +2350,7 @@
   "toolchainInstalled": "Installed {tool}",
   "toolchainInstallFailed": "Install failed — check the output.",
   "toolchainNoTermux": "Termux is missing — install it from F-Droid first.",
-    "settingsGithubSection": "GitHub",
+  "settingsGithubSection": "GitHub",
   "githubTitle": "GitHub",
   "githubEntrySubtitle": "Manage repositories, browse files and commit in the app",
   "githubSignInTitle": "Connect GitHub",
@@ -2492,5 +2492,14 @@
   "githubCommitTitle": "Commit changes",
   "githubCommitMessageRequired": "Commit message cannot be empty.",
   "githubDefaultBranchLabel": "Default branch",
-  "githubReadmeTitle": "README"
+  "githubReadmeTitle": "README",
+  "githubChatPickRepo": "Pick repo",
+  "githubChatChipTooltip": "The AI reads and edits this repo",
+  "githubChatSheetTitle": "Repo for the chat AI",
+  "githubChatSignInHint": "Sign in under Settings → GitHub to pick a repository for the AI.",
+  "githubChatSignIn": "Open GitHub settings",
+  "githubChatSearch": "Search repositories",
+  "githubChatReposFailed": "Could not load repositories — check sign-in and network.",
+  "githubChatNoRepos": "No repository matches.",
+  "githubChatClear": "Clear repository"
 }

@@ -40,7 +40,7 @@
 | Escalation | GhostLock (CVE-2026-43499), DirtyFrag (CVE-2026-43284), GhostKey (CVE-2026-98260) |
 | Kernel profiles | Import from `boot.img` or OTA packages, then inspect and edit |
 | Diagnostics | Per-run logs with failure diagnosis |
-| GitHub | Link a personal access token from Settings, then browse, create, edit and delete repositories, read code, and commit file changes from the app |
+| GitHub | Link a personal access token from Settings, then browse, create, edit and delete repositories, read code, commit file changes, and let the chat AI read, edit and open pull requests on the repository picked in the composer |
 
 ## How upstream code is used
 
@@ -79,6 +79,8 @@ flutter build apk --debug
 - Fine-grained token: grant **Contents** (read and write), **Metadata** (read) and **Administration** (read and write) on the repositories you want to manage.
 
 Once linked, the page lists repositories you own or collaborate on, with search, visibility filters and sorting. Inside a repository you can switch branches, browse directories and the README, read recent commits, edit or create files, delete files, and commit every change with its own message. Binary files and blobs above the GitHub Contents API limit (1 MB) open read-only. A stale edit comes back as a conflict and is reported instead of overwriting newer work.
+
+The chat composer also has a repository chip. Once a repository is picked, the assistant works on it directly through the `github_*` tools: list the recursive file tree, read a file with its blob sha, commit a new version (default branch or a review branch created on the fly), create branches and open pull requests. Every write is a real GitHub commit and returns its URL, and the token never appears in tool output.
 
 The token is kept in the platform secure storage (Keystore / Keychain / DPAPI / libsecret) and is only sent to `api.github.com`.
 

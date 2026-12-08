@@ -5150,4 +5150,33 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get githubReadmeTitle => 'README';
+
+  @override
+  String get githubChatPickRepo => 'Chọn repo';
+
+  @override
+  String get githubChatChipTooltip => 'AI sẽ đọc và sửa repo này';
+
+  @override
+  String get githubChatSheetTitle => 'Repo cho AI trong chat';
+
+  @override
+  String get githubChatSignInHint =>
+      'Đăng nhập GitHub trong Cài đặt → GitHub để chọn repository cho AI.';
+
+  @override
+  String get githubChatSignIn => 'Mở Cài đặt GitHub';
+
+  @override
+  String get githubChatSearch => 'Tìm repository';
+
+  @override
+  String get githubChatReposFailed =>
+      'Không tải được repository — kiểm tra đăng nhập và mạng.';
+
+  @override
+  String get githubChatNoRepos => 'Không có repository nào khớp.';
+
+  @override
+  String get githubChatClear => 'Bỏ chọn repo';
 }

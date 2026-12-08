@@ -33,6 +33,25 @@ abstract interface class GithubRepoRepository {
 
   Future<List<GithubBranch>> fetchBranches(String fullName);
 
+  /// 递归文件树；`ref` 为空时读默认分支。
+  Future<List<String>> fetchTree({required String fullName, String ref = ''});
+
+  /// 从 `from`（默认分支）建分支；已存在时视为成功。
+  Future<void> createBranch({
+    required String fullName,
+    required String branch,
+    String from = '',
+  });
+
+  /// 建 pull request，返回网页地址。
+  Future<String> createPullRequest({
+    required String fullName,
+    required String title,
+    required String head,
+    String base = '',
+    String body = '',
+  });
+
   Future<GithubDirectory> fetchDirectory({
     required String fullName,
     required String path,
