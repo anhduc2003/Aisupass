@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
+import 'package:Aisupass/features/il2cpp/data/datasources/app_catalog.dart';
 import 'package:Aisupass/features/il2cpp/data/il2cpp_analyzer.dart';
 import 'package:Aisupass/features/il2cpp/presentation/providers/il2cpp_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +40,50 @@ List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
     },
   ),
   ChatToolDefinition(
+    name: 'il2cpp_status',
+    description:
+        'Report which app is selected as the IL2CPP target and whether it has '
+        'already been probed. Call it when the user says "this app" or when '
+        'you are unsure which package the chat is working on.',
+    parameters: objectSchema(properties: <String, dynamic>{}),
+    execute: (Map<String, dynamic> arguments) async {
+      try {
+        final String selected = await ref.read(il2CppTargetProvider.future);
+        final Il2CppAnalyzer analyzer = ref.read(il2CppAnalyzerProvider);
+        String? label;
+        if (selected.isNotEmpty) {
+          try {
+            final List<InstalledApp> apps = await ref.read(
+              installedAppsProvider.future,
+            );
+            for (final InstalledApp app in apps) {
+              if (app.package == selected) {
+                label = app.label;
+                break;
+              }
+            }
+          } catch (_) {
+            // 原生目录不可用时只返回包名。
+          }
+        }
+        return jsonEncode(<String, Object?>{
+          'selectedPackage': selected.isEmpty ? null : selected,
+          'selectedLabel': label,
+          'probed': analyzer.sessionSnapshot(selected) != null,
+          if (selected.isNotEmpty)
+            'session': analyzer.sessionSnapshot(selected),
+          'hint': selected.isEmpty
+              ? 'No app selected yet. Call il2cpp_apps to show packages and '
+                    'ask the user which one to analyse.'
+              : 'Use this package for il2cpp_probe/dump/search. Pass package '
+                    'explicitly only when working on a different app.',
+        });
+      } catch (error) {
+        return jsonEncode(<String, Object?>{'error': _describe(error)});
+      }
+    },
+  ),
+  ChatToolDefinition(
     name: 'il2cpp_probe',
     description:
         'Inspect one installed app for IL2CPP: reads pm path and the APK '
@@ -48,14 +93,15 @@ List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
     parameters: objectSchema(
       properties: <String, dynamic>{
         'package': stringProperty(
-          description: 'Android package name, e.g. com.example.game.',
+          description:
+              'Android package name; defaults to the app selected in the '
+              'chat composer.',
         ),
       },
-      required: <String>['package'],
     ),
     execute: (Map<String, dynamic> arguments) async {
       try {
-        final String package = requireString(arguments, 'package');
+        final String package = await _resolvePackage(ref, arguments);
         final Map<String, Object?> result = await ref
             .read(il2CppAnalyzerProvider)
             .probe(package);

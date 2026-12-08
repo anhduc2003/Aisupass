@@ -6,6 +6,7 @@ import 'package:Aisupass/features/chat/domain/constants/builtin_skills.dart';
 import 'package:Aisupass/features/chat/domain/constants/chat_system_prompt.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_skill.dart';
 import 'package:Aisupass/features/chat/domain/skill_context.dart';
+import 'package:Aisupass/features/il2cpp/presentation/providers/il2cpp_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -241,13 +242,27 @@ chatSkillsProvider = AsyncNotifierProvider<ChatSkillsNotifier, ChatSkillsState>(
 /// 技能还没读出来时退回基础提示词，绝不因为技能没加载好而卡住对话。
 final Provider<String> chatSystemPromptProvider = Provider<String>((Ref ref) {
   final ChatSkillsState? skills = ref.watch(chatSkillsProvider).value;
-  if (skills == null) return chatSystemPrompt;
-  return composeChatSystemPrompt(
-    basePrompt: chatSystemPrompt,
-    skills: skills.knowledgeSkills,
-    enabled: skills.enabled,
-    agent: skills.activeAgent,
-  );
+  final String base = skills == null
+      ? chatSystemPrompt
+      : composeChatSystemPrompt(
+          basePrompt: chatSystemPrompt,
+          skills: skills.knowledgeSkills,
+          enabled: skills.enabled,
+          agent: skills.activeAgent,
+        );
+  // 输入栏选了 IL2CPP 目标应用时，把它写进系统提示词：用户说「app này」
+  // 时模型不用猜，也不必先调工具才知道选了什么。
+  final String target =
+      ref.watch(il2CppTargetProvider).value ??
+      ref.watch(il2CppAnalyzerProvider).lastPackage ??
+      '';
+  if (target.isEmpty) return base;
+  return '$base\n\n## IL2CPP target\n'
+      'The user selected the Android package `$target` with the IL2CPP chip in '
+      'the chat composer. Treat phrases like "this app", "ứng dụng này" or "the '
+      'game" as this package. Call il2cpp_probe(package: "$target") before '
+      'making any claim about its metadata, then use il2cpp_dump/search/'
+      'strings/disassemble with the same package.\n';
 });
 
 /// 新建条目的 id。
