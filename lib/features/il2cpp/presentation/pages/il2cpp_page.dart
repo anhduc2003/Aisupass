@@ -18,6 +18,15 @@ class Il2CppPage extends HookConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final ColorScheme scheme = context.colorScheme;
     final String target = ref.watch(il2CppTargetProvider).value ?? '';
+    final List<Il2CppAppChoice> choices =
+        ref.watch(il2CppAppChoicesProvider).value ?? const <Il2CppAppChoice>[];
+    String labelOf(String package) {
+      for (final Il2CppAppChoice app in choices) {
+        if (app.package == package) return app.label;
+      }
+      return package;
+    }
+
     final ValueNotifier<Map<String, Object?>?> result =
         useState<Map<String, Object?>?>(null);
     final ValueNotifier<bool> busy = useState<bool>(false);
@@ -131,13 +140,19 @@ class Il2CppPage extends HookConsumerWidget {
           SizedBox(height: 12.h),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.android_rounded, size: 22.sp),
+            leading: target.isEmpty
+                ? Icon(Icons.android_rounded, size: 26.sp)
+                : Il2CppAppIcon(package: target, size: 30),
             title: Text(
-              target.isEmpty ? l10n.il2cppNoTarget : target,
+              target.isEmpty ? l10n.il2cppNoTarget : labelOf(target),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 13.sp),
             ),
             subtitle: Text(
-              l10n.il2cppPickApp,
+              target.isEmpty ? l10n.il2cppPickApp : target,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11.sp),
             ),
             trailing: Icon(Icons.chevron_right_rounded, size: 20.sp),
@@ -173,6 +188,18 @@ class Il2CppPage extends HookConsumerWidget {
               error.value!,
               style: TextStyle(fontSize: 11.5.sp, color: scheme.error),
             ),
+            if ('${result.value?['hint'] ?? ''}'.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(top: 4.h),
+                child: Text(
+                  '${result.value!['hint']}',
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    height: 1.45,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
           ],
           if (result.value != null) ...<Widget>[
             SizedBox(height: 14.h),

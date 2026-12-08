@@ -2286,5 +2286,7 @@
   "il2cppAppsTitle": "Chọn ứng dụng",
   "il2cppAppsSearch": "Tìm package",
   "il2cppAppsFailed": "Không đọc được danh sách ứng dụng.",
-  "il2cppAppsEmpty": "Không có ứng dụng nào khớp."
+  "il2cppAppsEmpty": "Không có ứng dụng nào khớp.",
+  "il2cppPickAppChip": "Chọn app",
+  "il2cppChipTooltip": "Ứng dụng IL2CPP mục tiêu cho AI"
 }

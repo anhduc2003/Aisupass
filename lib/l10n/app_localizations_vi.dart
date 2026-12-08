@@ -5261,4 +5261,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get il2cppAppsEmpty => 'Không có ứng dụng nào khớp.';
+
+  @override
+  String get il2cppPickAppChip => 'Chọn app';
+
+  @override
+  String get il2cppChipTooltip => 'Ứng dụng IL2CPP mục tiêu cho AI';
 }

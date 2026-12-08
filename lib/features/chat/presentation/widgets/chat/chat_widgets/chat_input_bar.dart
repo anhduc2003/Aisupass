@@ -15,6 +15,8 @@ import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/pr
 import 'package:Aisupass/features/github/domain/models/github_chat_repo.dart';
 import 'package:Aisupass/features/github/presentation/providers/github_chat_provider.dart';
 import 'package:Aisupass/features/github/presentation/widgets/github_chat_repo_sheet.dart';
+import 'package:Aisupass/features/il2cpp/presentation/providers/il2cpp_provider.dart';
+import 'package:Aisupass/features/il2cpp/presentation/widgets/il2cpp_app_sheet.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -60,6 +62,18 @@ class ChatInputBar extends HookConsumerWidget {
     final GithubChatRepo? chatRepo = ref
         .watch(githubChatRepoSelectionProvider)
         .value;
+    // IL2CPP 目标应用：选好后 chip 显示图标与名称，AI 工具直接用这个包。
+    final String il2cppTarget = ref.watch(il2CppTargetProvider).value ?? '';
+    final List<Il2CppAppChoice> il2cppChoices =
+        ref.watch(il2CppAppChoicesProvider).value ??
+        const <Il2CppAppChoice>[];
+    String il2cppLabel = il2cppTarget;
+    for (final Il2CppAppChoice app in il2cppChoices) {
+      if (app.package == il2cppTarget) {
+        il2cppLabel = app.label;
+        break;
+      }
+    }
 
     void submit() {
       if (streaming || !canSend) return;
@@ -224,7 +238,22 @@ class ChatInputBar extends HookConsumerWidget {
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: _RepoChip(repo: chatRepo, isDesktop: isDesktop),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Flexible(
+                          child: _RepoChip(repo: chatRepo, isDesktop: isDesktop),
+                        ),
+                        SizedBox(width: isDesktop ? 4 : 4.w),
+                        Flexible(
+                          child: _Il2CppChip(
+                            package: il2cppTarget,
+                            label: il2cppLabel,
+                            isDesktop: isDesktop,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 _BarIconButton(
@@ -595,6 +624,80 @@ class _RepoChip extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 输入栏的 IL2CPP 目标应用 chip：显示应用图标与名称。
+class _Il2CppChip extends ConsumerWidget {
+  const _Il2CppChip({
+    required this.package,
+    required this.label,
+    required this.isDesktop,
+  });
+
+  final String package;
+  final String label;
+  final bool isDesktop;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ColorScheme colors = context.colorScheme;
+    final bool active = package.isNotEmpty;
+    return Tooltip(
+      message: active
+          ? context.l10n.il2cppChipTooltip
+          : context.l10n.il2cppPickAppChip,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () async {
+          final String? picked = await showIl2CppAppSheet(context);
+          if (picked == null) return;
+          await ref.read(il2CppTargetProvider.notifier).select(picked);
+        },
+        child: Container(
+          height: isDesktop ? 26 : 26.h,
+          padding: EdgeInsets.symmetric(horizontal: isDesktop ? 8 : 8.w),
+          constraints: BoxConstraints(maxWidth: isDesktop ? 190 : 150.w),
+          decoration: BoxDecoration(
+            color: active
+                ? colors.tertiary.withValues(alpha: 0.12)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: active
+                  ? colors.tertiary.withValues(alpha: 0.35)
+                  : colors.outline.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (active)
+                Il2CppAppIcon(package: package, size: isDesktop ? 15 : 15.sp)
+              else
+                Icon(
+                  Icons.widgets_outlined,
+                  size: isDesktop ? 14 : 14.sp,
+                  color: colors.onSurfaceVariant,
+                ),
+              SizedBox(width: isDesktop ? 4 : 4.w),
+              Flexible(
+                child: Text(
+                  active ? label : context.l10n.il2cppPickAppChip,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: isDesktop ? 11 : 11.sp,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                    color: active ? colors.tertiary : colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

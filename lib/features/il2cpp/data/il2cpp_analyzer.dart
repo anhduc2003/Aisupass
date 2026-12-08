@@ -5,6 +5,7 @@ import 'package:Aisupass/features/binary/data/datasources/device_file_datasource
 import 'package:Aisupass/features/binary/domain/models/arm64.dart';
 import 'package:Aisupass/features/binary/domain/models/binary_info.dart';
 import 'package:Aisupass/features/il2cpp/data/datasources/apk_zip_reader.dart';
+import 'package:Aisupass/features/il2cpp/data/datasources/app_catalog.dart';
 import 'package:Aisupass/features/il2cpp/domain/models/il2cpp_elf.dart';
 import 'package:Aisupass/features/il2cpp/domain/models/il2cpp_metadata.dart';
 
@@ -41,10 +42,13 @@ class Il2CppSession {
 /// 所有文件都从 APK 里按 ZIP 条目范围读取，不要求应用目录可写，也不整包
 /// 下载；split APK 会逐个扫描。
 class Il2CppAnalyzer {
-  Il2CppAnalyzer({required this.files, required this.exec});
+  Il2CppAnalyzer({required this.files, required this.exec, this.catalog});
 
   final DeviceFileDatasource files;
   final ShellExec exec;
+
+  /// 原生应用目录；桌面或测试环境没有时退回 pm 列表。
+  final AppCatalog? catalog;
 
   static const String metadataEntry =
       'assets/bin/Data/Managed/Metadata/global-metadata.dat';
@@ -71,6 +75,40 @@ class Il2CppAnalyzer {
     String query = '',
     int limit = 80,
   }) async {
+    final AppCatalog? catalog = this.catalog;
+    if (catalog != null) {
+      try {
+        final List<InstalledApp> apps = await catalog.listApps();
+        if (apps.isNotEmpty) {
+          final String needle = query.trim().toLowerCase();
+          final List<Map<String, Object?>> matched = <Map<String, Object?>>[
+            for (final InstalledApp app in apps)
+              if (needle.isEmpty ||
+                  app.package.toLowerCase().contains(needle) ||
+                  app.label.toLowerCase().contains(needle))
+                <String, Object?>{
+                  'package': app.package,
+                  'label': app.label,
+                  if (app.versionName.isNotEmpty)
+                    'versionName': app.versionName,
+                },
+          ];
+          return <String, Object?>{
+            'count': matched.length,
+            'returned': matched.length > limit
+                ? limit.clamp(1, 300)
+                : matched.length,
+            'apps': matched.take(limit.clamp(1, 300)).toList(growable: false),
+            'next': <String>[
+              'Call il2cpp_probe with a package to check libil2cpp.so and '
+                  'global-metadata.dat.',
+            ],
+          };
+        }
+      } catch (_) {
+        // 通道不可用时继续走 pm 兜底。
+      }
+    }
     final pigeonResult = await exec(
       'pm list packages -3 -f 2>/dev/null',
       30000,
@@ -123,6 +161,7 @@ class Il2CppAnalyzer {
     if (pkg.isEmpty) {
       throw const Il2CppException('packageRequired');
     }
+    final String uid = (await exec('id -u', 10000)).stdout.trim();
     final List<String> apks = await _apkPaths(pkg);
     if (apks.isEmpty) {
       throw Il2CppException('packageNotInstalled', detail: pkg);
@@ -180,13 +219,25 @@ class Il2CppAnalyzer {
     if (session.metadataApk == null) {
       _sessions[pkg] = session;
       _lastPackage = pkg;
+      final List<String> apkErrors = <String>[
+        for (final Map<String, Object?> info in apkInfo)
+          if (info['error'] != null) '${info['error']}',
+      ];
+      final bool allApkFailed =
+          apkInfo.isNotEmpty && apkErrors.length == apkInfo.length;
       return <String, Object?>{
         'package': pkg,
+        'uid': uid,
         'apks': apkInfo,
         'unity': session.libApk != null,
         'metadata': null,
-        'error': 'metadataNotFound',
-        'hint': session.libApk != null
+        'error': allApkFailed ? 'apkUnreadable' : 'metadataNotFound',
+        if (apkErrors.isNotEmpty) 'apkError': apkErrors.first,
+        'hint': allApkFailed
+            ? 'Could not read the APK. The app needs root (or a shell that '
+                  'can read /data/app) and a working base64/dd on the device. '
+                  'Check the command channel first, then retry.'
+            : session.libApk != null
             ? 'libil2cpp.so exists but global-metadata.dat was not found in '
                   'the APK; the build may embed metadata differently (Unity '
                   '2021+ can still keep it in assets, check assets/bin/Data).'
@@ -230,6 +281,7 @@ class Il2CppAnalyzer {
     _lastPackage = pkg;
     return <String, Object?>{
       'package': pkg,
+      'uid': uid,
       'apks': apkInfo,
       'unity': true,
       'metadata': session.metadata!.summary(),

@@ -5247,4 +5247,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get il2cppAppsEmpty => 'No app matches.';
+
+  @override
+  String get il2cppPickAppChip => 'Pick app';
+
+  @override
+  String get il2cppChipTooltip => 'Target IL2CPP app for the AI';
 }

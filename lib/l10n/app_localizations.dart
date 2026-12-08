@@ -9105,6 +9105,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Không có ứng dụng nào khớp.'**
   String get il2cppAppsEmpty;
+
+  /// No description provided for @il2cppPickAppChip.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chọn app'**
+  String get il2cppPickAppChip;
+
+  /// No description provided for @il2cppChipTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'Ứng dụng IL2CPP mục tiêu cho AI'**
+  String get il2cppChipTooltip;
 }
 
 class _AppLocalizationsDelegate

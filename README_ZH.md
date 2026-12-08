@@ -95,7 +95,7 @@ Token 保存在平台安全存储（Keystore / Keychain / DPAPI / libsecret）�
 - 在内存里解析 `libil2cpp.so`，提供符号、虚拟地址映射与 ARM64 反汇编；
 - 若元数据被加密或版本未知，会如实报告 magic/version，并退回可打印字符串与符号扫描，不编造 dump。
 
-对话工具：`il2cpp_apps`、`il2cpp_probe`、`il2cpp_dump`、`il2cpp_search`、`il2cpp_metadata_strings`、`il2cpp_elf_symbols`、`il2cpp_disassemble`。只分析自己拥有或获准分析的应用。
+对话输入栏的 IL2CPP chip 会打开带图标与名称的应用选择器（来自 PackageManager），选中的应用会被记住。对话工具：`il2cpp_apps`、`il2cpp_probe`、`il2cpp_dump`、`il2cpp_search`、`il2cpp_metadata_strings`、`il2cpp_elf_symbols`、`il2cpp_disassemble`。只分析自己拥有或获准分析的应用。
 
 ## 许可证
 

@@ -2528,5 +2528,7 @@
   "il2cppAppsTitle": "Pick an app",
   "il2cppAppsSearch": "Search package",
   "il2cppAppsFailed": "Could not read the installed app list.",
-  "il2cppAppsEmpty": "No app matches."
+  "il2cppAppsEmpty": "No app matches.",
+  "il2cppPickAppChip": "Pick app",
+  "il2cppChipTooltip": "Target IL2CPP app for the AI"
 }

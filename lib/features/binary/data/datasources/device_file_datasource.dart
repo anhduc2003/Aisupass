@@ -56,6 +56,30 @@ class DeviceFileDatasource {
     return _decodeBase64(result.stdout);
   }
 
+  /// 块对齐的快速范围读取。
+  ///
+  /// `dd bs=1` 每个字节一次系统调用，读 APK 里的几十 MB 条目会慢到超时；
+  /// 这里按 1 MB 块 dd，再用 tail/head 截出真正需要的那一段。
+  Future<Uint8List?> readRangeFast(
+    String path,
+    int offset,
+    int length,
+  ) async {
+    final String safe = checkPath(path);
+    final int start = offset < 0 ? 0 : offset;
+    final int count = length.clamp(1, maxReadBytes);
+    const int block = 1024 * 1024;
+    final int blockIndex = start ~/ block;
+    final int inner = start % block;
+    final int blocks = (inner + count + block - 1) ~/ block;
+    final pigeon.ShellExecResult result = await _su.run(
+      "dd if='$safe' bs=$block skip=$blockIndex count=$blocks 2>/dev/null "
+      "| tail -c +${inner + 1} | head -c $count | base64",
+      timeoutMs: 180000,
+    );
+    return _decodeBase64(result.stdout);
+  }
+
   /// 读整个文件（超过上限时读前半段并标记截断）。
   Future<({Uint8List bytes, bool truncated})?> readFile(
     String path, {

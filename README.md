@@ -95,7 +95,7 @@ The token is kept in the platform secure storage (Keystore / Keychain / DPAPI / 
 - `libil2cpp.so` is parsed in memory for symbols, virtual-address mapping and ARM64 disassembly;
 - if the metadata is encrypted or uses an unknown layout, the tool reports the magic/version and falls back to printable-string and symbol scans instead of inventing a dump.
 
-In chat: `il2cpp_apps`, `il2cpp_probe`, `il2cpp_dump`, `il2cpp_search`, `il2cpp_metadata_strings`, `il2cpp_elf_symbols` and `il2cpp_disassemble`. Only analyse apps you own or are allowed to inspect.
+In chat, the IL2CPP chip next to the repository chip opens an app picker with icons and display names (backed by PackageManager), and the chosen app is remembered for later messages. Tools: `il2cpp_apps`, `il2cpp_probe`, `il2cpp_dump`, `il2cpp_search`, `il2cpp_metadata_strings`, `il2cpp_elf_symbols` and `il2cpp_disassemble`. Only analyse apps you own or are allowed to inspect.
 
 ## License
 
