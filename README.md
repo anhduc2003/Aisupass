@@ -41,6 +41,7 @@
 | Kernel profiles | Import from `boot.img` or OTA packages, then inspect and edit |
 | Diagnostics | Per-run logs with failure diagnosis |
 | GitHub | Link a personal access token from Settings, then browse, create, edit and delete repositories, read code, commit file changes, and let the chat AI read, edit and open pull requests on the repository picked in the composer |
+| IL2CPP Dumper | Pick an installed Unity IL2CPP app and the app extracts `libil2cpp.so` plus `global-metadata.dat` on-device, dumps types/methods/fields, searches string literals and disassembles ARM64 code; also available as chat tools |
 
 ## How upstream code is used
 
@@ -83,6 +84,18 @@ Once linked, the page lists repositories you own or collaborate on, with search,
 The chat composer also has a repository chip. Once a repository is picked, the assistant works on it directly through the `github_*` tools: list the recursive file tree, read a file with its blob sha, commit a new version (default branch or a review branch created on the fly), create branches and open pull requests. Every write is a real GitHub commit and returns its URL, and the token never appears in tool output.
 
 The token is kept in the platform secure storage (Keystore / Keychain / DPAPI / libsecret) and is only sent to `api.github.com`.
+
+## IL2CPP Dumper
+
+**Settings → IL2CPP Dumper**, or the chat tools, analyse an installed Unity IL2CPP app on the device itself:
+
+- the app list comes from `pm list packages -3 -f`; probing runs `pm path` and scans every split APK;
+- APKs are read through their ZIP central directory with ranged reads, so nothing is downloaded whole and no app directory needs to be writable;
+- `global-metadata.dat` is parsed for Unity metadata versions 24–31: the header layout is selected by validating table offsets, name pointers and method/field ranges instead of hardcoding one version, then types, methods, fields, tokens, images and string literals are exposed;
+- `libil2cpp.so` is parsed in memory for symbols, virtual-address mapping and ARM64 disassembly;
+- if the metadata is encrypted or uses an unknown layout, the tool reports the magic/version and falls back to printable-string and symbol scans instead of inventing a dump.
+
+In chat: `il2cpp_apps`, `il2cpp_probe`, `il2cpp_dump`, `il2cpp_search`, `il2cpp_metadata_strings`, `il2cpp_elf_symbols` and `il2cpp_disassemble`. Only analyse apps you own or are allowed to inspect.
 
 ## License
 

@@ -11,6 +11,7 @@ import 'package:Aisupass/features/binary/presentation/pages/toolchain_page.dart'
 import 'package:Aisupass/features/frida/presentation/pages/frida_page.dart';
 import 'package:Aisupass/features/github/presentation/pages/github_file_page.dart';
 import 'package:Aisupass/features/github/presentation/pages/github_page.dart';
+import 'package:Aisupass/features/il2cpp/presentation/pages/il2cpp_page.dart';
 import 'package:Aisupass/features/github/presentation/pages/github_repo_page.dart';
 import 'package:Aisupass/features/susfs/presentation/pages/susfs_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_skills_page.dart';
@@ -126,6 +127,7 @@ class AppRoute {
 
   // GitHub（仓库浏览、管理与文件编辑）
   static const github = '/github';
+  static const il2cpp = '/il2cpp';
 
   /// 仓库详情页；完整仓库名（owner/repo）编码进 query。
   static const githubRepo = '/github/repo';
@@ -251,6 +253,10 @@ final List<GoRoute> appRoutes = [
   GoRoute(
     path: AppRoute.github,
     builder: (context, state) => const GithubPage(),
+  ),
+  GoRoute(
+    path: AppRoute.il2cpp,
+    builder: (context, state) => const Il2CppPage(),
   ),
   GoRoute(
     path: AppRoute.githubRepo,

@@ -13,6 +13,7 @@ import 'package:Aisupass/features/binary/presentation/widgets/binary_lab_entry.d
 import 'package:Aisupass/features/binary/presentation/widgets/toolchain_entry.dart';
 import 'package:Aisupass/features/frida/presentation/widgets/frida_entry.dart';
 import 'package:Aisupass/features/github/presentation/widgets/github_entry.dart';
+import 'package:Aisupass/features/il2cpp/presentation/widgets/il2cpp_entry.dart';
 import 'package:Aisupass/features/susfs/presentation/widgets/susfs_entry.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat_skills_entry.dart';
 import 'package:flutter/material.dart';
@@ -65,6 +66,11 @@ class PcSettingTab extends HookWidget {
             AppSettingsSection(
               title: context.l10n.settingsGithubSection,
               children: const <Widget>[GithubEntry()],
+            ),
+            SizedBox(height: 20.h),
+            AppSettingsSection(
+              title: context.l10n.il2cppSectionTitle,
+              children: const <Widget>[Il2CppEntry()],
             ),
             SizedBox(height: 20.h),
             AppSettingsSection(

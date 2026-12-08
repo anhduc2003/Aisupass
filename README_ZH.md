@@ -41,6 +41,7 @@
 | 内核表 | 从 `boot.img` 或 OTA 包导入，查看与编辑 |
 | 排障 | 逐次运行记录与失败诊断 |
 | GitHub | 在设置页绑定 personal access token，浏览、创建、编辑与删除仓库，阅读代码、在应用内提交文件修改，并让对话里的 AI 直接读写输入栏选中的仓库、创建分支与 PR |
+| IL2CPP Dumper | 选择已安装的 Unity IL2CPP 应用，在设备上解包 `libil2cpp.so` 与 `global-metadata.dat`，dump 类型/方法/字段、搜索字符串并反汇编 ARM64；对话里也有对应工具 |
 
 ## 上游代码怎么用
 
@@ -83,6 +84,18 @@ flutter build apk --debug
 对话输入栏还有仓库 chip：选中后 AI 通过 `github_*` 工具直接操作该仓库——递归文件树、读取文件及其 blob sha、提交新版本（默认分支或临时评审分支）、创建分支、开 pull request。每次写入都是 GitHub 上的真实提交并返回链接，token 不会出现在工具结果里。
 
 Token 保存在平台安全存储（Keystore / Keychain / DPAPI / libsecret），只会发送到 `api.github.com`。
+
+## IL2CPP Dumper
+
+**设置 → IL2CPP Dumper** 或对话工具都能在设备本机分析已安装的 Unity IL2CPP 应用：
+
+- 应用列表来自 `pm list packages -3 -f`，探测时执行 `pm path` 并扫描所有 split APK；
+- APK 通过 ZIP 中央目录按范围读取，不整包下载，也不要求应用目录可写；
+- 解析 `global-metadata.dat`（Unity metadata 24–31）：头部布局通过校验表偏移、名称指针和方法/字段范围自动选择，而不是写死某个版本；随后输出类型、方法、字段、token、镜像与字符串字面量；
+- 在内存里解析 `libil2cpp.so`，提供符号、虚拟地址映射与 ARM64 反汇编；
+- 若元数据被加密或版本未知，会如实报告 magic/version，并退回可打印字符串与符号扫描，不编造 dump。
+
+对话工具：`il2cpp_apps`、`il2cpp_probe`、`il2cpp_dump`、`il2cpp_search`、`il2cpp_metadata_strings`、`il2cpp_elf_symbols`、`il2cpp_disassemble`。只分析自己拥有或获准分析的应用。
 
 ## 许可证
 

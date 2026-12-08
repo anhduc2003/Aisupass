@@ -8943,6 +8943,168 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Bỏ chọn repo'**
   String get githubChatClear;
+
+  /// No description provided for @il2cppTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'IL2CPP Dumper'**
+  String get il2cppTitle;
+
+  /// No description provided for @il2cppSectionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'IL2CPP Dumper'**
+  String get il2cppSectionTitle;
+
+  /// No description provided for @il2cppEntrySubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chọn app và bóc tách metadata IL2CPP'**
+  String get il2cppEntrySubtitle;
+
+  /// No description provided for @il2cppIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chọn một ứng dụng Unity IL2CPP đã cài; app đọc APK ngay trên máy để tìm libil2cpp.so và global-metadata.dat, rồi dump kiểu dữ liệu, phương thức, field và chuỗi. Mọi thao tác diễn ra trên thiết bị; chỉ phân tích ứng dụng bạn có quyền.'**
+  String get il2cppIntro;
+
+  /// No description provided for @il2cppNoTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chưa chọn ứng dụng'**
+  String get il2cppNoTarget;
+
+  /// No description provided for @il2cppPickApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'Bấm để chọn ứng dụng cần phân tích'**
+  String get il2cppPickApp;
+
+  /// No description provided for @il2cppProbe.
+  ///
+  /// In zh, this message translates to:
+  /// **'Phân tích'**
+  String get il2cppProbe;
+
+  /// No description provided for @il2cppDump.
+  ///
+  /// In zh, this message translates to:
+  /// **'Dump'**
+  String get il2cppDump;
+
+  /// No description provided for @il2cppDumpTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Dump metadata'**
+  String get il2cppDumpTitle;
+
+  /// No description provided for @il2cppClose.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đóng'**
+  String get il2cppClose;
+
+  /// No description provided for @il2cppApk.
+  ///
+  /// In zh, this message translates to:
+  /// **'APK'**
+  String get il2cppApk;
+
+  /// No description provided for @il2cppMetadata.
+  ///
+  /// In zh, this message translates to:
+  /// **'Metadata'**
+  String get il2cppMetadata;
+
+  /// No description provided for @il2cppVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'Phiên bản'**
+  String get il2cppVersion;
+
+  /// No description provided for @il2cppTypes.
+  ///
+  /// In zh, this message translates to:
+  /// **'Kiểu dữ liệu'**
+  String get il2cppTypes;
+
+  /// No description provided for @il2cppMethods.
+  ///
+  /// In zh, this message translates to:
+  /// **'Phương thức'**
+  String get il2cppMethods;
+
+  /// No description provided for @il2cppFields.
+  ///
+  /// In zh, this message translates to:
+  /// **'Trường'**
+  String get il2cppFields;
+
+  /// No description provided for @il2cppImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'Assembly'**
+  String get il2cppImages;
+
+  /// No description provided for @il2cppLib.
+  ///
+  /// In zh, this message translates to:
+  /// **'libil2cpp.so'**
+  String get il2cppLib;
+
+  /// No description provided for @il2cppCompressed.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nén'**
+  String get il2cppCompressed;
+
+  /// No description provided for @il2cppUncompressed.
+  ///
+  /// In zh, this message translates to:
+  /// **'Giải nén'**
+  String get il2cppUncompressed;
+
+  /// No description provided for @il2cppSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'Tìm class / method'**
+  String get il2cppSearchHint;
+
+  /// No description provided for @il2cppSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'Tìm'**
+  String get il2cppSearch;
+
+  /// No description provided for @il2cppMatched.
+  ///
+  /// In zh, this message translates to:
+  /// **'Kết quả'**
+  String get il2cppMatched;
+
+  /// No description provided for @il2cppAppsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chọn ứng dụng'**
+  String get il2cppAppsTitle;
+
+  /// No description provided for @il2cppAppsSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'Tìm package'**
+  String get il2cppAppsSearch;
+
+  /// No description provided for @il2cppAppsFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'Không đọc được danh sách ứng dụng.'**
+  String get il2cppAppsFailed;
+
+  /// No description provided for @il2cppAppsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'Không có ứng dụng nào khớp.'**
+  String get il2cppAppsEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -5179,4 +5179,86 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get githubChatClear => 'Bỏ chọn repo';
+
+  @override
+  String get il2cppTitle => 'IL2CPP Dumper';
+
+  @override
+  String get il2cppSectionTitle => 'IL2CPP Dumper';
+
+  @override
+  String get il2cppEntrySubtitle => 'Chọn app và bóc tách metadata IL2CPP';
+
+  @override
+  String get il2cppIntro =>
+      'Chọn một ứng dụng Unity IL2CPP đã cài; app đọc APK ngay trên máy để tìm libil2cpp.so và global-metadata.dat, rồi dump kiểu dữ liệu, phương thức, field và chuỗi. Mọi thao tác diễn ra trên thiết bị; chỉ phân tích ứng dụng bạn có quyền.';
+
+  @override
+  String get il2cppNoTarget => 'Chưa chọn ứng dụng';
+
+  @override
+  String get il2cppPickApp => 'Bấm để chọn ứng dụng cần phân tích';
+
+  @override
+  String get il2cppProbe => 'Phân tích';
+
+  @override
+  String get il2cppDump => 'Dump';
+
+  @override
+  String get il2cppDumpTitle => 'Dump metadata';
+
+  @override
+  String get il2cppClose => 'Đóng';
+
+  @override
+  String get il2cppApk => 'APK';
+
+  @override
+  String get il2cppMetadata => 'Metadata';
+
+  @override
+  String get il2cppVersion => 'Phiên bản';
+
+  @override
+  String get il2cppTypes => 'Kiểu dữ liệu';
+
+  @override
+  String get il2cppMethods => 'Phương thức';
+
+  @override
+  String get il2cppFields => 'Trường';
+
+  @override
+  String get il2cppImages => 'Assembly';
+
+  @override
+  String get il2cppLib => 'libil2cpp.so';
+
+  @override
+  String get il2cppCompressed => 'Nén';
+
+  @override
+  String get il2cppUncompressed => 'Giải nén';
+
+  @override
+  String get il2cppSearchHint => 'Tìm class / method';
+
+  @override
+  String get il2cppSearch => 'Tìm';
+
+  @override
+  String get il2cppMatched => 'Kết quả';
+
+  @override
+  String get il2cppAppsTitle => 'Chọn ứng dụng';
+
+  @override
+  String get il2cppAppsSearch => 'Tìm package';
+
+  @override
+  String get il2cppAppsFailed => 'Không đọc được danh sách ứng dụng.';
+
+  @override
+  String get il2cppAppsEmpty => 'Không có ứng dụng nào khớp.';
 }

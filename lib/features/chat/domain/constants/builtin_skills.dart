@@ -131,4 +131,26 @@ Kỷ luật:
 - Không khẳng định hành vi runtime nếu chưa chạy app; chỉ nói điều file chứng minh được.
 ''',
   ),
+  ChatSkill(
+    id: 'builtin_il2cpp_analysis',
+    name: 'Bóc tách app Unity IL2CPP',
+    kind: ChatSkillKind.skill,
+    source: 'builtin',
+    content: '''
+Dùng khi người dùng muốn dump hoặc phân tích một app Unity dùng IL2CPP.
+
+Quy trình:
+1. Người dùng gọi tên app chưa rõ: il2cpp_apps(query) để lấy đúng package; không đoán package từ tên hiển thị.
+2. il2cpp_probe(package) trước tiên — công cụ đọc pm path, quét các APK (kể cả split), tìm libil2cpp.so + global-metadata.dat và trả về metadata version, số type/method/field, kích thước lib. Không tự đoán phiên bản Unity.
+3. Tìm class/hàm: il2cpp_search(query) trước, rồi il2cpp_dump(filter, includeFields) để xem method, token và field của đúng nhóm type.
+4. Chuỗi: il2cpp_metadata_strings(query) đọc string literal; metadata không parse được thì công cụ tự quét chuỗi in được và nói rõ nguồn.
+5. Native: il2cpp_elf_symbols(query) tìm il2cpp_*/decrypt/loader; il2cpp_disassemble(symbol|address, count) xem thân hàm. Lib strip thì xin địa chỉ từ xref/strings bằng công cụ artifact, không đoán bừa.
+6. Metadata lỗi magic/version: nêu khả năng bị mã hoá, dùng il2cpp_metadata_strings + il2cpp_elf_symbols để tìm loader/decryptor; không bịa dump hay địa chỉ.
+
+Kỷ luật:
+- Chỉ phân tích app người dùng sở hữu hoặc được phép phân tích; không hướng dẫn tấn công app của người khác.
+- il2cpp_dump cho cấu trúc metadata, không phải địa chỉ native của method; đừng gán offset hàm khi chưa có code registration.
+- Mỗi bước trả lời kèm số liệu thật từ công cụ; phần chưa giải mã được phải nói rõ là chưa có, kèm bước tiếp theo cụ thể.
+''',
+  ),
 ];

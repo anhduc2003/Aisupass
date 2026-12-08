@@ -5165,4 +5165,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get githubChatClear => 'Clear repository';
+
+  @override
+  String get il2cppTitle => 'IL2CPP Dumper';
+
+  @override
+  String get il2cppSectionTitle => 'IL2CPP Dumper';
+
+  @override
+  String get il2cppEntrySubtitle => 'Pick an app and extract IL2CPP metadata';
+
+  @override
+  String get il2cppIntro =>
+      'Pick an installed Unity IL2CPP app; the app reads the APK on-device, finds libil2cpp.so and global-metadata.dat, then dumps types, methods, fields and string literals. Everything stays on the device; only analyse apps you own.';
+
+  @override
+  String get il2cppNoTarget => 'No app selected';
+
+  @override
+  String get il2cppPickApp => 'Tap to pick the app to analyse';
+
+  @override
+  String get il2cppProbe => 'Analyse';
+
+  @override
+  String get il2cppDump => 'Dump';
+
+  @override
+  String get il2cppDumpTitle => 'Metadata dump';
+
+  @override
+  String get il2cppClose => 'Close';
+
+  @override
+  String get il2cppApk => 'APK';
+
+  @override
+  String get il2cppMetadata => 'Metadata';
+
+  @override
+  String get il2cppVersion => 'Version';
+
+  @override
+  String get il2cppTypes => 'Types';
+
+  @override
+  String get il2cppMethods => 'Methods';
+
+  @override
+  String get il2cppFields => 'Fields';
+
+  @override
+  String get il2cppImages => 'Assembly';
+
+  @override
+  String get il2cppLib => 'libil2cpp.so';
+
+  @override
+  String get il2cppCompressed => 'Compressed';
+
+  @override
+  String get il2cppUncompressed => 'Uncompressed';
+
+  @override
+  String get il2cppSearchHint => 'Search class / method';
+
+  @override
+  String get il2cppSearch => 'Search';
+
+  @override
+  String get il2cppMatched => 'Matches';
+
+  @override
+  String get il2cppAppsTitle => 'Pick an app';
+
+  @override
+  String get il2cppAppsSearch => 'Search package';
+
+  @override
+  String get il2cppAppsFailed => 'Could not read the installed app list.';
+
+  @override
+  String get il2cppAppsEmpty => 'No app matches.';
 }
