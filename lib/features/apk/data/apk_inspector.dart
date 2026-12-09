@@ -138,8 +138,9 @@ class ApkInspector {
         }
         if (lower.startsWith('assets/')) {
           if (lower.contains('flutter_assets')) markers.add('flutter');
-          if (lower.contains('index.android.bundle'))
+          if (lower.contains('index.android.bundle')) {
             markers.add('react-native');
+          }
           if (lower.contains('bin/data')) markers.add('unity');
           if (lower.contains('/www/')) markers.add('cordova');
           for (final String marker in packerMarkers) {
