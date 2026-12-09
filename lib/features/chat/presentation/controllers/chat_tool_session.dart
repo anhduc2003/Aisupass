@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:Aisupass/features/chat/domain/enums/chat_tool_status.dart';
+import 'package:Aisupass/features/chat/domain/tool_result_budget.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool_call.dart';
 
@@ -53,7 +54,7 @@ class ChatToolSession {
           watch.stop();
           updated = call.copyWith(
             status: ChatToolStatus.succeeded,
-            result: result,
+            result: limitToolResult(result),
             duration: watch.elapsed,
           );
           if (_declaresAwaitsUser(result)) awaitsUser = true;

@@ -97,6 +97,17 @@ Token 保存在平台安全存储（Keystore / Keychain / DPAPI / libsecret）�
 
 对话输入栏的 IL2CPP chip 会打开带图标与名称的应用选择器（来自 PackageManager），选中的应用会被记住。对话工具：`il2cpp_apps`、`il2cpp_probe`、`il2cpp_dump`、`il2cpp_search`、`il2cpp_metadata_strings`、`il2cpp_elf_symbols`、`il2cpp_disassemble`。只分析自己拥有或获准分析的应用。
 
+## Token 效率
+
+聊天从三个方面降低 token 与请求消耗：
+
+- 内置技能只下发索引（id、名称、一句触发说明），正文通过 `skill_read(id)` 按需加载，约 10 KB 的说明不再随每次请求和每次工具续跑重复付费；
+- 用户导入的技能与文档仍完整注入，整体仍受技能总开关控制；
+- 工具结果上限 16 000 字符并附带截断说明，内置工具默认收窄（IL2CPP dump 150 类型/30 方法、GitHub 树 400 路径、读文件 16 000 字符），而不是整表 dump；
+- 系统提示词加入简短的效率约定：复用已有证据、批量调用、不重复同参数调用、结果被截断就收窄查询、答案足够即停止。
+
+索引/按需加载参考 [anthropics/skills](https://github.com/anthropics/skills) 的 Agent Skills 思路；工具纪律改写自 [undefdev/token-efficiency](https://github.com/undefdev/token-efficiency)（MIT）与 [valorisa/Claude-Skills](https://github.com/valorisa/Claude-Skills) 的说明（仅思路，未复制代码）。
+
 ## 许可证
 
 本项目按 **GNU GPL v3.0** 分发（[LICENSE](LICENSE)）。

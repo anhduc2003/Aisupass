@@ -17,8 +17,8 @@ import 'package:Aisupass/features/github/presentation/providers/github_chat_prov
 import 'package:Aisupass/features/github/presentation/providers/github_repo_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const int _maxReadChars = 24000;
-const int _maxTreePaths = 600;
+const int _maxReadChars = 16000;
+const int _maxTreePaths = 400;
 
 /// GitHub 仓库工具：让对话里的模型直接读、改、提交并开 PR。
 ///

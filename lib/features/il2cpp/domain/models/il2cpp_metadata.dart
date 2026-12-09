@@ -672,7 +672,7 @@ class Il2CppMetadata {
   /// 按名称过滤的 dump；未知区域不会越界。
   Map<String, Object?> dump({
     String filter = '',
-    int limit = 800,
+    int limit = 150,
     bool includeFields = false,
   }) {
     final String needle = filter.trim().toLowerCase();
@@ -689,7 +689,7 @@ class Il2CppMetadata {
       final List<String> methods = <String>[];
       for (
         int m = type.methodStart;
-        m < type.methodStart + type.methodCount && methods.length < 80;
+        m < type.methodStart + type.methodCount && methods.length < 30;
         m++
       ) {
         if (m < 0 || m >= methodCount) break;
@@ -703,7 +703,7 @@ class Il2CppMetadata {
       if (includeFields) {
         for (
           int f = type.fieldStart;
-          f < type.fieldStart + type.fieldCount && fields.length < 80;
+          f < type.fieldStart + type.fieldCount && fields.length < 30;
           f++
         ) {
           if (f < 0 || f >= fieldCount) break;

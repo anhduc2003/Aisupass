@@ -6,16 +6,71 @@ import 'package:Aisupass/features/chat/domain/models/chat_skill.dart';
 /// 因此这里留出余量：超出的条目跳过，并在末尾说明跳过了几条。
 const int maxSkillContextChars = 24000;
 
+/// 内置技能索引的长度上限；索引常驻每次请求，正文按需加载。
+const int maxSkillIndexChars = 6000;
+
+/// 内置技能只下发索引：正文通过 `skill_read` 工具按需读取。
+///
+/// 每条内置技能正文一两千字，全量注入会在每次请求（以及同一轮的每次工具
+/// 续跑）里重复付费。索引保留 id、名称和一句触发说明，够模型判断何时加载。
+String buildSkillIndex(List<ChatSkill> skills) {
+  final List<ChatSkill> builtins = <ChatSkill>[
+    for (final ChatSkill item in skills)
+      if (item.enabled &&
+          item.kind == ChatSkillKind.skill &&
+          item.source == 'builtin' &&
+          item.content.trim().isNotEmpty)
+        item,
+  ];
+  if (builtins.isEmpty) return '';
+
+  final StringBuffer buffer = StringBuffer()
+    ..writeln('## Built-in skills index')
+    ..writeln(
+      'Only the index is loaded. Before starting a task that matches one of '
+      'these skills, call skill_read(id) once and follow it. Do not load a '
+      'skill you will not use.',
+    );
+  int used = buffer.length;
+  for (final ChatSkill item in builtins) {
+    final String summary = _skillSummary(item.content);
+    final String line =
+        '- `${item.id}` — ${item.name.trim()}'
+        '${summary.isEmpty ? '' : ': $summary'}';
+    if (used + line.length > maxSkillIndexChars) break;
+    used += line.length;
+    buffer.writeln(line);
+  }
+  return buffer.toString().trim();
+}
+
+/// 取正文第一行做索引说明，去掉 Markdown 记号并截断。
+String _skillSummary(String content) {
+  for (final String raw in content.split('\n')) {
+    final String line = raw
+        .replaceAll(RegExp(r'^[#>*\-\s]+'), '')
+        .replaceAll(RegExp(r'[`*_]'), '')
+        .trim();
+    if (line.isEmpty) continue;
+    return line.length > 160 ? '${line.substring(0, 160)}…' : line;
+  }
+  return '';
+}
+
 /// 把启用中的技能与文档拼成系统提示词的附加段。
 ///
 /// 没有任何启用项时返回空串，调用方据此保持原提示词不变。
 /// 行为类技能排在参考资料前面：前者决定怎么做，后者只是事实来源。
-String buildSkillContext(List<ChatSkill> skills) {
+String buildSkillContext(
+  List<ChatSkill> skills, {
+  bool includeBuiltins = true,
+}) {
   final List<ChatSkill> active = <ChatSkill>[
     for (final ChatSkill item in skills)
       if (item.enabled &&
           item.kind != ChatSkillKind.agent &&
-          item.content.trim().isNotEmpty)
+          item.content.trim().isNotEmpty &&
+          (includeBuiltins || item.source != 'builtin'))
         item,
   ];
   if (active.isEmpty) return '';
@@ -92,9 +147,13 @@ String composeChatSystemPrompt({
   ChatSkill? agent,
 }) {
   final String agentPart = buildAgentContext(agent);
-  final String skillPart = enabled ? buildSkillContext(skills) : '';
+  final String indexPart = enabled ? buildSkillIndex(skills) : '';
+  final String skillPart = enabled
+      ? buildSkillContext(skills, includeBuiltins: false)
+      : '';
   final List<String> parts = <String>[
     if (agentPart.isNotEmpty) agentPart,
+    if (indexPart.isNotEmpty) indexPart,
     if (skillPart.isNotEmpty) skillPart,
   ];
   if (parts.isEmpty) return basePrompt;

@@ -92,6 +92,10 @@ root 管理器**不链接、不随包**：运行时只在**全局选中的那个
 - DirtyFrag 链路：[mitschud/DirtyFrag](https://github.com/mitschud/DirtyFrag)、[diabl0w/DFRoot](https://github.com/diabl0w/DFRoot)、[lsposed/lspromise](https://github.com/lsposed/lspromise)、[polygraphene/DFReroot](https://github.com/polygraphene/DFReroot)、[combeng6th/DirtyInit](https://github.com/combeng6th/DirtyInit)。
 - KSuRoot 基于 [BuSung-dev/Root-My-Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy)；其基线载荷配方源自 [boxiaolanya2008/CVE-2026-43499-Neo11Plus](https://github.com/boxiaolanya2008/CVE-2026-43499-Neo11Plus)。
 
+## 9.1 技能文本参考（思路，不含代码）
+
+- [undefdev/token-efficiency](https://github.com/undefdev/token-efficiency)（MIT）：`builtin_token_efficiency` 技能的「先过滤再进上下文、批量调用、截断即收窄、按已证实事实收尾」等原则改写自该仓库的 CORE/SKILL 说明，本项目未复制其代码或原文。
+
 ## 10. 许可证全文
 
 | 许可证 | 文件 | 适用范围 |

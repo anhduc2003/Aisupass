@@ -97,6 +97,17 @@ The token is kept in the platform secure storage (Keystore / Keychain / DPAPI / 
 
 In chat, the IL2CPP chip next to the repository chip opens an app picker with icons and display names (backed by PackageManager), and the chosen app is remembered for later messages. Tools: `il2cpp_apps`, `il2cpp_probe`, `il2cpp_dump`, `il2cpp_search`, `il2cpp_metadata_strings`, `il2cpp_elf_symbols` and `il2cpp_disassemble`. Only analyse apps you own or are allowed to inspect.
 
+## Token efficiency
+
+The chat is built to spend fewer tokens and requests on the same work:
+
+- built-in skills are sent as a short index (id, name, one-line trigger); the full text is loaded on demand with `skill_read(id)`, so ~10 KB of guidance no longer rides on every request and every tool round;
+- user-imported skills and documents are still injected in full, and the whole mechanism follows the user's skills toggle;
+- tool results are capped (16 000 characters) with an explicit truncation note, and the built-in tools default to narrow slices (IL2CPP dumps 150 types / 30 methods, GitHub trees 400 paths, file reads 16 000 characters) instead of full dumps;
+- the system prompt carries a short efficiency contract: reuse evidence, batch calls, never repeat an identical call, narrow a truncated query instead of retrying bigger, and stop once the answer is supported.
+
+The index/lazy-loading design follows the Agent Skills idea from [anthropics/skills](https://github.com/anthropics/skills); the tool-discipline rules were adapted (ideas only, no copied code) from [undefdev/token-efficiency](https://github.com/undefdev/token-efficiency) (MIT) and [valorisa/Claude-Skills](https://github.com/valorisa/Claude-Skills).
+
 ## License
 
 Distributed under **GNU GPL v3.0** ([LICENSE](LICENSE)).

@@ -305,7 +305,7 @@ class Il2CppAnalyzer {
   Future<Map<String, Object?>> dump({
     String package = '',
     String filter = '',
-    int limit = 800,
+    int limit = 150,
     bool includeFields = false,
   }) async {
     final Il2CppSession session = await _requireSession(package);

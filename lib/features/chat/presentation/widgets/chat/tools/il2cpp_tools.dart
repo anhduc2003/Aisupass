@@ -31,7 +31,7 @@ List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
             .read(il2CppAnalyzerProvider)
             .listApps(
               query: stringArg(arguments, 'query'),
-              limit: intArg(arguments, 'limit', fallback: 80) ?? 80,
+              limit: intArg(arguments, 'limit', fallback: 60) ?? 60,
             );
         return jsonEncode(result);
       } catch (error) {
@@ -131,7 +131,7 @@ List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
           description: 'Include field names for each matching type.',
         ),
         'limit': intProperty(
-          description: 'Types to return (default 800, max 5000).',
+          description: 'Types to return (default 150, max 5000).',
           minimum: 1,
           maximum: 5000,
         ),
@@ -150,7 +150,7 @@ List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
                 'includeFields',
                 fallback: false,
               ),
-              limit: intArg(arguments, 'limit', fallback: 800) ?? 800,
+              limit: intArg(arguments, 'limit', fallback: 150) ?? 150,
             );
         return jsonEncode(result);
       } catch (error) {
@@ -207,7 +207,7 @@ List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
         ),
         'query': stringProperty(description: 'Case-insensitive substring.'),
         'limit': intProperty(
-          description: 'Values to return (default 80, max 2000).',
+          description: 'Values to return (default 60, max 2000).',
           minimum: 1,
           maximum: 2000,
         ),
@@ -221,7 +221,7 @@ List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
             .metadataStrings(
               package: package,
               query: stringArg(arguments, 'query'),
-              limit: intArg(arguments, 'limit', fallback: 80) ?? 80,
+              limit: intArg(arguments, 'limit', fallback: 60) ?? 60,
             );
         return jsonEncode(result);
       } catch (error) {

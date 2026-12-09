@@ -140,7 +140,7 @@ Kỷ luật:
 Dùng khi người dùng muốn dump hoặc phân tích một app Unity dùng IL2CPP.
 
 Quy trình:
-0. Trước tiên gọi il2cpp_status: nếu người dùng đã chọn app bằng chip IL2CPP trong thanh nhập, dùng đúng package đó và không hỏi lại; "app này" là app trong chip.
+0. Nếu system prompt đã có mục IL2CPP target (app chọn bằng chip), dùng luôn package đó, không hỏi lại và không cần gọi il2cpp_status. Chỉ gọi il2cpp_status khi chưa rõ app nào.
 1. Chưa chọn và người dùng gọi tên app chưa rõ: il2cpp_apps(query) để lấy đúng package; không đoán package từ tên hiển thị.
 2. il2cpp_probe(package) trước tiên — công cụ đọc pm path, quét các APK (kể cả split), tìm libil2cpp.so + global-metadata.dat và trả về metadata version, số type/method/field, kích thước lib. Không tự đoán phiên bản Unity.
 3. Tìm class/hàm: il2cpp_search(query) trước, rồi il2cpp_dump(filter, includeFields) để xem method, token và field của đúng nhóm type.
@@ -152,6 +152,34 @@ Kỷ luật:
 - Chỉ phân tích app người dùng sở hữu hoặc được phép phân tích; không hướng dẫn tấn công app của người khác.
 - il2cpp_dump cho cấu trúc metadata, không phải địa chỉ native của method; đừng gán offset hàm khi chưa có code registration.
 - Mỗi bước trả lời kèm số liệu thật từ công cụ; phần chưa giải mã được phải nói rõ là chưa có, kèm bước tiếp theo cụ thể.
+''',
+  ),
+  ChatSkill(
+    id: 'builtin_token_efficiency',
+    name: 'Tiết kiệm token & request',
+    kind: ChatSkillKind.skill,
+    source: 'builtin',
+    content: '''
+Dùng khi câu trả lời cần nhiều bước hoặc nhiều công cụ: tối ưu tổng chi phí và thời gian đến kết quả đã kiểm chứng, không chỉ cắt bớt chữ.
+
+Trước mỗi lệnh:
+1. Tự hỏi dữ kiện trong hội thoại đã đủ trả lời chưa; nếu đủ thì không gọi thêm.
+2. Lệnh này cần thông tin gì cho quyết định kế tiếp? Chỉ lấy đúng phần đó.
+
+Khi gọi công cụ:
+- Lọc trước khi đưa vào ngữ cảnh: dùng filter/query/limit/range thay vì dump toàn bộ.
+- Gộp các lệnh độc lập trong cùng một lượt; không gọi lại cùng lệnh với cùng tham số.
+- Kết quả bị cắt (truncated/limit) nghĩa là phải thu hẹp truy vấn, không phải tăng limit rồi gọi lại.
+- Giữ nguyên lỗi, mã lỗi, đường dẫn và exit code; bỏ phần nhiễu lặp lại.
+- Dừng khi đã đủ trả lời; không kiểm chứng lại điều kết quả trước đã chứng minh.
+- Việc lớn: chạy một bước rẻ để xác định phạm vi trước khi chạy bước tốn kém.
+
+Trả lời:
+- Kết luận trước, chỉ giữ chi tiết làm thay đổi bước tiếp theo của người dùng.
+- Không dán nguyên output công cụ; trích đúng dòng cần thiết.
+- Nêu rõ phần chưa kiểm chứng thay vì suy đoán dài.
+
+Ý tưởng tham khảo: skill token-efficiency (MIT) của undefdev — github.com/undefdev/token-efficiency.
 ''',
   ),
 ];
