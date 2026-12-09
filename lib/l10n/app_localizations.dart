@@ -9117,6 +9117,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Ứng dụng IL2CPP mục tiêu cho AI'**
   String get il2cppChipTooltip;
+
+  /// No description provided for @il2cppEmptyPick.
+  ///
+  /// In zh, this message translates to:
+  /// **'Chọn app IL2CPP'**
+  String get il2cppEmptyPick;
+
+  /// No description provided for @il2cppSelected.
+  ///
+  /// In zh, this message translates to:
+  /// **'Đã chọn ứng dụng IL2CPP'**
+  String get il2cppSelected;
 }
 
 class _AppLocalizationsDelegate

@@ -1,24 +1,28 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/constants/app_links.dart';
 import 'package:Aisupass/core/constants/community_links.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
+import 'package:Aisupass/features/il2cpp/presentation/providers/il2cpp_provider.dart';
+import 'package:Aisupass/features/il2cpp/presentation/widgets/il2cpp_app_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// 空会话引导：应用图标、标题、说明与两个可发送的建议问题，
 /// 另附一个跳转交流群的「获取技术支持」入口。
-class ChatEmptyState extends HookWidget {
+class ChatEmptyState extends HookConsumerWidget {
   const ChatEmptyState({super.key, required this.onSuggestion});
 
   final ValueChanged<String> onSuggestion;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bool isDesktop = isDesktopPlatform;
     final ColorScheme colors = context.colorScheme;
     final List<String> suggestions = <String>[
@@ -80,6 +84,22 @@ class ChatEmptyState extends HookWidget {
                             text: suggestion,
                             onTap: () => onSuggestion(suggestion),
                           ),
+                        _SuggestionChip(
+                          text: context.l10n.il2cppEmptyPick,
+                          icon: Icons.android_rounded,
+                          onTap: () async {
+                            final String? picked = await showIl2CppAppSheet(
+                              context,
+                            );
+                            if (picked == null) return;
+                            await ref
+                                .read(il2CppTargetProvider.notifier)
+                                .select(picked);
+                            if (context.mounted) {
+                              ToastMessage.success(context.l10n.il2cppSelected);
+                            }
+                          },
+                        ),
                         _SuggestionChip(
                           text: context.l10n.chatSuggestionSupport,
                           icon: Icons.headset_mic_outlined,

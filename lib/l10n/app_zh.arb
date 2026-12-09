@@ -5909,5 +5909,7 @@
   "il2cppAppsFailed": "Không đọc được danh sách ứng dụng.",
   "il2cppAppsEmpty": "Không có ứng dụng nào khớp.",
   "il2cppPickAppChip": "Chọn app",
-  "il2cppChipTooltip": "Ứng dụng IL2CPP mục tiêu cho AI"
+  "il2cppChipTooltip": "Ứng dụng IL2CPP mục tiêu cho AI",
+  "il2cppEmptyPick": "Chọn app IL2CPP",
+  "il2cppSelected": "Đã chọn ứng dụng IL2CPP"
 }

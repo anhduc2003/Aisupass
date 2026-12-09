@@ -17,6 +17,8 @@ import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/ch
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/chat_notice.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/chat_scroll_button.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/chat_session_list.dart';
+import 'package:Aisupass/features/il2cpp/presentation/providers/il2cpp_provider.dart';
+import 'package:Aisupass/features/il2cpp/presentation/widgets/il2cpp_app_sheet.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -78,9 +80,8 @@ class ChatPage extends HookConsumerWidget {
     // 离开底部时浮出回到底部按钮，回到底部后清空未读。
     useEffect(() {
       scrollController.addListener(pageController.syncScrollPosition);
-      return () => scrollController.removeListener(
-        pageController.syncScrollPosition,
-      );
+      return () =>
+          scrollController.removeListener(pageController.syncScrollPosition);
     }, const <Object?>[]);
 
     // 新增轮次时，若用户正在回看历史，只累计未读，不打断阅读。
@@ -147,10 +148,7 @@ class ChatPage extends HookConsumerWidget {
                   }
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      _SegmentDivider(),
-                      message,
-                    ],
+                    children: <Widget>[_SegmentDivider(), message],
                   );
                 },
               ),
@@ -219,6 +217,7 @@ class ChatPage extends HookConsumerWidget {
           ),
           title: Text(l10n.chatTitle),
           actions: <Widget>[
+            const _Il2CppTargetButton(),
             IconButton(
               onPressed: () => showChatManualSheet(context),
               icon: Icon(Icons.menu_book_outlined, size: 20.sp),
@@ -245,10 +244,7 @@ class ChatPage extends HookConsumerWidget {
         children: <Widget>[
           SizedBox(
             width: 260,
-            child: SafeArea(
-              right: false,
-              child: ChatSessionList(),
-            ),
+            child: SafeArea(right: false, child: ChatSessionList()),
           ),
           Container(
             width: 1,
@@ -266,8 +262,8 @@ class ChatPage extends HookConsumerWidget {
                           if (context.canPop()) context.pop();
                         },
                         icon: const Icon(Icons.arrow_back_rounded),
-                        tooltip:
-                            MaterialLocalizations.of(context).backButtonTooltip,
+                        tooltip: MaterialLocalizations.of(context)
+                            .backButtonTooltip,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -279,6 +275,7 @@ class ChatPage extends HookConsumerWidget {
                           ),
                         ),
                       ),
+                      const _Il2CppTargetButton(),
                       IconButton(
                         onPressed: () => showChatManualSheet(context),
                         icon: const Icon(Icons.menu_book_outlined, size: 21),
@@ -288,10 +285,7 @@ class ChatPage extends HookConsumerWidget {
                         onPressed: state.isEmpty
                             ? null
                             : () => pageController.startNewSession(),
-                        icon: const Icon(
-                          Icons.add_comment_outlined,
-                          size: 21,
-                        ),
+                        icon: const Icon(Icons.add_comment_outlined, size: 21),
                         tooltip: l10n.chatNewSession,
                       ),
                     ],
@@ -321,6 +315,41 @@ class _SegmentDivider extends StatelessWidget {
         thickness: 1,
         color: context.colorScheme.outlineVariant.withValues(alpha: 0.35),
       ),
+    );
+  }
+}
+
+/// 聊天页的 IL2CPP 目标应用入口：未选时显示 Android 图标，选中后显示应用图标。
+class _Il2CppTargetButton extends ConsumerWidget {
+  const _Il2CppTargetButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String target = ref.watch(il2CppTargetProvider).value ?? '';
+    final List<Il2CppAppChoice> choices =
+        ref.watch(il2CppAppChoicesProvider).value ?? const <Il2CppAppChoice>[];
+    String label = target;
+    for (final Il2CppAppChoice app in choices) {
+      if (app.package == target) {
+        label = app.label;
+        break;
+      }
+    }
+    return IconButton(
+      tooltip: target.isEmpty
+          ? context.l10n.il2cppEmptyPick
+          : '${context.l10n.il2cppTitle}: $label',
+      onPressed: () async {
+        final String? picked = await showIl2CppAppSheet(context);
+        if (picked == null) return;
+        await ref.read(il2CppTargetProvider.notifier).select(picked);
+        if (context.mounted) {
+          ToastMessage.success(context.l10n.il2cppSelected);
+        }
+      },
+      icon: target.isEmpty
+          ? const Icon(Icons.android_rounded, size: 21)
+          : Il2CppAppIcon(package: target, size: 22),
     );
   }
 }
