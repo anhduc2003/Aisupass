@@ -42,6 +42,7 @@
 | 排障 | 逐次运行记录与失败诊断 |
 | GitHub | 在设置页绑定 personal access token，浏览、创建、编辑与删除仓库，阅读代码、在应用内提交文件修改，并让对话里的 AI 直接读写输入栏选中的仓库、创建分支与 PR |
 | IL2CPP Dumper | 选择已安装的 Unity IL2CPP 应用，在设备上解包 `libil2cpp.so` 与 `global-metadata.dat`，dump 类型/方法/字段、搜索字符串并反汇编 ARM64；对话里也有对应工具 |
+| APK 检查 | `apk_inspect` 分类应用（Unity、Flutter、React Native、Cordova、原生、Java 或已知加固），列出 dex/ABI/native 库/签名文件；`apk_extract`、`apk_copy` 把所需文件放到设备路径供二进制工具使用 |
 
 ## 上游代码怎么用
 
@@ -96,6 +97,12 @@ Token 保存在平台安全存储（Keystore / Keychain / DPAPI / libsecret）�
 - 若元数据被加密或版本未知，会如实报告 magic/version，并退回可打印字符串与符号扫描，不编造 dump。
 
 对话输入栏的 IL2CPP chip 会打开带图标与名称的应用选择器（来自 PackageManager），选中的应用会被记住。对话工具：`il2cpp_apps`、`il2cpp_probe`、`il2cpp_dump`、`il2cpp_search`、`il2cpp_metadata_strings`、`il2cpp_elf_symbols`、`il2cpp_disassemble`。只分析自己拥有或获准分析的应用。
+
+## Android APK 检查与修改
+
+对话内置一个「折腾 Android 应用」的技能，按需通过 `skill_read` 加载，平时不占 token。它按带门槛的流程执行：先把修改写成可验证的一句话，确认 root 与真实工具链，用证据定位代码所在层，记录基线，一次只改一个变量，最后验证安装到设备的构建而不是相信文件名；并附带症状索引（重签后签名不匹配、缺 split、改了没效果、完整性校验等）。
+
+配套工具：`apk_inspect`、`apk_extract`、`apk_copy`；静态/终端工作复用 `artifact_*`、`il2cpp_*`、`device_tool*`、`ai_shell`，运行时 hook 用应用内 Frida 页面。重打包与签名仍走 Termux（`apktool`、`zipalign`、`apksigner`），APK 不离开设备。流程结构参考 [h1neolzr7f/apk-reverse](https://github.com/h1neolzr7f/apk-reverse)（MIT）与 [Rudra-ravi/frida-skills](https://github.com/Rudra-ravi/frida-skills)，仅改写思路，未复制脚本。
 
 ## Token 效率
 

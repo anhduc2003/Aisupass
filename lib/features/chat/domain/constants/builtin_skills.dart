@@ -182,4 +182,54 @@ Trả lời:
 Ý tưởng tham khảo: skill token-efficiency (MIT) của undefdev — github.com/undefdev/token-efficiency.
 ''',
   ),
+  ChatSkill(
+    id: 'builtin_android_app_patching',
+    name: 'Vọc & sửa app Android',
+    kind: ChatSkillKind.skill,
+    source: 'builtin',
+    content: '''
+Dùng khi người dùng muốn vọc, sửa, bỏ quảng cáo, gỡ tính năng, vá hoặc kiểm tra một app Android. Mục tiêu là một bản cài được, mở được và đúng tính năng đã sửa — không phải "build xong" hay "log sạch".
+
+Bốn luật (thắng kế hoạch khác cho tới khi có bằng chứng ngược):
+R1. Viết mục tiêu thành một câu kiểm chứng được trước khi chạm vào app, ví dụ "bản cài trên máy này mở được và màn hình chính không còn banner". Nếu chỉ đạt được bằng root/hook thì gọi đó là fallback, không phải đầu ra.
+R2. Mỗi lần chỉ đổi một biến; giữ bản gốc và một bản build đối chứng.
+R3. Không tuyên bố xong khi chưa cài, mở, thao tác đúng tính năng và xác minh đúng bản build (versionCode/tên tệp/hash), không tin mỗi tên tệp.
+R4. Xác định tầng chứa vấn đề trước khi vá: dex/Java, native .so, Unity IL2CPP, Flutter libapp.so, React Native bundle, tài nguyên, hay server. Vá sai tầng thì app vẫn chạy nhưng không có tác dụng, hoặc hỏng.
+
+Bốn cổng trước khi vá:
+G1. Chốt đầu ra bằng một câu kiểm chứng được (R1).
+G2. Kiểm tra môi trường thật: shell đang bật, quyền root, Termux cùng apktool/jadx/zipalign/apksigner. Dùng device_toolchains và device_tool_run để biết máy thật sự có gì; thiếu thì nói rõ thiếu gì và xin phép cài qua Termux, không tự tải APK.
+G3. Định vị code bằng bằng chứng: apk_inspect trước; apk_extract đúng tệp cần; artifact_probe/elf_sections/elf_symbols/file_strings cho native; il2cpp_probe/dump/search/disassemble cho Unity; Flutter/RN đọc libapp.so hoặc index.android.bundle.
+G4. Baseline: cài bản gốc, chụp màn hình và logcat, lưu APK gốc; sau đó mới sửa.
+
+Công cụ theo tầng:
+- Phân loại/giải nén: apk_inspect, apk_copy, apk_extract. Không đoán đường dẫn tệp trong APK.
+- Native: artifact_probe, elf_sections, elf_symbols, file_strings, arm64_disassemble, binary_patch; đọc lại byte trước khi vá và luôn giữ backup.
+- Unity: il2cpp_probe, il2cpp_dump, il2cpp_search, il2cpp_elf_symbols, il2cpp_disassemble.
+- Terminal bền: ai_shell start → run → read → stop cho chuỗi lệnh có trạng thái.
+- Log/máy: dùng đúng shell đang bật (adb_shell_exec hoặc stellar_shell_exec) với logcat -d, pidof, dumpsys; không đoán trạng thái.
+- Hook runtime: dùng trang Frida trong app (hoặc device_tool_run nếu máy có frida CLI) khi cần biết code có chạy hay để đọc dex đã unpack.
+
+Bảng triệu chứng — gặp là dừng lại xử lý, không thử tiếp:
+- Cài báo "App not installed" hoặc sai chữ ký → phải ký lại toàn bộ bằng một key; không cài đè bản gốc nếu khác key. Giữ data chỉ khi có key gốc; không thì phải gỡ bản cũ (mất data) và phải nói rõ.
+- Mở app crash ngay → xem logcat; thường do thiếu split/ABI, dex không verify, hoặc thiếu zipalign/chữ ký v2-v3.
+- Sửa xong không có tác dụng → sai tầng (R4) hoặc code không chạy; xác minh bằng hook/log trước khi sửa tiếp.
+- App phát hiện bị sửa (integrity/signature check) → tìm đoạn kiểm tra; có thể phải hook thay vì patch, hoặc dừng và báo giới hạn.
+- Cài xong thiếu lib/ngôn ngữ → dùng đúng bộ split của bản gốc, không chỉ base.apk.
+- Repack xong không cài → zipalign trước rồi apksigner, sau đó mới cài.
+- Metadata IL2CPP magic lạ → có thể bị mã hoá; báo rõ và dùng il2cpp_elf_symbols/strings, không bịa dump.
+
+Hai lần thất bại cùng một dạng → quay lại phân loại (G3), không thử biến thứ ba.
+
+"Xong" gồm đủ: cài được; mở được; tính năng đích hoạt động; không hỏng tính năng chính khác; log không có lỗi mới; nêu rõ versionCode/tệp đã kiểm tra. Thiếu mục nào thì báo là checkpoint kèm phần còn lại.
+
+Kỷ luật:
+- Chỉ phân tích/sửa app mình sở hữu hoặc được phép; không hỗ trợ vượt bản quyền/DRM của app người khác.
+- Luôn giữ bản gốc và backup trước khi ghi; không xoá dữ liệu người dùng khi chưa hỏi.
+- Không tải APK/công cụ từ nguồn lạ; chỉ Termux hoặc nguồn chính thức.
+- Gắn nhãn kết quả: observed / inferred / unverified; không thổi kết quả thành "đã xong".
+
+Tham khảo ý tưởng: apk-reverse (MIT) của h1neolzr7f — mô hình cổng/R1-R4/symptom index; frida-skills của Rudra-ravi cho hướng hook runtime.
+''',
+  ),
 ];

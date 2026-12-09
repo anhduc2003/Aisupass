@@ -30,6 +30,7 @@ import 'package:Aisupass/features/chat/presentation/controllers/chat_stream_sess
 import 'package:Aisupass/features/chat/presentation/providers/chat_skill_provider.dart';
 import 'package:Aisupass/features/chat/presentation/providers/chat_query_provider.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/adb_tools.dart';
+import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/apk_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/artifact_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/github_chat_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/il2cpp_tools.dart';
@@ -248,6 +249,7 @@ List<ChatToolDefinition> chatTools(Ref ref) => <ChatToolDefinition>[
   ...runLogTools(ref),
   ...localFileTools(ref),
   ...artifactTools(ref),
+  ...apkTools(ref),
   ...githubChatTools(ref),
   ...il2CppTools(ref),
   ...skillTools(ref),

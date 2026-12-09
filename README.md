@@ -42,6 +42,7 @@
 | Diagnostics | Per-run logs with failure diagnosis |
 | GitHub | Link a personal access token from Settings, then browse, create, edit and delete repositories, read code, commit file changes, and let the chat AI read, edit and open pull requests on the repository picked in the composer |
 | IL2CPP Dumper | Pick an installed Unity IL2CPP app and the app extracts `libil2cpp.so` plus `global-metadata.dat` on-device, dumps types/methods/fields, searches string literals and disassembles ARM64 code; also available as chat tools |
+| APK inspection | `apk_inspect` classifies an installed app (Unity, Flutter, React Native, Cordova, native, Java, or a known packer), lists dex/ABI/native libs/signature files and matching entries; `apk_extract` and `apk_copy` put the needed files on a device path for the binary tools |
 
 ## How upstream code is used
 
@@ -96,6 +97,12 @@ The token is kept in the platform secure storage (Keystore / Keychain / DPAPI / 
 - if the metadata is encrypted or uses an unknown layout, the tool reports the magic/version and falls back to printable-string and symbol scans instead of inventing a dump.
 
 In chat, the IL2CPP chip next to the repository chip opens an app picker with icons and display names (backed by PackageManager), and the chosen app is remembered for later messages. Tools: `il2cpp_apps`, `il2cpp_probe`, `il2cpp_dump`, `il2cpp_search`, `il2cpp_metadata_strings`, `il2cpp_elf_symbols` and `il2cpp_disassemble`. Only analyse apps you own or are allowed to inspect.
+
+## Android APK inspection and patching
+
+The chat has a built-in skill for tinkering with Android apps. It is loaded on demand (`skill_read`), so it costs nothing until an app-modding question comes up, and it follows a procedure with gates rather than loose advice: write the change as a testable sentence, check the real toolchain and root access, locate the owning layer from evidence, record a baseline, change one variable at a time, and verify the installed build instead of trusting a filename. It also carries a symptom index for the failures that look healthy (signature mismatch after repack, missing split, patch with no effect, integrity checks).
+
+Supporting tools: `apk_inspect`, `apk_extract`, `apk_copy`; existing `artifact_*`, `il2cpp_*`, `device_tool*` and `ai_shell` tools cover the static and terminal work, and the Frida page covers runtime hooks. Repacking and signing stay in Termux (`apktool`, `zipalign`, `apksigner`) because the APK never leaves the device. The procedure structure is adapted (ideas only, no copied scripts) from [h1neolzr7f/apk-reverse](https://github.com/h1neolzr7f/apk-reverse) (MIT) and [Rudra-ravi/frida-skills](https://github.com/Rudra-ravi/frida-skills).
 
 ## Token efficiency
 

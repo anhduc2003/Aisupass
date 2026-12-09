@@ -95,6 +95,7 @@ root 管理器**不链接、不随包**：运行时只在**全局选中的那个
 ## 9.1 技能文本参考（思路，不含代码）
 
 - [undefdev/token-efficiency](https://github.com/undefdev/token-efficiency)（MIT）：`builtin_token_efficiency` 技能的「先过滤再进上下文、批量调用、截断即收窄、按已证实事实收尾」等原则改写自该仓库的 CORE/SKILL 说明，本项目未复制其代码或原文。
+- [h1neolzr7f/apk-reverse](https://github.com/h1neolzr7f/apk-reverse)（MIT）：`builtin_android_app_patching` 技能的「四个覆盖规则 / 四个门槛 / 症状索引 / 两振出局 / 完成的定义」结构参考该仓库的 SKILL.md，正文按本应用的设备工具改写，未复制其脚本或原文。
 
 ## 10. 许可证全文
 
