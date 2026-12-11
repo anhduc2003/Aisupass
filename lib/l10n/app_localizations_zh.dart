@@ -4949,4 +4949,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get il2cppSelected => 'Đã chọn ứng dụng IL2CPP';
+
+  @override
+  String get il2cppNoneOption => '不选择应用';
+
+  @override
+  String get il2cppClear => '清除应用';
+
+  @override
+  String get il2cppCleared => '已清除 IL2CPP 应用';
 }

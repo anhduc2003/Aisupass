@@ -57,6 +57,10 @@ class Il2CppTarget extends AsyncNotifier<String> {
     state = AsyncData<String>(value);
     if (value.isNotEmpty) {
       ref.read(il2CppAnalyzerProvider).selectPackage(value);
+    } else {
+      // 取消选择后连 analyzer 的默认包一起清掉，否则系统提示词和工具
+      // 仍会把上一次的 app 当成「当前应用」。
+      ref.read(il2CppAnalyzerProvider).clearPackage();
     }
   }
 }

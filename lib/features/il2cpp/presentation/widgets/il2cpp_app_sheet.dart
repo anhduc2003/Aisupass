@@ -8,7 +8,12 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+/// 选择器返回「不选应用」：列表里的包名不会为空，空字符串只表示清空选择。
+const String il2CppClearChoice = '';
+
 /// 选择要分析的已安装应用；返回包名。
+///
+/// 返回 [il2CppClearChoice] 表示用户选择不指定应用，`null` 表示关闭且没有改动。
 Future<String?> showIl2CppAppSheet(BuildContext context) {
   return showModalBottomSheet<String>(
     context: context,
@@ -61,6 +66,7 @@ class _AppSheet extends HookConsumerWidget {
     final AsyncValue<List<Il2CppAppChoice>> apps = ref.watch(
       il2CppAppChoicesProvider,
     );
+    final String selected = ref.watch(il2CppTargetProvider).value ?? '';
     final String query = search.value.trim().toLowerCase();
 
     return Align(
@@ -110,7 +116,19 @@ class _AppSheet extends HookConsumerWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 4.h),
+                // 「不选应用」常驻列表上方：取消目标就靠这一行，
+                // 应用列表加载失败时也要能取消。
+                _NoAppTile(
+                  selected: selected.isEmpty,
+                  onTap: () => Navigator.of(context).pop(il2CppClearChoice),
+                ),
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: scheme.outlineVariant.withValues(alpha: 0.4),
+                ),
+                SizedBox(height: 4.h),
                 Expanded(
                   child: apps.when(
                     loading: () =>
@@ -146,6 +164,7 @@ class _AppSheet extends HookConsumerWidget {
                         itemCount: filtered.length,
                         itemBuilder: (BuildContext context, int index) {
                           final Il2CppAppChoice app = filtered[index];
+                          final bool isSelected = selected == app.package;
                           return ListTile(
                             dense: true,
                             contentPadding: EdgeInsets.zero,
@@ -162,7 +181,12 @@ class _AppSheet extends HookConsumerWidget {
                               app.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 13.sp),
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                              ),
                             ),
                             subtitle: Text(
                               app.package,
@@ -170,6 +194,13 @@ class _AppSheet extends HookConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 10.5.sp),
                             ),
+                            trailing: isSelected
+                                ? Icon(
+                                    Icons.check_rounded,
+                                    size: 20.sp,
+                                    color: scheme.primary,
+                                  )
+                                : null,
                             onTap: () => Navigator.of(context).pop(app.package),
                           );
                         },
@@ -182,6 +213,46 @@ class _AppSheet extends HookConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 「不选应用」行：清空目标后 chip 和 AI 工具都不再带 app。
+class _NoAppTile extends StatelessWidget {
+  const _NoAppTile({required this.selected, required this.onTap});
+
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = context.colorScheme;
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: SizedBox(
+        width: 34.w,
+        child: Center(
+          child: Icon(
+            Icons.block_rounded,
+            size: 20.sp,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+      title: Text(
+        context.l10n.il2cppNoneOption,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 13.sp,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+        ),
+      ),
+      trailing: selected
+          ? Icon(Icons.check_rounded, size: 20.sp, color: scheme.primary)
+          : null,
+      onTap: onTap,
     );
   }
 }

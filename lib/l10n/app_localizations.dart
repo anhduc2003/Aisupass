@@ -9129,6 +9129,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Đã chọn ứng dụng IL2CPP'**
   String get il2cppSelected;
+
+  /// No description provided for @il2cppNoneOption.
+  ///
+  /// In zh, this message translates to:
+  /// **'不选择应用'**
+  String get il2cppNoneOption;
+
+  /// No description provided for @il2cppClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除应用'**
+  String get il2cppClear;
+
+  /// No description provided for @il2cppCleared.
+  ///
+  /// In zh, this message translates to:
+  /// **'已清除 IL2CPP 应用'**
+  String get il2cppCleared;
 }
 
 class _AppLocalizationsDelegate

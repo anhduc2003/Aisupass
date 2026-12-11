@@ -5273,4 +5273,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get il2cppSelected => 'Đã chọn ứng dụng IL2CPP';
+
+  @override
+  String get il2cppNoneOption => 'Không chọn ứng dụng';
+
+  @override
+  String get il2cppClear => 'Bỏ chọn ứng dụng';
+
+  @override
+  String get il2cppCleared => 'Đã bỏ chọn ứng dụng IL2CPP';
 }

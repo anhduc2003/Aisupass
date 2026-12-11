@@ -70,6 +70,9 @@ class Il2CppAnalyzer {
     if (value.isNotEmpty) _lastPackage = value;
   }
 
+  /// 用户取消选择：工具不再沿用上一次分析的包。
+  void clearPackage() => _lastPackage = null;
+
   /// 第三方应用列表（pm list packages -3 -f）。
   Future<Map<String, Object?>> listApps({
     String query = '',

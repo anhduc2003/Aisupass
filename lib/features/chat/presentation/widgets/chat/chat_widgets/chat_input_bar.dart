@@ -697,6 +697,28 @@ class _Il2CppChip extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (active) ...<Widget>[
+                SizedBox(width: isDesktop ? 4 : 4.w),
+                // 一键取消目标应用：不必再打开选择器才能不选。
+                Semantics(
+                  button: true,
+                  label: context.l10n.il2cppClear,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () =>
+                        ref.read(il2CppTargetProvider.notifier).select(''),
+                    child: SizedBox(
+                      width: isDesktop ? 18 : 18.w,
+                      height: isDesktop ? 20 : 20.h,
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: isDesktop ? 13 : 13.sp,
+                        color: colors.tertiary.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
