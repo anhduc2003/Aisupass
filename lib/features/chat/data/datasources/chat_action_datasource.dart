@@ -19,6 +19,19 @@ import 'package:Aisupass/features/chat/domain/models/chat_tool_call.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_turn.dart';
 import 'package:dio/dio.dart';
 
+/// 连接超时：手机网络与代理在 TLS 握手阶段经常超过 20 秒，
+/// 太短会让整轮对话在还没发出请求时就被掐断。
+const Duration kChatConnectTimeout = Duration(seconds: 60);
+
+/// 发送超时：请求体要带上完整历史与附件，弱网下也需要更久。
+const Duration kChatSendTimeout = Duration(seconds: 60);
+
+/// 接收超时：对话回复可能很长，放宽到 5 分钟。
+const Duration kChatReceiveTimeout = Duration(minutes: 5);
+
+/// 连接阶段失败后重试前的等待。
+const Duration _retryDelay = Duration(milliseconds: 800);
+
 /// 对话数据源：把完整历史与工具清单发给模型，逐段吐出统一的流式事件。
 ///
 /// 请求体与事件解析对齐三套协议：
@@ -31,10 +44,9 @@ class ChatActionDatasource {
           dio ??
           Dio(
             BaseOptions(
-              connectTimeout: const Duration(seconds: 20),
-              // 对话回复可能很长，接收超时放宽到 5 分钟。
-              receiveTimeout: const Duration(minutes: 5),
-              sendTimeout: const Duration(seconds: 20),
+              connectTimeout: kChatConnectTimeout,
+              receiveTimeout: kChatReceiveTimeout,
+              sendTimeout: kChatSendTimeout,
             ),
           );
 
@@ -104,21 +116,14 @@ class ChatActionDatasource {
 
     final Response<ResponseBody> response;
     try {
-      response = await _dio.post<ResponseBody>(
-        url,
-        data: requestBody,
-        options: Options(
-          headers: _streamHeaders(config),
-          responseType: ResponseType.stream,
-          // 状态码自己判断，避免 4xx/5xx 时拿不到正文。
-          validateStatus: (int? status) => status != null,
-        ),
-      );
+      response = await _postStream(url, body: requestBody, config: config);
     } on DioException catch (error) {
       yield _track(
         responseLog,
         ChatStreamFailed(
-          message: error.message ?? error.type.name,
+          message: _transportMessage(error),
+          // Dio 的原文放进 rawBody：界面上展开就能看到真实报错。
+          rawBody: error.message ?? '',
           statusCode: error.response?.statusCode,
         ),
       );
@@ -278,6 +283,60 @@ class ChatActionDatasource {
 
     yield _track(responseLog, ChatStreamFinished(finishReason: finishReason));
   }
+
+  /// 发起流式请求；连接阶段失败重试一次，避免一次网络抖动就让整轮对话失败。
+  ///
+  /// 只有还没连上就失败的请求才会重发：发送或接收阶段的失败可能服务端已经
+  /// 收到并开始处理，重发会让同一句话被计费两次。
+  Future<Response<ResponseBody>> _postStream(
+    String url, {
+    required Map<String, dynamic> body,
+    required AiConfigDto config,
+  }) async {
+    final Options options = Options(
+      headers: _streamHeaders(config),
+      responseType: ResponseType.stream,
+      // 状态码自己判断，避免 4xx/5xx 时拿不到正文。
+      validateStatus: (int? status) => status != null,
+    );
+    try {
+      return await _dio.post<ResponseBody>(
+        url,
+        data: body,
+        options: options,
+      );
+    } on DioException catch (error) {
+      if (error.type != DioExceptionType.connectionTimeout &&
+          error.type != DioExceptionType.connectionError) {
+        rethrow;
+      }
+      log(
+        'chat: ${error.type.name} khi kết nối, thử lại sau ${_retryDelay.inMilliseconds}ms',
+        name: 'chat',
+      );
+      await Future<void>.delayed(_retryDelay);
+      return _dio.post<ResponseBody>(url, data: body, options: options);
+    }
+  }
+
+  /// 传输层失败的可读提示：说清是什么超时、下一步能做什么。
+  ///
+  /// Dio 的英文原文不再当作主文案，只放进 rawBody 供「原始响应」展开。
+  String _transportMessage(DioException error) => switch (error.type) {
+    DioExceptionType.connectionTimeout ||
+    DioExceptionType.connectionError =>
+      'Không kết nối được tới API sau ${kChatConnectTimeout.inSeconds}s, '
+          'kiểm tra mạng hoặc API URL rồi gửi lại',
+    DioExceptionType.sendTimeout ||
+    DioExceptionType.transformTimeout =>
+      'Gửi yêu cầu quá ${kChatSendTimeout.inSeconds}s không xong, thử lại',
+    DioExceptionType.receiveTimeout =>
+      'API không trả lời trong ${kChatReceiveTimeout.inMinutes} phút, thử lại sau',
+    DioExceptionType.badCertificate => 'Chứng chỉ TLS của API không hợp lệ',
+    DioExceptionType.cancel => 'Yêu cầu đã bị hủy',
+    DioExceptionType.badResponse => 'API trả về lỗi, mở phản hồi thô để xem',
+    DioExceptionType.unknown => error.message ?? 'Lỗi mạng không xác định',
+  };
 
   /// 空回复的提示文案：一句话说清接下来该做什么，细节交给「原始响应」。
   ///
