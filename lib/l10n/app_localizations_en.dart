@@ -5259,4 +5259,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get il2cppSelected => 'IL2CPP app selected';
+
+  @override
+  String get il2cppNoneOption => 'No app';
+
+  @override
+  String get il2cppClear => 'Clear app';
+
+  @override
+  String get il2cppCleared => 'IL2CPP app cleared';
 }

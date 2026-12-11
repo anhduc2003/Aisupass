@@ -96,7 +96,13 @@ class ChatEmptyState extends HookConsumerWidget {
                                 .read(il2CppTargetProvider.notifier)
                                 .select(picked);
                             if (context.mounted) {
-                              ToastMessage.success(context.l10n.il2cppSelected);
+                              if (picked == il2CppClearChoice) {
+                                ToastMessage.show(context.l10n.il2cppCleared);
+                              } else {
+                                ToastMessage.success(
+                                  context.l10n.il2cppSelected,
+                                );
+                              }
                             }
                           },
                         ),

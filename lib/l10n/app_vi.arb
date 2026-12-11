@@ -2290,5 +2290,8 @@
   "il2cppPickAppChip": "Chọn app",
   "il2cppChipTooltip": "Ứng dụng IL2CPP mục tiêu cho AI",
   "il2cppEmptyPick": "Chọn app IL2CPP",
-  "il2cppSelected": "Đã chọn ứng dụng IL2CPP"
+  "il2cppSelected": "Đã chọn ứng dụng IL2CPP",
+  "il2cppNoneOption": "Không chọn ứng dụng",
+  "il2cppClear": "Bỏ chọn ứng dụng",
+  "il2cppCleared": "Đã bỏ chọn ứng dụng IL2CPP"
 }

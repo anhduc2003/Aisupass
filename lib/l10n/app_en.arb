@@ -2532,5 +2532,8 @@
   "il2cppPickAppChip": "Pick app",
   "il2cppChipTooltip": "Target IL2CPP app for the AI",
   "il2cppEmptyPick": "Pick IL2CPP app",
-  "il2cppSelected": "IL2CPP app selected"
+  "il2cppSelected": "IL2CPP app selected",
+  "il2cppNoneOption": "No app",
+  "il2cppClear": "Clear app",
+  "il2cppCleared": "IL2CPP app cleared"
 }
