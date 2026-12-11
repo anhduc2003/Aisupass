@@ -94,8 +94,9 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
 
+      # 每次 master 有新提交都发布/更新对应版本的 release：
+      # push 只上传 artifact 时，用户还得手动跑一次才知道有新包。
       - name: Publish GitHub release
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.value }}
