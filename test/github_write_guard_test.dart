@@ -18,7 +18,7 @@ void main() {
     expect(warning, contains('truncated read'));
   });
 
-  test('flags a write that drops more than a fifth of the file', () {
+  test('flags a write that drops more than a tenth of the file', () {
     final String oldContent = _bigFile(lines: 120, lineLength: 100);
     final String newContent = oldContent.substring(
       0,

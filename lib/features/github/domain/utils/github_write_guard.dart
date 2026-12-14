@@ -5,8 +5,8 @@ const int _guardMinBytes = 2048;
 const int _guardMinLines = 20;
 
 /// 新内容小于旧文件这个比例时，认为可能把读窗口当成了整个文件。
-/// 20% 的缩水已足够触发；真正的批量删除需要显式 `allowShrink`。
-const double _guardMaxKeepRatio = 0.8;
+/// 10% 的缩水已足够触发；真正的批量删除需要显式 `allowShrink`。
+const double _guardMaxKeepRatio = 0.9;
 
 /// 检查 [newContent] 是否像 [oldContent] 的一个残缺副本。
 ///
