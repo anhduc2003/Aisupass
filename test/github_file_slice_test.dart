@@ -167,6 +167,46 @@ void main() {
     expect(ranges, <String>['bytes=0-511', 'bytes=301-701']);
   });
 
+  test('a window never splits a multi-byte UTF-8 character', () async {
+    final String big = '${'a' * 511}é${'b' * 500}';
+    final List<int> bytes = utf8.encode(big);
+    final GithubApiDatasource api = _api(
+      _FakeAdapter((RequestOptions options) {
+        if (options.headers['Accept'] == 'application/vnd.github.raw') {
+          final String range = options.headers['Range'] as String;
+          final RegExpMatch match = RegExp(r'bytes=(\d+)-(\d+)')
+              .firstMatch(range)!;
+          final int start = int.parse(match.group(1)!);
+          final int end = int.parse(match.group(2)!);
+          return _bytes(bytes.sublist(start, math.min(end + 1, bytes.length)));
+        }
+        return _json(_largeFileJson(bytes.length));
+      }),
+    );
+
+    final GithubFileSlice first = await api.fetchFileSlice(
+      fullName: 'dugongzi/aisupass',
+      path: 'utf8.txt',
+      branch: 'master',
+      maxBytes: 512,
+    );
+    expect(first.text, 'a' * 511);
+    expect(first.nextOffset, 511);
+    expect(first.eof, isFalse);
+
+    final GithubFileSlice second = await api.fetchFileSlice(
+      fullName: 'dugongzi/aisupass',
+      path: 'utf8.txt',
+      branch: 'master',
+      offset: first.nextOffset,
+      maxBytes: 512,
+    );
+    expect(second.text, startsWith('é'));
+    expect(second.nextOffset, bytes.length);
+    expect(second.eof, isTrue);
+    expect('${first.text}${second.text}', isNot(contains('\uFFFD')));
+  });
+
   test(
     'a server that ignores Range still yields the requested window',
     () async {

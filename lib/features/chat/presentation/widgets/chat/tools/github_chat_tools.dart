@@ -12,6 +12,7 @@ import 'package:Aisupass/features/github/domain/models/github_file_change.dart';
 import 'package:Aisupass/features/github/domain/models/github_repo.dart';
 import 'package:Aisupass/features/github/domain/models/github_repo_page.dart';
 import 'package:Aisupass/features/github/domain/repositories/github_repo_repository.dart';
+import 'package:Aisupass/features/github/domain/utils/github_read_budget.dart';
 import 'package:Aisupass/features/github/domain/utils/github_text_edit.dart';
 import 'package:Aisupass/features/github/domain/utils/github_write_guard.dart';
 import 'package:Aisupass/features/github/presentation/providers/github_auth_provider.dart';
@@ -264,29 +265,30 @@ List<ChatToolDefinition> githubChatTools(
               : 'End of file.',
         };
         String result = jsonEncode(payload);
-        // 换行、引号和控制字符会让 JSON 比原始字节更长；超预算时截短内容并
-        // 重算 nextOffset，保证整条结果仍是完整 JSON，而不是被会话层砍断。
-        if (slice.text != null) {
-          for (
-            int attempt = 0;
-            attempt < 4 && result.length > _maxReadResultChars;
-            attempt += 1
-          ) {
-            final String text = payload['content']! as String;
-            final int excess = result.length - _maxReadResultChars;
-            final String trimmed = text.length > excess
-                ? text.substring(0, text.length - excess)
-                : '';
-            final int nextOffset = slice.offset + utf8.encode(trimmed).length;
-            payload['content'] = trimmed;
-            payload['nextOffset'] = nextOffset;
-            payload['eof'] = nextOffset >= slice.size;
-            payload['next'] = nextOffset < slice.size
-                ? 'Call github_read_file with offset=$nextOffset to read the '
-                      'next window; do not repeat the same offset.'
-                : 'End of file.';
-            result = jsonEncode(payload);
-          }
+        final String? content = slice.text;
+        // 换行、引号和控制字符会让 JSON 比原始字节更长；超预算时按「编码后
+        // 的长度」二分出能放下的最长前缀，保证 offset 一定前进，不会返回空
+        // 窗口让模型死循环。
+        if (content != null &&
+            content.isNotEmpty &&
+            result.length > _maxReadResultChars) {
+          final String trimmed = content.substring(
+            0,
+            fittingGithubReadContentPrefix(
+              payload: payload,
+              content: content,
+              maxChars: _maxReadResultChars,
+            ),
+          );
+          final int nextOffset = slice.offset + utf8.encode(trimmed).length;
+          payload['content'] = trimmed;
+          payload['nextOffset'] = nextOffset;
+          payload['eof'] = nextOffset >= slice.size;
+          payload['next'] = nextOffset < slice.size
+              ? 'Call github_read_file with offset=$nextOffset to read the '
+                    'next window; do not repeat the same offset.'
+              : 'End of file.';
+          result = jsonEncode(payload);
         }
         return result;
       } catch (error) {

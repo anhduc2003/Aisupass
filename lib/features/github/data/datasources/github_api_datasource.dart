@@ -553,6 +553,9 @@ class GithubApiDatasource {
       // 起点不做行对齐：nextOffset 本身就是行边界，再丢首行会漏掉一整行。
       final int lastNewline = raw.lastIndexOf(0x0A);
       if (lastNewline >= 0) end = lastNewline + 1;
+      // 没有换行可用时也要退到完整 UTF-8 字符边界，否则半个字符会变成
+      // replacement char，下一次 offset 还会落进字符中间。
+      end = _utf8Boundary(raw, end);
     }
 
     final Uint8List bytes = Uint8List.sublistView(raw, 0, end);
@@ -567,6 +570,37 @@ class GithubApiDatasource {
       eof: nextOffset >= total,
       downloadUrl: file.downloadUrl,
     );
+  }
+
+  /// 从 [end] 往回退到完整的 UTF-8 字符边界。
+  ///
+  /// 只在窗口没有到达文件末尾时调用；起点是已知边界，因此最多回退 4 字节。
+  int _utf8Boundary(Uint8List raw, int end) {
+    if (end <= 0) return end;
+    int lead = end - 1;
+    while (lead >= 0 &&
+        end - lead <= 4 &&
+        (raw[lead] & 0xC0) == 0x80) {
+      lead -= 1;
+    }
+    if (lead < 0) return end;
+    final int byte = raw[lead];
+    final int need;
+    if (byte < 0x80) {
+      need = 1;
+    } else if (byte >= 0xC2 && byte <= 0xDF) {
+      need = 2;
+    } else if (byte >= 0xE0 && byte <= 0xEF) {
+      need = 3;
+    } else if (byte >= 0xF0 && byte <= 0xF4) {
+      need = 4;
+    } else {
+      // 非法 UTF-8：让 decoder 用 replacement char 处理，避免空窗口不前进。
+      return end;
+    }
+    if (lead + need <= end) return end;
+    // 窗口从字符中间开始时无法回退到 lead 之前；至少保证 offset 前进。
+    return lead > 0 ? lead : end;
   }
 
   /// 只下载 [start]..[end] 的字节；GitHub 的 raw 媒体类型支持 Range。
