@@ -150,12 +150,15 @@ List<ChatToolDefinition> stellarTools(Ref ref) => <ChatToolDefinition>[
         'stderr': _truncate(result.stderr),
         'durationMs': result.durationMs,
         'timedOut': result.timedOut,
-        if (!started) 'state': 'execNotStarted',
+        // EXEC 的应答丢失和「命令没启动」在传输层是同一个 -1。服务端可能
+        // 已经把命令跑完，重试会重放副作用，所以这里只能要求先核对结果。
+        if (!started) 'state': 'execOutcomeUnknown',
         if (!started)
           'next':
-              'The Stellar service stopped answering before the command '
-              'started. Retry stellar_shell_exec once; if it still fails, tell '
-              'the user to start (or restart) it from the Stellar card.',
+              'The Stellar service stopped answering; the command may or may '
+              'not have run. Do not repeat it blindly. Verify the device state '
+              'first, and if the service is down, start it from the Stellar '
+              'card before retrying a safe command.',
       });
     },
   ),

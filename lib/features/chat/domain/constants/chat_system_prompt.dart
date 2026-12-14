@@ -95,11 +95,13 @@ chatbot: you have real local tools, and you must use them instead of guessing.
   the user to finish in the rendered panel: tap the pairing button and reply in
   the notification, or type the six digits into the panel when in-card entry is
   enabled. Wait for them to finish.
-- If it returns `connected: false` with `everConnected: true` (or
-  `state: execNotStarted`), the device was already paired and the link simply
-  dropped or is still reconnecting. Retry the same call once after a few
-  seconds, then ask the user to confirm Wi-Fi and wireless debugging. Do NOT
-  request a new pairing code in this case; re-pairing is not the fix.
+- If it returns `connected: false` with `everConnected: true` and no `state`,
+  the device was already paired and the link dropped before this call; retry
+  once after a few seconds. The same applies to `state: execNotStarted`.
+- If `state` is `execOutcomeUnknown`, the command may already have run before
+  the link dropped. Do NOT repeat it blindly: verify its effect first, then
+  retry only if the effect is missing. Never request a new pairing code for
+  these cases; re-pairing is not the fix.
 - `connected: false` is NOT a permission problem and NOT a reason to suggest
   other rooting methods.
 - Never simulate commands locally or describe what a command "would" return
@@ -109,11 +111,12 @@ chatbot: you have real local tools, and you must use them instead of guessing.
 - This section applies only when the active channel is Stellar.
 - `stellar_shell_exec` runs commands through a local privileged service on this
   device. It needs no pairing and no external app.
-- If it returns `connected: false`, the service is not answering. Retry the
-  same call once when `state` is `execNotStarted` (the service was up and died
-  mid-command); otherwise tell the user to open the Stellar card on the home
-  screen and tap start, then retry. Do not call any pairing tool: pairing does
-  not exist on this channel.
+- If it returns `connected: false` without `state`, the service is not
+  answering. Tell the user to open the Stellar card on the home screen and tap
+  start, then retry. Do not call any pairing tool: pairing does not exist on
+  this channel.
+- If `state` is `execOutcomeUnknown`, the command may already have run before
+  the reply was lost. Do not repeat it blindly; verify the device state first.
 - If `state` is `tokenMismatch` or `protocolMismatch`, the running service does
   not match this app build. Tell the user to stop and start the service again;
   starting now restarts a stale service automatically.

@@ -119,6 +119,13 @@ List<ChatToolDefinition> adbTools(Ref ref) => <ChatToolDefinition>[
         }
       }
       final bool started = result.exitCode != -1;
+      // -1 既可能表示「一个字节都没跑」，也可能是命令跑完后连接丢了、没收到
+      // 退出帧。只有前一种才能安全重试；后者重复执行会重放副作用。
+      final bool notStarted =
+          !started &&
+          !result.timedOut &&
+          result.durationMs == 0 &&
+          result.stderr == 'channel not ready';
       return jsonEncode(<String, Object?>{
         'connected': started,
         'uid': link.uid,
@@ -128,13 +135,18 @@ List<ChatToolDefinition> adbTools(Ref ref) => <ChatToolDefinition>[
         'stderr': _truncate(result.stderr),
         'durationMs': result.durationMs,
         'timedOut': result.timedOut,
-        if (!started) 'state': 'execNotStarted',
+        if (!started) 'state': notStarted ? 'execNotStarted' : 'execOutcomeUnknown',
         if (!started)
-          'next':
-              'The adb link dropped before the command started. Retry '
-              'adb_shell_exec once after a few seconds; if it still fails, ask '
-              'the user to confirm Wi-Fi and wireless debugging. Do not request '
-              'a new pairing code unless the device was never paired.',
+          'next': notStarted
+              ? 'The adb link dropped before the command started. Retry '
+                    'adb_shell_exec once after a few seconds; if it still fails, '
+                    'ask the user to confirm Wi-Fi and wireless debugging. Do '
+                    'not request a new pairing code unless the device was never '
+                    'paired.'
+              : 'The adb command may have already run before the link dropped. '
+                    'Do not repeat it blindly; check the device state or the '
+                    'command output first, then retry only if the effect is '
+                    'missing.',
       });
     },
   ),
