@@ -15,6 +15,7 @@ import 'package:Aisupass/features/chat/data/datasources/chat_attachment_store.da
 import 'package:Aisupass/features/chat/data/datasources/chat_session_action_datasource.dart';
 import 'package:Aisupass/features/chat/data/repositories/chat_action_repository_impl.dart';
 import 'package:Aisupass/features/chat/data/repositories/chat_session_action_repository_impl.dart';
+import 'package:Aisupass/features/chat/domain/chat_target_hints.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_issue.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_notice.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_role.dart';
@@ -51,6 +52,9 @@ import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/stellar_t
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/susfs_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/web_search_tools.dart';
+import 'package:Aisupass/features/github/domain/models/github_chat_repo.dart';
+import 'package:Aisupass/features/github/presentation/providers/github_chat_provider.dart';
+import 'package:Aisupass/features/il2cpp/presentation/providers/il2cpp_provider.dart';
 import 'package:flutter/foundation.dart';
 
 part 'chat_action_provider.g.dart';
@@ -185,7 +189,14 @@ ChatSessionActionRepository chatSessionActionRepository(Ref ref) =>
 ///
 /// 只读能力与执行能力分开注册，执行类工具调用前必须由用户确认。
 @Riverpod(keepAlive: true)
-List<ChatToolDefinition> chatTools(Ref ref) => <ChatToolDefinition>[
+List<ChatToolDefinition> chatTools(Ref ref) {
+  // 工具列表是对话范围的一部分：选中仓库/应用时只给这个范围内的工具，
+  // 没选中时不给会自己去扫仓库或 dump 的工具。
+  final GithubChatRepo? chatRepo = ref
+      .watch(githubChatRepoSelectionProvider)
+      .value;
+  final String il2cppTarget = ref.watch(il2CppTargetProvider).value ?? '';
+  return <ChatToolDefinition>[
   ChatToolDefinition(
     name: 'get_device_info',
     description:
@@ -250,10 +261,11 @@ List<ChatToolDefinition> chatTools(Ref ref) => <ChatToolDefinition>[
   ...localFileTools(ref),
   ...artifactTools(ref),
   ...apkTools(ref),
-  ...githubChatTools(ref),
-  ...il2CppTools(ref),
+  ...githubChatTools(ref, hasSelectedRepo: chatRepo != null),
+  ...il2CppTools(ref, hasSelectedTarget: il2cppTarget.isNotEmpty),
   ...skillTools(ref),
-];
+  ];
+}
 
 /// 对话控制器。
 ///
@@ -310,6 +322,10 @@ class ChatController extends _$ChatController {
       state = state.copyWith(issue: ChatIssue.noConfig);
       return;
     }
+
+    // 没点 chip、但在消息里明确写了仓库/包名时，先把范围设成它；否则本轮
+    // 工具列表会把读写/分析工具过滤掉，用户按提示打出目标反而无法执行。
+    await _applyScopeHints(text);
 
     final String sessionId = await _ensureSession();
     if (sessionId.isEmpty || _jobs.containsKey(sessionId)) return;
@@ -577,6 +593,26 @@ class ChatController extends _$ChatController {
         } else {
           jobs.finishedInBackground(job.sessionId);
         }
+      }
+    }
+  }
+
+  /// 消息里显式写了仓库/包名时，先把它设为本次对话的范围。
+  ///
+  /// 输入栏的 chip 仍是最直接的方式；这段只补齐「用户按提示打出了
+  /// owner/name 或 package」的路径，避免工具列表先把它过滤掉。
+  Future<void> _applyScopeHints(String text) async {
+    if (ref.read(githubChatRepoSelectionProvider).value == null) {
+      final GithubChatRepo? repo = repoHintFromMessage(text);
+      if (repo != null) {
+        await ref.read(githubChatRepoSelectionProvider.notifier).select(repo);
+      }
+    }
+    final String target = ref.read(il2CppTargetProvider).value ?? '';
+    if (target.isEmpty) {
+      final String? package = androidPackageFromMessage(text);
+      if (package != null) {
+        await ref.read(il2CppTargetProvider.notifier).select(package);
       }
     }
   }

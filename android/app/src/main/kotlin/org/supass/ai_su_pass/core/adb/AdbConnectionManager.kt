@@ -1,6 +1,7 @@
 package org.supass.ai_su_pass.core.adb
 
 import android.content.Context
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
@@ -44,6 +45,12 @@ internal class AdbConnectionManager(
      * 两处判定依据永远一致。
      */
     val pairingHistory = AdbPairingHistory(context)
+
+    private val wifiManager: WifiManager? =
+        appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+
+    /** 链路活着时持有的 Wi-Fi 高性能锁；只在建链成功后申请。 */
+    private var linkLock: WifiManager.WifiLock? = null
 
     init {
         // 只用于决定 ADB 协议版本与单包大小（api >= 28 → 0x01000001 / 1MB）。
@@ -188,6 +195,37 @@ internal class AdbConnectionManager(
         runCatching { if (isConnected) disconnect() }
     }
 
+    /**
+     * 链路建立后按住 Wi-Fi。
+     *
+     * 应用连的是本机 adbd 的 Wi-Fi 地址；锁屏或省电时 Wi-Fi 射频会降档甚至
+     * 短暂断链，TCP 连接看起来还在，实际已经发不出命令。高性能锁不会阻止
+     * 用户关 Wi-Fi，只是在链路存活期间让射频保持工作。
+     *
+     * 权限不足或被 ROM 拒绝时静默跳过：只是少一层保护，不影响连接本身。
+     */
+    @Suppress("DEPRECATION")
+    fun holdLinkLock() {
+        if (linkLock != null) return
+        val manager = wifiManager ?: return
+        val lock = runCatching {
+            manager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, LOCK_TAG)
+        }.getOrNull() ?: return
+        lock.setReferenceCounted(false)
+        val acquired = runCatching {
+            lock.acquire()
+            true
+        }.getOrDefault(false)
+        if (acquired) linkLock = lock
+    }
+
+    /** 链路断开后释放 Wi-Fi 锁；重复调用无副作用。 */
+    fun releaseLinkLock() {
+        val lock = linkLock ?: return
+        linkLock = null
+        runCatching { if (lock.isHeld) lock.release() }
+    }
+
     override fun getPrivateKey(): PrivateKey =
         keyStore.load()?.privateKey ?: throw IllegalStateException("adb key not ready")
 
@@ -211,6 +249,9 @@ internal class AdbConnectionManager(
         /** 连接等待上限；配对后再连接通常 1 秒内完成，15 秒足够覆盖慢设备。 */
         const val CONNECT_TIMEOUT_MS = 15_000L
 
+        /** 链路 Wi-Fi 锁的 tag；同一进程里只允许一把。 */
+        const val LOCK_TAG = "aisupass:adb-link"
+
         /** 可达性探测上限；只用于快速失败，不代表实际连接耗时。 */
         const val REACH_TIMEOUT_MS = 3_000
     }
@@ -231,7 +272,18 @@ internal open class EndpointDiscovery(
     private val serviceType: String,
 ) : AutoCloseable {
 
+    private val appContext = context.applicationContext
+
     private val latest = AtomicReference<InetSocketAddress?>(null)
+
+    /**
+     * mDNS 组播锁。
+     *
+     * 省电模式下 Wi-Fi 芯片会过滤组播，没有这把锁时 NsdManager 收不到
+     * `_adb-tls-*` 的广播，表现就是「无线调试开着、Wi-Fi 也连着，却一直
+     * 发现不到 adb 端点」。只在发现会话期间持有，结束时立即释放。
+     */
+    private var multicastLock: WifiManager.MulticastLock? = null
 
     /** 是否曾经发现过端点；用于日志区分「从没出现」和「出现过又消失」。 */
     @Volatile
@@ -262,13 +314,14 @@ internal open class EndpointDiscovery(
         }
     }
 
-    private val mdns = AdbMdns(context.applicationContext, serviceType, listener)
+    private val mdns = AdbMdns(appContext, serviceType, listener)
 
     /** 已发现的最新端点；尚未发现时为 `null`，可随时无锁读取。 */
     val endpoint: InetSocketAddress? get() = latest.get()
 
     /** 开始发现；系统 mDNS 直接抛异常时记原因，等待方读到 [error] 会立即返回。 */
     fun start() {
+        acquireMulticastLock()
         try {
             Log.i(TAG, "mdns start $serviceType")
             mdns.start()
@@ -316,6 +369,29 @@ internal open class EndpointDiscovery(
     override fun close() {
         Log.i(TAG, "mdns stop")
         runCatching { mdns.stop() }
+        releaseMulticastLock()
+    }
+
+    /** 申请组播锁；ROM 拒绝权限时跳过，发现仍按原逻辑继续。 */
+    private fun acquireMulticastLock() {
+        if (multicastLock != null) return
+        val manager = appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            ?: return
+        val lock = runCatching {
+            manager.createMulticastLock(MULTICAST_TAG)
+        }.getOrNull() ?: return
+        lock.setReferenceCounted(false)
+        val acquired = runCatching {
+            lock.acquire()
+            true
+        }.getOrDefault(false)
+        if (acquired) multicastLock = lock
+    }
+
+    private fun releaseMulticastLock() {
+        val lock = multicastLock ?: return
+        multicastLock = null
+        runCatching { if (lock.isHeld) lock.release() }
     }
 
     private companion object {
@@ -327,6 +403,9 @@ internal open class EndpointDiscovery(
 
         /** 等待发现被中断。 */
         const val DISCOVERY_INTERRUPTED = "discoveryInterrupted"
+
+        /** mDNS 组播锁的 tag。 */
+        const val MULTICAST_TAG = "aisupass:adb-mdns"
     }
 }
 

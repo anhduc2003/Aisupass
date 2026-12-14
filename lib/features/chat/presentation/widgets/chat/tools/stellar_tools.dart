@@ -141,14 +141,24 @@ List<ChatToolDefinition> stellarTools(Ref ref) => <ChatToolDefinition>[
           });
         }
       }
+      final bool started = result.exitCode != -1;
       return jsonEncode(<String, Object?>{
-        'connected': true,
+        'connected': started,
         'uid': status.uid,
         'exitCode': result.exitCode,
         'stdout': _truncate(result.stdout),
         'stderr': _truncate(result.stderr),
         'durationMs': result.durationMs,
         'timedOut': result.timedOut,
+        // EXEC 的应答丢失和「命令没启动」在传输层是同一个 -1。服务端可能
+        // 已经把命令跑完，重试会重放副作用，所以这里只能要求先核对结果。
+        if (!started) 'state': 'execOutcomeUnknown',
+        if (!started)
+          'next':
+              'The Stellar service stopped answering; the command may or may '
+              'not have run. Do not repeat it blindly. Verify the device state '
+              'first, and if the service is down, start it from the Stellar '
+              'card before retrying a safe command.',
       });
     },
   ),

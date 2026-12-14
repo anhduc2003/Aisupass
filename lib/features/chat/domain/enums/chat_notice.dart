@@ -4,7 +4,10 @@ enum ChatNotice {
   none,
   /// 本轮已渲染需要用户操作的组件，等用户处理完再续跑。
   awaitingUser,
-  emptyReply;
+  emptyReply,
+
+  /// 本轮工具调用达到上限，模型被停止；用户再发一条即可继续。
+  toolLimit;
 
   /// 名称解析；非法值回落到 [ChatNotice.none]。
   static ChatNotice fromName(String? value) {

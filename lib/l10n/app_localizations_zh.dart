@@ -723,6 +723,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatNoticeEmptyReply => '模型没有返回内容';
 
   @override
+  String get chatNoticeToolLimit => '本条消息的工具次数已达上限，再发一条消息即可继续';
+
+  @override
   String get chatIssueNoConfig => '请先在 AI 配置里完成设置';
 
   @override

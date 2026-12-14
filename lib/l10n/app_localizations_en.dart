@@ -740,6 +740,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatNoticeEmptyReply => 'The model returned no content';
 
   @override
+  String get chatNoticeToolLimit =>
+      'Tool limit reached for this message; send another message to continue';
+
+  @override
   String get chatIssueNoConfig => 'Finish setting up an AI config first';
 
   @override

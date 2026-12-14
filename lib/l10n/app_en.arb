@@ -584,6 +584,10 @@
   "@chatNoticeEmptyReply": {
     "description": "Empty reply notice"
   },
+  "chatNoticeToolLimit": "Tool limit reached for this message; send another message to continue",
+  "@chatNoticeToolLimit": {
+    "description": "Model used too many tool rounds in one message"
+  },
   "chatIssueNoConfig": "Finish setting up an AI config first",
   "@chatIssueNoConfig": {
     "description": "No AI config available"

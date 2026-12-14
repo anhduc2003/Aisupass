@@ -19,10 +19,16 @@ const int stellarProtocolVersion = 2;
 const int stellarServicePort = 39187;
 
 /// 建立连接的上限。
-const Duration stellarConnectTimeout = Duration(milliseconds: 400);
+///
+/// 回环连接通常 1ms 内完成，但设备在跑重负载命令、内存紧张时 fork 处理进程
+/// 会明显变慢；400ms 的旧值会把这种瞬时排队误判成「服务没起来」。
+const Duration stellarConnectTimeout = Duration(milliseconds: 1500);
 
 /// 短应答（`PING` / `STOP`）的等待上限。
-const Duration stellarReplyTimeout = Duration(milliseconds: 800);
+const Duration stellarReplyTimeout = Duration(milliseconds: 2500);
+
+/// 探活失败后的重试间隔；只用于没有副作用的握手，不用于 EXEC。
+const Duration stellarRetryDelay = Duration(milliseconds: 150);
 
 /// 帧头长度：`type:u8 + len:u32`。
 const int stellarFrameHead = 5;

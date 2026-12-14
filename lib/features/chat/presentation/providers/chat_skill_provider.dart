@@ -6,6 +6,8 @@ import 'package:Aisupass/features/chat/domain/constants/builtin_skills.dart';
 import 'package:Aisupass/features/chat/domain/constants/chat_system_prompt.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_skill.dart';
 import 'package:Aisupass/features/chat/domain/skill_context.dart';
+import 'package:Aisupass/features/github/domain/models/github_chat_repo.dart';
+import 'package:Aisupass/features/github/presentation/providers/github_chat_provider.dart';
 import 'package:Aisupass/features/il2cpp/presentation/providers/il2cpp_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -250,19 +252,48 @@ final Provider<String> chatSystemPromptProvider = Provider<String>((Ref ref) {
           enabled: skills.enabled,
           agent: skills.activeAgent,
         );
+  final StringBuffer prompt = StringBuffer(base);
+
+  // 仓库选择必须随每次请求写进提示词：只在工具描述里写「默认仓库」，模型
+  // 仍会先列一遍账号下的仓库来确认，于是选中的范围被它自己扩大了。
+  final GithubChatRepo? repo = ref.watch(githubChatRepoSelectionProvider).value;
+  if (repo == null) {
+    prompt.write(
+      '\n\n## GitHub repository\n'
+      'No GitHub repository is selected. Do not call github_list_repos, do not '
+      'browse GitHub and do not inspect repository files. Ask the user to pick '
+      'the repo chip or give owner/name first. Listing repositories is allowed '
+      'only when the user explicitly asks to see that list.\n',
+    );
+  } else {
+    prompt.write(
+      '\n\n## GitHub repository\n'
+      'The user selected the repository `${repo.fullName}` (default branch '
+      '`${repo.defaultBranch}`) with the repo chip in the chat composer. Work '
+      'only inside this repository. Do not call github_list_repos and do not '
+      'look at other repositories. Pass a different `repo` only when the user '
+      'names it explicitly. Start from github_tree and read only the files the '
+      'task needs.\n',
+    );
+  }
+
   // 输入栏选了 IL2CPP 目标应用时，把它写进系统提示词：用户说「app này」
   // 时模型不用猜，也不必先调工具才知道选了什么。
   final String target =
       ref.watch(il2CppTargetProvider).value ??
       ref.watch(il2CppAnalyzerProvider).lastPackage ??
       '';
-  if (target.isEmpty) return base;
-  return '$base\n\n## IL2CPP target\n'
+  if (target.isNotEmpty) {
+    prompt.write(
+      '\n\n## IL2CPP target\n'
       'The user selected the Android package `$target` with the IL2CPP chip in '
       'the chat composer. Treat phrases like "this app", "ứng dụng này" or "the '
       'game" as this package. Call il2cpp_probe(package: "$target") before '
       'making any claim about its metadata, then use il2cpp_dump/search/'
-      'strings/disassemble with the same package.\n';
+      'strings/disassemble with the same package.\n',
+    );
+  }
+  return prompt.toString();
 });
 
 /// 新建条目的 id。

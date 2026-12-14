@@ -210,10 +210,11 @@ internal class StellarShellChannel : ShellChannel {
         /** 应答头长度上限，防止对端回一堆字节把内存吃光。 */
         const val MAX_HEAD_BYTES = 4096
 
-        const val CONNECT_TIMEOUT_MS = 1_500
+        const val CONNECT_TIMEOUT_MS = 2_500
 
-        /** 探活要短：进页面就会调，慢了会拖住自检。 */
-        const val PROBE_TIMEOUT_MS = 800
+        /** 探活要短：进页面就会调，慢了会拖住自检；但设备忙时 fork
+         *  处理进程会慢一拍，800ms 的旧值会把瞬时排队误判成断连。 */
+        const val PROBE_TIMEOUT_MS = 2_000
 
         /** 读应答的额外余量，与 Dart 侧 `_replyMargin` 同量级。 */
         const val REPLY_MARGIN_MS = 5_000L
