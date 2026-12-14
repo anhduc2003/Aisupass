@@ -64,6 +64,15 @@ abstract interface class GithubRepoRepository {
     required String branch,
   });
 
+  /// 读取文件的一个字节窗口；支持超过 Contents API 1 MB 上限的文件。
+  Future<GithubFileSlice> fetchFileSlice({
+    required String fullName,
+    required String path,
+    required String branch,
+    int offset = 0,
+    int maxBytes = 12000,
+  });
+
   Future<GithubFile> fetchReadme({
     required String fullName,
     required String branch,

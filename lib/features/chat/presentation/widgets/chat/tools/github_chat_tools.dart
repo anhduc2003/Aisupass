@@ -17,7 +17,10 @@ import 'package:Aisupass/features/github/presentation/providers/github_chat_prov
 import 'package:Aisupass/features/github/presentation/providers/github_repo_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const int _maxReadChars = 16000;
+/// 单次读文件返回的字节窗口；工具结果总预算 16k 字符，留出 JSON 头的空间。
+const int _defaultReadBytes = 12000;
+const int _maxReadBytes = 13000;
+const int _maxReadResultChars = 15000;
 const int _maxTreePaths = 400;
 
 /// 没有选中仓库时，这些工具不该出现在模型面前：它们全都要求一个仓库，
@@ -192,8 +195,11 @@ List<ChatToolDefinition> githubChatTools(
   ChatToolDefinition(
     name: 'github_read_file',
     description:
-        'Read one text file from a repository. Returns its content, blob sha '
-        '(needed to update it) and flags for binary or too-large files.',
+        'Read one text file from a repository, including files larger than '
+        '1 MB. Returns a byte window (default 12 KB), its blob sha, size, '
+        'offset and nextOffset. When eof is false, call again with '
+        'offset=nextOffset to continue; never repeat the same offset. Binary '
+        'files return isBinary=true and must not be retried as text.',
     parameters: objectSchema(
       properties: <String, dynamic>{
         'repo': stringProperty(
@@ -205,30 +211,81 @@ List<ChatToolDefinition> githubChatTools(
         'ref': stringProperty(
           description: 'Branch, tag or commit; defaults to the default branch.',
         ),
+        'offset': intProperty(
+          description: 'Byte offset to start from; defaults to 0.',
+          minimum: 0,
+        ),
+        'limit': intProperty(
+          description:
+              'Bytes to return (default $_defaultReadBytes, max '
+              '$_maxReadBytes). Keep it small for generated or lock files.',
+          minimum: 512,
+          maximum: _maxReadBytes,
+        ),
       },
       required: <String>['path'],
     ),
     execute: (Map<String, dynamic> arguments) async {
       try {
         final GithubChatRepo repo = await _resolveRepo(ref, arguments);
-        final GithubFile file = await _repository(ref).fetchFile(
+        final int offset = intArg(arguments, 'offset', fallback: 0) ?? 0;
+        final int limit =
+            (intArg(arguments, 'limit', fallback: _defaultReadBytes) ??
+                    _defaultReadBytes)
+                .clamp(512, _maxReadBytes);
+        final GithubFileSlice slice = await _repository(ref).fetchFileSlice(
           fullName: repo.fullName,
           path: requireString(arguments, 'path'),
           branch: _branchOf(repo, arguments),
+          offset: offset,
+          maxBytes: limit,
         );
-        final String? text = file.text;
-        final bool truncated = text != null && text.length > _maxReadChars;
-        return jsonEncode(<String, Object?>{
+        final bool hasMore = !slice.eof && !slice.isBinary;
+        final Map<String, Object?> payload = <String, Object?>{
           'repo': repo.fullName,
-          'path': file.path,
-          'sha': file.sha,
-          'size': file.size,
-          'isBinary': file.isBinary,
-          'isTooLarge': file.isTooLarge,
-          'truncated': truncated,
-          if (text != null)
-            'content': truncated ? text.substring(0, _maxReadChars) : text,
-        });
+          'path': slice.path,
+          'sha': slice.sha,
+          'size': slice.size,
+          'offset': slice.offset,
+          'nextOffset': slice.nextOffset,
+          'eof': slice.eof,
+          'isBinary': slice.isBinary,
+          if (slice.downloadUrl.isNotEmpty) 'downloadUrl': slice.downloadUrl,
+          if (slice.text != null) 'content': slice.text,
+          'next': slice.isBinary
+              ? 'This is a binary file. Use downloadUrl or the GitHub page; do '
+                    'not retry it as text.'
+              : hasMore
+              ? 'Call github_read_file with offset=${slice.nextOffset} to read '
+                    'the next window; do not repeat the same offset.'
+              : 'End of file.',
+        };
+        String result = jsonEncode(payload);
+        // 换行、引号和控制字符会让 JSON 比原始字节更长；超预算时截短内容并
+        // 重算 nextOffset，保证整条结果仍是完整 JSON，而不是被会话层砍断。
+        if (slice.text != null) {
+          for (
+            int attempt = 0;
+            attempt < 4 && result.length > _maxReadResultChars;
+            attempt += 1
+          ) {
+            final String text = payload['content']! as String;
+            final int excess = result.length - _maxReadResultChars;
+            final String trimmed = text.length > excess
+                ? text.substring(0, text.length - excess)
+                : '';
+            final int nextOffset = slice.offset + utf8.encode(trimmed).length;
+            payload['content'] = trimmed;
+            payload['nextOffset'] = nextOffset;
+            payload['eof'] = nextOffset >= slice.size;
+            payload['next'] = nextOffset < slice.size
+                ? 'Call github_read_file with offset=$nextOffset to read the '
+                      'next window; do not repeat the same offset.'
+                : 'End of file.';
+            result = jsonEncode(payload);
+          }
+        }
+        return result;
       } catch (error) {
         return jsonEncode(<String, Object?>{'error': _describe(error)});
       }
