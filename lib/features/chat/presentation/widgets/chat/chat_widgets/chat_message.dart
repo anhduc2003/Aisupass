@@ -276,6 +276,7 @@ String _noticeText(BuildContext context, ChatNotice notice) {
     ChatNotice.none => '',
     ChatNotice.awaitingUser => context.l10n.chatNoticeAwaitingUser,
     ChatNotice.emptyReply => context.l10n.chatNoticeEmptyReply,
+    ChatNotice.toolLimit => context.l10n.chatNoticeToolLimit,
   };
 }
 

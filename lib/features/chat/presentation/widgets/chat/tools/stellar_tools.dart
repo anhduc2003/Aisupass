@@ -141,14 +141,21 @@ List<ChatToolDefinition> stellarTools(Ref ref) => <ChatToolDefinition>[
           });
         }
       }
+      final bool started = result.exitCode != -1;
       return jsonEncode(<String, Object?>{
-        'connected': true,
+        'connected': started,
         'uid': status.uid,
         'exitCode': result.exitCode,
         'stdout': _truncate(result.stdout),
         'stderr': _truncate(result.stderr),
         'durationMs': result.durationMs,
         'timedOut': result.timedOut,
+        if (!started) 'state': 'execNotStarted',
+        if (!started)
+          'next':
+              'The Stellar service stopped answering before the command '
+              'started. Retry stellar_shell_exec once; if it still fails, tell '
+              'the user to start (or restart) it from the Stellar card.',
       });
     },
   ),

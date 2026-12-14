@@ -139,6 +139,7 @@ internal class AdbShellChannel(
     /** 丢掉本地这根连接（磁盘凭据不动），顺带把缓存的 uid 复位。 */
     private fun dropStaleLink() {
         manager.disconnectQuietly()
+        manager.releaseLinkLock()
         identity = UNKNOWN_UID
     }
 
@@ -210,6 +211,11 @@ internal class AdbShellChannel(
         fun remaining(): Long =
             (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(MIN_PHASE_BUDGET_MS)
 
+        // 0. 回环优先：应用和 adbd 在同一台设备上，`127.0.0.1:<连接端口>`
+        //    同样能完成 TLS 握手。走通一次就把历史地址记成回环，Wi-Fi 换网、
+        //    mDNS 抖动、锁屏省电都不再影响后续重连。
+        if (history.hasRememberedEndpoint && tryLoopback(history.lastPort)) return true
+
         // 1. 上次建链成功的地址：绝大多数重连都停在这一步。
         //    先做一次短超时的 TCP 可达性探测：地址过期（换了 Wi-Fi、端口变了）时
         //    直接跳过，别让库的 15 秒连接超时白等一轮。
@@ -222,8 +228,11 @@ internal class AdbShellChannel(
 
         // 2. 自己发现连接端点：拿得到地址，才能把它记下来给下次用。
         val discovered = runCatching { manager.discoverConnectEndpoint(remaining()) }.getOrNull()
-        if (discovered != null && linkWith(discovered.hostString, discovered.port, remember = true)) {
-            return true
+        if (discovered != null) {
+            // 先拿同一个端口试回环：adbd 常把 TLS 服务绑在全部网卡上，
+            // 成功后记住的就是回环地址，下次连 Wi-Fi 都不用等。
+            if (tryLoopback(discovered.port)) return true
+            if (linkWith(discovered.hostString, discovered.port, remember = true)) return true
         }
 
         // 3. 兜底：库自己的发现 + TLS。个别 ROM 的 NsdManager 只对库那种调用方式返回结果，
@@ -242,6 +251,18 @@ internal class AdbShellChannel(
     fun connectDirect(host: String, port: Int): Boolean {
         lastError = null
         return linkWith(host, port, remember = true)
+    }
+
+    /**
+     * 用回环地址连同一个端口。
+     *
+     * 先做 1 秒级 TCP 探测再握手：端口只在 Wi-Fi 网卡上监听时会立刻拒绝，
+     * 不会让库的 15 秒连接超时白等一轮。
+     */
+    private fun tryLoopback(port: Int): Boolean {
+        if (port !in 1..65535) return false
+        if (!manager.canReach(LOOPBACK_HOST, port, REACH_TIMEOUT_MS)) return false
+        return linkWith(LOOPBACK_HOST, port, remember = true)
     }
 
     /**
@@ -278,6 +299,8 @@ internal class AdbShellChannel(
      * 真正的死活交给下一条命令与心跳去验证。
      */
     private fun afterLinked(host: String, port: Int): Boolean {
+        // 链路已经可用：按住 Wi-Fi，锁屏/省电时不再把射频降档断开。
+        manager.holdLinkLock()
         identity = probeIdentity()
         if (identity <= 0L) {
             Log.w(TAG, "linked but identity probe failed, keeping the link")
@@ -294,6 +317,7 @@ internal class AdbShellChannel(
     /** 断开但保留磁盘凭据；下次连接会重新读密钥。 */
     fun disconnect() {
         manager.disconnectQuietly()
+        manager.releaseLinkLock()
         identity = UNKNOWN_UID
     }
 
@@ -629,7 +653,16 @@ internal class AdbShellChannel(
         const val MIN_RETRY_TIMEOUT_MS = 3_000L
 
         /** 连续自愈失败的冷却窗口，防止一串命令各等一轮重连。 */
-        const val RELINK_COOLDOWN_MS = 10_000L
+        const val RELINK_COOLDOWN_MS = 3_000L
+
+        /**
+         * 本机回环地址。
+         *
+         * 无线调试的 TLS 连接端口通常也监听在全部网卡上；走回环后链路与
+         * Wi-Fi 换网、休眠、mDNS 抖动解耦。端口只在 Wi-Fi 网卡上监听时，
+         * 这里会快速失败并回退到发现的地址。
+         */
+        const val LOOPBACK_HOST = "127.0.0.1"
 
         /** 复用记住的地址前的可达性探测上限，过期地址要在这一步露馅。 */
         const val REACH_TIMEOUT_MS = 1_500

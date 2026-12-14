@@ -287,10 +287,17 @@ static void spawn_host(const char *token) {
 int main(int argc, char *argv[]) {
     const char *token = NULL;
     int serve = 0;
+    /* App 侧发现 token / 协议不匹配时传 --force：不把「端口上有人」当成
+     * 已经就绪，先清掉旧实例再起新进程，否则这条恢复路径永远走不通。 */
+    int force = 0;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--serve") == 0) {
             serve = 1;
+            continue;
+        }
+        if (strcmp(argv[i], "--force") == 0) {
+            force = 1;
             continue;
         }
         const char flag[] = "--svc-token=";
@@ -314,12 +321,18 @@ int main(int argc, char *argv[]) {
 
     switch (probe_host()) {
         case PROBE_V2:
-            announce("alreadyAlive", 0);
-            return RC_OK;
+            /* 正常路径：本协议已在跑，直接复用。--force 则继续往下，
+             * 清掉旧实例后用当前 token 重起。 */
+            if (!force) {
+                announce("alreadyAlive", 0);
+                return RC_OK;
+            }
+            break;
         case PROBE_V1:
             if (!stop_legacy()) bail(RC_STALE_ALIVE, "legacyAlive");
             break;
         case PROBE_FOREIGN:
+            /* 陌生程序占着端口：不碰它，交给上层报 portTaken。 */
             bail(RC_PORT_TAKEN, "portTaken");
             break;
         case PROBE_ABSENT:
@@ -328,6 +341,15 @@ int main(int argc, char *argv[]) {
     }
 
     if (!sweep_stale_host()) bail(RC_STALE_ALIVE, "staleHostAlive");
+
+    /* --force 刚 SIGKILL 掉旧实例：给内核一点时间释放监听端口，否则新进程
+     * 会在 bind 阶段看到 port busy 并安静退出，恢复仍然失败。 */
+    if (force) {
+        for (int i = 0; i < 20; i++) {
+            if (probe_host() == PROBE_ABSENT) break;
+            usleep(100000);
+        }
+    }
 
     spawn_host(token);
     return RC_OK;

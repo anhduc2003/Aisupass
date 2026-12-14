@@ -23,12 +23,22 @@ class ChatStreamSession {
     required this.sessionId,
     required List<ChatTurn> initialTurns,
     this.title,
+    this.maxToolRounds = defaultMaxToolRounds,
   }) : turns = <ChatTurn>[...initialTurns];
+
+  /// 一条用户消息内允许的「模型发起工具 → 本地执行」轮数。
+  ///
+  /// 没有上限时，模型在缺少目标（没有选仓库/应用）的情况下会一直探测、dump
+  /// 下去；上限把这一轮收住，并明确提示用户再发一条消息即可继续。
+  static const int defaultMaxToolRounds = 16;
 
   final String sessionId;
 
   /// 首条消息生成的会话标题，仅在落盘时由会话自己决定是否采用。
   final String? title;
+
+  /// 本轮消息的工具轮数上限。
+  final int maxToolRounds;
 
   /// 当前累积的轮次，外部只读。
   List<ChatTurn> turns;
@@ -97,7 +107,9 @@ class ChatStreamSession {
     required List<ChatToolDefinition> tools,
     required String systemPrompt,
   }) async {
-    // 不设轮次上限：模型自己决定何时收尾，由用户随时停止或取消。
+    // 工具轮数有上限：模型在缺少目标时容易反复探测，用户发一条新消息即可
+    // 重新获得预算；正常任务远用不到这个上限。
+    int toolRounds = 0;
     while (true) {
       final String turnId = _nextId();
       final Stopwatch watch = Stopwatch()..start();
@@ -152,6 +164,8 @@ class ChatStreamSession {
 
       _updateTurn(turnId, (ChatTurn item) => item.copyWith(streaming: false));
       final bool awaitsUser = await _executeTools(turnId, tools);
+      toolRounds += 1;
+      final bool budgetReached = toolRounds >= maxToolRounds;
       // 只在 debug 打：定位「工具已声明 awaitsUser 却没挂起」到底是哪一环丢了。
       assert(() {
         final ChatTurn? t = _turnById(turnId);
@@ -189,7 +203,24 @@ class ChatStreamSession {
           turnId,
           (ChatTurn item) => item.copyWith(notice: ChatNotice.none),
         );
+        if (budgetReached) {
+          _updateTurn(
+            turnId,
+            (ChatTurn item) =>
+                item.copyWith(notice: ChatNotice.toolLimit, streaming: false),
+          );
+          return;
+        }
         continue;
+      }
+
+      if (budgetReached) {
+        _updateTurn(
+          turnId,
+          (ChatTurn item) =>
+              item.copyWith(notice: ChatNotice.toolLimit, streaming: false),
+        );
+        return;
       }
     }
   }

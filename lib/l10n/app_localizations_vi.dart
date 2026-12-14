@@ -743,6 +743,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatNoticeEmptyReply => 'Mô hình không trả về nội dung';
 
   @override
+  String get chatNoticeToolLimit =>
+      'Đã đạt giới hạn công cụ cho tin nhắn này; gửi thêm một tin để tiếp tục';
+
+  @override
   String get chatIssueNoConfig => 'Vui lòng cấu hình AI trước';
 
   @override

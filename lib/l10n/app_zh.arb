@@ -1004,6 +1004,10 @@
   "@chatNoticeEmptyReply": {
     "description": "模型返回空内容提示"
   },
+  "chatNoticeToolLimit": "本条消息的工具次数已达上限，再发一条消息即可继续",
+  "@chatNoticeToolLimit": {
+    "description": "单条消息内工具轮数达到上限"
+  },
   "chatIssueNoConfig": "请先在 AI 配置里完成设置",
   "@chatIssueNoConfig": {
     "description": "未取到 AI 配置时的提示"

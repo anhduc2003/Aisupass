@@ -1444,6 +1444,12 @@ abstract class AppLocalizations {
   /// **'模型没有返回内容'**
   String get chatNoticeEmptyReply;
 
+  /// 单条消息内工具轮数达到上限
+  ///
+  /// In zh, this message translates to:
+  /// **'本条消息的工具次数已达上限，再发一条消息即可继续'**
+  String get chatNoticeToolLimit;
+
   /// 未取到 AI 配置时的提示
   ///
   /// In zh, this message translates to:

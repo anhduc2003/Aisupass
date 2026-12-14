@@ -77,17 +77,21 @@ List<ChatToolDefinition> adbTools(Ref ref) => <ChatToolDefinition>[
         return jsonEncode(<String, Object?>{
           'connected': false,
           'uid': link.uid,
+          'everConnected': link.everConnected,
           'exitCode': -1,
           'stdout': '',
           'stderr': '',
           'timedOut': false,
-          'next':
-              'No adb shell channel yet. Call adb_pairing_request now and let '
-              'the user finish pairing; then retry this command.',
+          'next': link.everConnected
+              ? 'The device was paired before but the link did not come back. '
+                    'Retry adb_shell_exec once after a few seconds; if it still '
+                    'fails, ask the user to confirm Wi-Fi and that wireless '
+                    'debugging is still on. Do not request a new pairing code.'
+              : 'No adb shell channel yet. Call adb_pairing_request now and let '
+                    'the user finish pairing; then retry this command.',
           'forbidden':
               'Do not report a permission problem, do not simulate output, '
-              'and do not suggest other rooting methods. connected=false only '
-              'means the pairing step is missing.',
+              'and do not suggest other rooting methods.',
         });
       }
 
@@ -114,14 +118,23 @@ List<ChatToolDefinition> adbTools(Ref ref) => <ChatToolDefinition>[
           });
         }
       }
+      final bool started = result.exitCode != -1;
       return jsonEncode(<String, Object?>{
-        'connected': true,
+        'connected': started,
         'uid': link.uid,
+        'everConnected': link.everConnected,
         'exitCode': result.exitCode,
         'stdout': _truncate(result.stdout),
         'stderr': _truncate(result.stderr),
         'durationMs': result.durationMs,
         'timedOut': result.timedOut,
+        if (!started) 'state': 'execNotStarted',
+        if (!started)
+          'next':
+              'The adb link dropped before the command started. Retry '
+              'adb_shell_exec once after a few seconds; if it still fails, ask '
+              'the user to confirm Wi-Fi and wireless debugging. Do not request '
+              'a new pairing code unless the device was never paired.',
       });
     },
   ),
@@ -155,12 +168,13 @@ List<ChatToolDefinition> adbTools(Ref ref) => <ChatToolDefinition>[
 
 /// 连接态不是推送式的，先失效再读，拿到的是当下原生快照。
 ///
-/// 掉线是常事（Wi-Fi 省电、adbd 重启、切后台被冻结）：读到未连接时先做一次
-/// 静默重连再判断，而不是直接把 `connected:false` 丢给模型让它放弃。
+/// 只读 `connected` 不够：半开连接（Wi-Fi 切换、adbd 重启、进程被冻结）
+/// 在本端仍然是 connected，命令却发不出去。原生的 `reconnect` 内部会真发
+/// 一条 `true` 验证，断了就当场重建——每次工具调用前都走一遍，掉线在命令
+/// 真正执行之前就被修好，而不是让模型看到一次莫名其妙的失败。
 Future<ShellConnection> _readConnection(Ref ref) async {
   ref.invalidate(shellConnectionProvider);
   ShellConnection link = await ref.read(shellConnectionProvider.future);
-  if (link.connected) return link;
   final bool linked = await ref.read(adbSilentReconnectProvider)();
   if (!linked) return link;
   ref.invalidate(shellConnectionProvider);

@@ -370,6 +370,7 @@
   "chatCopied": "Đã sao chép vào clipboard",
   "chatNoticeAwaitingUser": "Đang chờ bạn hoàn tất thao tác phía trên, sau đó sẽ tự động tiếp tục",
   "chatNoticeEmptyReply": "Mô hình không trả về nội dung",
+  "chatNoticeToolLimit": "Đã đạt giới hạn công cụ cho tin nhắn này; gửi thêm một tin để tiếp tục",
   "chatIssueNoConfig": "Vui lòng cấu hình AI trước",
   "chatErrorGoConfig": "Mở cấu hình AI",
   "chatErrorShowRaw": "Xem phản hồi thô",

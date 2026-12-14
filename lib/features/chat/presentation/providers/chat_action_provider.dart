@@ -51,6 +51,9 @@ import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/stellar_t
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/susfs_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/web_search_tools.dart';
+import 'package:Aisupass/features/github/domain/models/github_chat_repo.dart';
+import 'package:Aisupass/features/github/presentation/providers/github_chat_provider.dart';
+import 'package:Aisupass/features/il2cpp/presentation/providers/il2cpp_provider.dart';
 import 'package:flutter/foundation.dart';
 
 part 'chat_action_provider.g.dart';
@@ -185,7 +188,14 @@ ChatSessionActionRepository chatSessionActionRepository(Ref ref) =>
 ///
 /// 只读能力与执行能力分开注册，执行类工具调用前必须由用户确认。
 @Riverpod(keepAlive: true)
-List<ChatToolDefinition> chatTools(Ref ref) => <ChatToolDefinition>[
+List<ChatToolDefinition> chatTools(Ref ref) {
+  // 工具列表是对话范围的一部分：选中仓库/应用时只给这个范围内的工具，
+  // 没选中时不给会自己去扫仓库或 dump 的工具。
+  final GithubChatRepo? chatRepo = ref
+      .watch(githubChatRepoSelectionProvider)
+      .value;
+  final String il2cppTarget = ref.watch(il2CppTargetProvider).value ?? '';
+  return <ChatToolDefinition>[
   ChatToolDefinition(
     name: 'get_device_info',
     description:
@@ -250,10 +260,11 @@ List<ChatToolDefinition> chatTools(Ref ref) => <ChatToolDefinition>[
   ...localFileTools(ref),
   ...artifactTools(ref),
   ...apkTools(ref),
-  ...githubChatTools(ref),
-  ...il2CppTools(ref),
+  ...githubChatTools(ref, hasSelectedRepo: chatRepo != null),
+  ...il2CppTools(ref, hasSelectedTarget: il2cppTarget.isNotEmpty),
   ...skillTools(ref),
-];
+  ];
+}
 
 /// 对话控制器。
 ///

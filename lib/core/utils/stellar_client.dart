@@ -14,19 +14,26 @@ import 'package:Aisupass/core/utils/stellar_protocol.dart';
 /// （见 `android/app/src/main/jni/stellar/`），Pigeon 的 BinaryMessenger 只能
 /// 调同一进程内注册的 HostApi，物理上够不到它。
 
-/// 连一次回环端口；失败返回 null。
+/// 连一次回环端口；失败后短暂等待再试一次。
+///
+/// 重试只发生在「还没写出任何请求」的阶段，因此不会把一条命令执行两遍。
+/// 服务端按连接 fork，瞬时进程数打满时新的 connect 会立刻被关闭；一次
+/// 150ms 后的重试足以躲开这种排队，而不是把它报成「服务没起来」。
 Future<Socket?> _dial(int port) async {
-  try {
-    final Socket socket = await Socket.connect(
-      InternetAddress.loopbackIPv4,
-      port,
-      timeout: stellarConnectTimeout,
-    );
-    socket.setOption(SocketOption.tcpNoDelay, true);
-    return socket;
-  } catch (_) {
-    return null;
+  for (int attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      final Socket socket = await Socket.connect(
+        InternetAddress.loopbackIPv4,
+        port,
+        timeout: stellarConnectTimeout,
+      );
+      socket.setOption(SocketOption.tcpNoDelay, true);
+      return socket;
+    } catch (_) {
+      if (attempt == 0) await Future<void>.delayed(stellarRetryDelay);
+    }
   }
+  return null;
 }
 
 /// 读完一条连接的全部字节；超时或出错返回 null。
@@ -61,6 +68,29 @@ Future<StellarProbe> stellarProbe({
   required String line,
   Duration timeout = stellarReplyTimeout,
 }) async {
+  StellarProbe? fallback;
+  for (int attempt = 0; attempt < 2; attempt += 1) {
+    final StellarProbe probe = await _probeOnce(
+      port: port,
+      line: line,
+      timeout: timeout,
+    );
+    // 拿到本协议应答就是确定结论，不必再试。
+    if (probe.header.protocol != 0) return probe;
+    // 对端能连上但没应答（服务忙、处理进程被 fork 到一半）：保留下来作为
+    // 兜底，再给别人一次机会。
+    if (probe.reachable) fallback ??= probe;
+    if (attempt == 0) await Future<void>.delayed(stellarRetryDelay);
+  }
+  return fallback ?? (reachable: false, header: emptyStellarHeader);
+}
+
+/// 单次探活；[stellarProbe] 负责重试。
+Future<StellarProbe> _probeOnce({
+  required int port,
+  required String line,
+  required Duration timeout,
+}) async {
   final Socket? socket = await _dial(port);
   if (socket == null) {
     return (reachable: false, header: emptyStellarHeader);
@@ -77,7 +107,10 @@ Future<StellarProbe> stellarProbe({
     if (newline < 0) {
       return (reachable: true, header: emptyStellarHeader);
     }
-    return (reachable: true, header: parseStellarHeader(_text(raw, 0, newline)));
+    return (
+      reachable: true,
+      header: parseStellarHeader(_text(raw, 0, newline)),
+    );
   } catch (_) {
     // 写到一半被对端重置：连接本身是通的，但没有可用应答。
     return (reachable: true, header: emptyStellarHeader);

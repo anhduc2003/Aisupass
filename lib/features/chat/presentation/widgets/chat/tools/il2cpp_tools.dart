@@ -7,17 +7,36 @@ import 'package:Aisupass/features/il2cpp/data/il2cpp_analyzer.dart';
 import 'package:Aisupass/features/il2cpp/presentation/providers/il2cpp_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// 没有选中 IL2CPP 目标时保留的工具：只够回答「选了什么」和按用户要求
+/// 浏览已安装应用，不足以让模型自己找 libil2cpp.so 或 dump 元数据。
+const Set<String> _targetScopedIl2CppTools = <String>{
+  'il2cpp_probe',
+  'il2cpp_dump',
+  'il2cpp_search',
+  'il2cpp_metadata_strings',
+  'il2cpp_elf_symbols',
+  'il2cpp_disassemble',
+};
+
 /// IL2CPP 分析工具：先选应用，再探测、dump、搜索和反汇编。
 ///
 /// 包名可以每次显式传入，也可以沿用上次在页面/对话里选中的目标；
 /// 所有文件都从设备上的 APK 读取，不经过外部服务。
-List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
+///
+/// 工具列表跟着目标 chip 走：没有目标时不提供会搜索库或 dump 的工具，
+/// 模型只能先请用户选应用，不能擅自对某个包做分析。
+List<ChatToolDefinition> il2CppTools(
+  Ref ref, {
+  required bool hasSelectedTarget,
+}) {
+  final List<ChatToolDefinition> tools = <ChatToolDefinition>[
   ChatToolDefinition(
     name: 'il2cpp_apps',
     description:
-        'List installed third-party apps (package name + APK path) so you can '
-        'pick the Unity target the user means. Filter with `query` when the '
-        'user names an app loosely.',
+        'List installed third-party apps (package name + APK path) only when '
+        'the user explicitly asks to browse them or names an app loosely. '
+        'Never call it just because no target is selected; ask the user to pick '
+        'the app chip first. Filter with `query` when the name is vague.',
     parameters: objectSchema(
       properties: <String, dynamic>{
         'query': stringProperty(
@@ -73,8 +92,9 @@ List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
           if (selected.isNotEmpty)
             'session': analyzer.sessionSnapshot(selected),
           'hint': selected.isEmpty
-              ? 'No app selected yet. Call il2cpp_apps to show packages and '
-                    'ask the user which one to analyse.'
+              ? 'No app selected. Ask the user to pick one with the IL2CPP '
+                    'chip or give the package name. Do not list installed '
+                    'apps, probe APKs or dump metadata on your own.'
               : 'Use this package for il2cpp_probe/dump/search. Pass package '
                     'explicitly only when working on a different app.',
         });
@@ -309,7 +329,15 @@ List<ChatToolDefinition> il2CppTools(Ref ref) => <ChatToolDefinition>[
       }
     },
   ),
-];
+  ];
+  if (hasSelectedTarget) return tools;
+  return tools
+      .where(
+        (ChatToolDefinition tool) =>
+            !_targetScopedIl2CppTools.contains(tool.name),
+      )
+      .toList(growable: false);
+}
 
 /// 参数里的 package 优先，其次页面选中的目标，最后是 analyzer 的上次会话。
 Future<String> _resolvePackage(Ref ref, Map<String, dynamic> arguments) async {
@@ -321,7 +349,10 @@ Future<String> _resolvePackage(Ref ref, Map<String, dynamic> arguments) async {
   if (last != null && last.isNotEmpty) return last;
   throw const Il2CppException(
     'noPackage',
-    detail: 'Call il2cpp_apps and il2cpp_probe first, or pass package.',
+    detail:
+        'No app selected. Ask the user to pick one with the IL2CPP chip or '
+        'give the package name; do not scan installed apps or dump on your '
+        'own.',
   );
 }
 

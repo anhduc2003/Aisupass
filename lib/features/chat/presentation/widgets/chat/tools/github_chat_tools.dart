@@ -20,11 +20,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 const int _maxReadChars = 16000;
 const int _maxTreePaths = 400;
 
+/// 没有选中仓库时，这些工具不该出现在模型面前：它们全都要求一个仓库，
+/// 放进去只会让模型先去找仓库，而不是先问用户选哪个。
+const Set<String> _repoScopedTools = <String>{
+  'github_tree',
+  'github_read_file',
+  'github_write_file',
+  'github_create_branch',
+  'github_open_pr',
+};
+
 /// GitHub 仓库工具：让对话里的模型直接读、改、提交并开 PR。
 ///
-/// 默认仓库来自输入栏的仓库 chip；每个工具也接受 `repo: "owner/name"`
-/// 显式覆盖。写操作返回真实提交 / PR 链接，模型不用猜结果。
-List<ChatToolDefinition> githubChatTools(Ref ref) => <ChatToolDefinition>[
+/// 工具列表跟着输入栏的仓库 chip 走：选中仓库时不提供 `github_list_repos`
+/// （避免模型把范围扩大到整个账号）；没选中时只保留状态与列表工具，
+/// 读写工具根本不可见（避免模型在没有目标时自己翻仓库）。
+///
+/// 每个工具也接受 `repo: "owner/name"`，写入返回真实提交 / PR 链接。
+List<ChatToolDefinition> githubChatTools(
+  Ref ref, {
+  required bool hasSelectedRepo,
+}) {
+  final List<ChatToolDefinition> tools = <ChatToolDefinition>[
   ChatToolDefinition(
     name: 'github_status',
     description:
@@ -44,7 +61,13 @@ List<ChatToolDefinition> githubChatTools(Ref ref) => <ChatToolDefinition>[
         'defaultBranch': selected?.defaultBranch,
         'hint': session == null
             ? 'Ask the user to sign in under Settings > GitHub.'
-            : 'Pass repo: "owner/name" to work on another repository.',
+            : selected == null
+            ? 'No repository selected. Ask the user to pick one with the repo '
+                  'chip (or give owner/name); do not call github_list_repos '
+                  'just to choose one.'
+            : 'Work on this selected repository. Do not call github_list_repos '
+                  'and do not pass another repo unless the user explicitly asks '
+                  'to switch.',
       });
     },
   ),
@@ -52,7 +75,9 @@ List<ChatToolDefinition> githubChatTools(Ref ref) => <ChatToolDefinition>[
     name: 'github_list_repos',
     description:
         'List repositories the connected GitHub account can access, most '
-        'recently updated first. Use it to find the exact owner/name.',
+        'recently updated first. Call it only when the user explicitly asks to '
+        'see or browse their repositories; never call it to choose a repo for '
+        'a task, and it is not available while a repo is selected.',
     parameters: objectSchema(
       properties: <String, dynamic>{
         'query': stringProperty(
@@ -62,6 +87,19 @@ List<ChatToolDefinition> githubChatTools(Ref ref) => <ChatToolDefinition>[
     ),
     execute: (Map<String, dynamic> arguments) async {
       final String query = stringArg(arguments, 'query').toLowerCase();
+      final GithubChatRepo? selected = await ref.read(
+        githubChatRepoSelectionProvider.future,
+      );
+      if (selected != null) {
+        return jsonEncode(<String, Object?>{
+          'error': 'repoSelected',
+          'selectedRepo': selected.fullName,
+          'next':
+              'The chat is scoped to ${selected.fullName}; work there. Do not '
+              'list other repositories unless the user unselects this repo and '
+              'asks for the list.',
+        });
+      }
       try {
         final GithubRepoPage page = await ref
             .read(githubRepoRepositoryProvider)
@@ -93,6 +131,10 @@ List<ChatToolDefinition> githubChatTools(Ref ref) => <ChatToolDefinition>[
                 },
               )
               .toList(growable: false),
+          'next':
+              'This is a user-requested listing. Ask the user which repository '
+              'to use and let them select it; do not open files in any repo '
+              'before they choose.',
         });
       } catch (error) {
         return jsonEncode(<String, Object?>{'error': _describe(error)});
@@ -353,7 +395,15 @@ List<ChatToolDefinition> githubChatTools(Ref ref) => <ChatToolDefinition>[
       }
     },
   ),
-];
+  ];
+  return tools
+      .where(
+        (ChatToolDefinition tool) => hasSelectedRepo
+            ? tool.name != 'github_list_repos'
+            : !_repoScopedTools.contains(tool.name),
+      )
+      .toList(growable: false);
+}
 
 GithubRepoRepository _repository(Ref ref) =>
     ref.read(githubRepoRepositoryProvider);

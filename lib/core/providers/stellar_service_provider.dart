@@ -16,14 +16,14 @@ part 'stellar_service_provider.g.dart';
 /// 不硬编码安装路径：APK 目录每次安装都会变，`pm path` 是唯一可靠的来源；
 /// 引导文件与 base.apk 同级的 `lib/arm64/` 下。
 /// token 只含十六进制字符，直接拼进参数即可。
-String _launchScript(String token) =>
+String _launchScript(String token, {bool force = false}) =>
     'APK=\$(pm path org.supass.ai_su_pass | head -n 1 | sed "s/^package://"); '
     'LIB="\${APK%/*}/lib/arm64"; '
     '[ -x "\$LIB/libstellar_svc.so" ] || { echo "launcherMissing"; exit 21; }; '
-    '"\$LIB/libstellar_svc.so" --svc-token=$token';
+    '"\$LIB/libstellar_svc.so" --svc-token=$token${force ? ' --force' : ''}';
 
 /// 拉起后等待服务应答的总时长与轮询间隔。
-const Duration _readyTimeout = Duration(seconds: 6);
+const Duration _readyTimeout = Duration(seconds: 8);
 const Duration _readyInterval = Duration(milliseconds: 400);
 
 /// 发 STOP 后等待端口释放的总时长与轮询间隔。
@@ -126,24 +126,33 @@ class StellarLaunch extends _$StellarLaunch {
   /// 执行一次拉起；返回最终探测到的状态。
   ///
   /// 已在运行时直接返回当前状态，不重复拉起：重启会把已建立的会话全部作废。
-  Future<StellarServiceStatus> start() async {
+  /// [force] 为 true 时连正在运行的服务也一起重启，供界面上的「重启」入口
+  /// 和 token / 协议不匹配的自动修复使用。
+  Future<StellarServiceStatus> start({bool force = false}) async {
     if (state.busy) return ref.read(stellarServiceStatusProvider.future);
 
     final String token = await ref.read(stellarServiceTokenProvider.future);
 
     final StellarServiceStatus current = await probeStellar(token);
-    if (current.available) return _finish(current);
+    if (current.available && !force) return _finish(current);
     // 端口被别人占着：拉起只会撞墙，直接把原因交给界面。
     if (current.reason == StellarServiceStatus.reasonPortTaken) {
       return _finish(current, StellarLaunchState.reasonPortTaken);
     }
+    // 服务在跑，但这把 token 或这版协议和当前 App 对不上。拉起器只认
+    // 「端口上是不是本协议」，会回 alreadyAlive；必须显式 force，让它
+    // 先收掉旧进程再起新的，否则用户怎么点「启动」都恢复不了。
+    final bool stale =
+        current.reason == StellarServiceStatus.reasonTokenMismatch ||
+            current.reason == StellarServiceStatus.reasonProtocolMismatch;
+    final bool restart = force || stale;
 
     state = const StellarLaunchState(busy: true, reason: '');
 
     final PrivilegedRunResult result;
     try {
       result = await ref.read(privilegedRunnerProvider)(
-        _launchScript(token),
+        _launchScript(token, force: restart),
         15000,
       );
     } catch (_) {

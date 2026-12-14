@@ -39,14 +39,16 @@
 /** 服务进程展示名；必须与 svc_launcher.c 的 HOST_TAG 同值。 */
 #define SERVE_TAG "aisupass-stellar"
 
-/** 同时处理的连接上限；超出的连接直接关闭，避免异常连打耗尽进程。 */
-#define MAX_CONN 8
+/** 同时处理的连接上限；超出的连接直接关闭，避免异常连打耗尽进程。
+ *  一次聊天命令 + 一条终端 pty + 应用探活会同时占 3 个槽；8 个在高负载
+ *  设备上偏紧，一旦排满，新探活会被当成「服务没起来」。 */
+#define MAX_CONN 16
 
 /** listen 积压队列。 */
-#define LISTEN_BACKLOG 4
+#define LISTEN_BACKLOG 8
 
 /** 单连接读写的等待上限，防止只连不说的客户端占住处理进程。 */
-#define IO_TIMEOUT_SEC 2
+#define IO_TIMEOUT_SEC 4
 
 /** 关停时留给处理进程收尾的时间。 */
 #define REAP_WAIT_MS 300

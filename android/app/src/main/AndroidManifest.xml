@@ -3,6 +3,11 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- 无线调试配对：NsdManager(mDNS) 发现 adb-tls-pairing / adb-tls-connect 服务 -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- 本机无线调试：mDNS 是组播，部分 ROM 在省电时会丢掉没有 MulticastLock
+         的组播包，表现为「明明连着 Wi-Fi 却一直发现不到 adb 端点」 -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
+    <!-- 读取 Wi-Fi 状态并申请高性能 WifiLock，避免无线调试链路在锁屏/省电时被断 -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <!-- 配对码输入通知：配对码必须在通知栏输入（切屏会让系统配对对话框失效），
          API 33+ 无此权限时 notify() 会被静默丢弃，整条配对路径开不了头 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
