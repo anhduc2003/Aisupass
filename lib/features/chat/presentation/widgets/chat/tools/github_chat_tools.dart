@@ -12,12 +12,18 @@ import 'package:Aisupass/features/github/domain/models/github_file_change.dart';
 import 'package:Aisupass/features/github/domain/models/github_repo.dart';
 import 'package:Aisupass/features/github/domain/models/github_repo_page.dart';
 import 'package:Aisupass/features/github/domain/repositories/github_repo_repository.dart';
+import 'package:Aisupass/features/github/domain/utils/github_read_budget.dart';
+import 'package:Aisupass/features/github/domain/utils/github_text_edit.dart';
+import 'package:Aisupass/features/github/domain/utils/github_write_guard.dart';
 import 'package:Aisupass/features/github/presentation/providers/github_auth_provider.dart';
 import 'package:Aisupass/features/github/presentation/providers/github_chat_provider.dart';
 import 'package:Aisupass/features/github/presentation/providers/github_repo_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const int _maxReadChars = 16000;
+/// 单次读文件返回的字节窗口；工具结果总预算 16k 字符，留出 JSON 头的空间。
+const int _defaultReadBytes = 12000;
+const int _maxReadBytes = 13000;
+const int _maxReadResultChars = 15000;
 const int _maxTreePaths = 400;
 
 /// 没有选中仓库时，这些工具不该出现在模型面前：它们全都要求一个仓库，
@@ -26,6 +32,7 @@ const Set<String> _repoScopedTools = <String>{
   'github_tree',
   'github_read_file',
   'github_write_file',
+  'github_edit_file',
   'github_create_branch',
   'github_open_pr',
 };
@@ -192,8 +199,11 @@ List<ChatToolDefinition> githubChatTools(
   ChatToolDefinition(
     name: 'github_read_file',
     description:
-        'Read one text file from a repository. Returns its content, blob sha '
-        '(needed to update it) and flags for binary or too-large files.',
+        'Read one text file from a repository, including files larger than '
+        '1 MB. Returns a byte window (default 12 KB), its blob sha, size, '
+        'offset and nextOffset. When eof is false, call again with '
+        'offset=nextOffset to continue; never repeat the same offset. Binary '
+        'files return isBinary=true and must not be retried as text.',
     parameters: objectSchema(
       properties: <String, dynamic>{
         'repo': stringProperty(
@@ -205,30 +215,82 @@ List<ChatToolDefinition> githubChatTools(
         'ref': stringProperty(
           description: 'Branch, tag or commit; defaults to the default branch.',
         ),
+        'offset': intProperty(
+          description: 'Byte offset to start from; defaults to 0.',
+          minimum: 0,
+        ),
+        'limit': intProperty(
+          description:
+              'Bytes to return (default $_defaultReadBytes, max '
+              '$_maxReadBytes). Keep it small for generated or lock files.',
+          minimum: 512,
+          maximum: _maxReadBytes,
+        ),
       },
       required: <String>['path'],
     ),
     execute: (Map<String, dynamic> arguments) async {
       try {
         final GithubChatRepo repo = await _resolveRepo(ref, arguments);
-        final GithubFile file = await _repository(ref).fetchFile(
+        final int offset = intArg(arguments, 'offset', fallback: 0) ?? 0;
+        final int limit =
+            (intArg(arguments, 'limit', fallback: _defaultReadBytes) ??
+                    _defaultReadBytes)
+                .clamp(512, _maxReadBytes);
+        final GithubFileSlice slice = await _repository(ref).fetchFileSlice(
           fullName: repo.fullName,
           path: requireString(arguments, 'path'),
           branch: _branchOf(repo, arguments),
+          offset: offset,
+          maxBytes: limit,
         );
-        final String? text = file.text;
-        final bool truncated = text != null && text.length > _maxReadChars;
-        return jsonEncode(<String, Object?>{
+        final bool hasMore = !slice.eof && !slice.isBinary;
+        final Map<String, Object?> payload = <String, Object?>{
           'repo': repo.fullName,
-          'path': file.path,
-          'sha': file.sha,
-          'size': file.size,
-          'isBinary': file.isBinary,
-          'isTooLarge': file.isTooLarge,
-          'truncated': truncated,
-          if (text != null)
-            'content': truncated ? text.substring(0, _maxReadChars) : text,
-        });
+          'path': slice.path,
+          'sha': slice.sha,
+          'size': slice.size,
+          'offset': slice.offset,
+          'nextOffset': slice.nextOffset,
+          'eof': slice.eof,
+          'isBinary': slice.isBinary,
+          if (slice.downloadUrl.isNotEmpty) 'downloadUrl': slice.downloadUrl,
+          if (slice.text != null) 'content': slice.text,
+          'next': slice.isBinary
+              ? 'This is a binary file. Use downloadUrl or the GitHub page; do '
+                    'not retry it as text.'
+              : hasMore
+              ? 'Call github_read_file with offset=${slice.nextOffset} to read '
+                    'the next window; do not repeat the same offset.'
+              : 'End of file.',
+        };
+        String result = jsonEncode(payload);
+        final String? content = slice.text;
+        // 换行、引号和控制字符会让 JSON 比原始字节更长；超预算时按「编码后
+        // 的长度」二分出能放下的最长前缀，保证 offset 一定前进，不会返回空
+        // 窗口让模型死循环。
+        if (content != null &&
+            content.isNotEmpty &&
+            result.length > _maxReadResultChars) {
+          final String trimmed = content.substring(
+            0,
+            fittingGithubReadContentPrefix(
+              payload: payload,
+              content: content,
+              maxChars: _maxReadResultChars,
+            ),
+          );
+          final int nextOffset = slice.offset + utf8.encode(trimmed).length;
+          payload['content'] = trimmed;
+          payload['nextOffset'] = nextOffset;
+          payload['eof'] = nextOffset >= slice.size;
+          payload['next'] = nextOffset < slice.size
+              ? 'Call github_read_file with offset=$nextOffset to read the '
+                    'next window; do not repeat the same offset.'
+              : 'End of file.';
+          result = jsonEncode(payload);
+        }
+        return result;
       } catch (error) {
         return jsonEncode(<String, Object?>{'error': _describe(error)});
       }
@@ -237,10 +299,14 @@ List<ChatToolDefinition> githubChatTools(
   ChatToolDefinition(
     name: 'github_write_file',
     description:
-        'Create or update one file and commit it through the GitHub API. '
-        'Without `branch` it commits to the repository default branch; set '
-        '`branch` plus `createBranch: true` to work on a review branch first. '
-        'Returns the commit URL.',
+        'Create or replace one whole file and commit it through the GitHub '
+        'API. Use it for new files or a complete rewrite after reading to '
+        'eof=true; for an existing file prefer github_edit_file. `content` '
+        'must be the full file, never a github_read_file window or a '
+        'reconstruction with placeholders. Refuses suspiciously small '
+        'replacements unless `allowShrink` is true. Without `branch` it '
+        'commits to the default branch; set `branch` plus `createBranch: true` '
+        'to work on a review branch first. Returns the commit URL.',
     parameters: objectSchema(
       properties: <String, dynamic>{
         'repo': stringProperty(
@@ -248,7 +314,7 @@ List<ChatToolDefinition> githubChatTools(
         ),
         'path': stringProperty(description: 'File path inside the repo.'),
         'content': stringProperty(
-          description: 'Full new file content (UTF-8).',
+          description: 'Complete new file content (UTF-8).',
         ),
         'message': stringProperty(description: 'Commit message.'),
         'branch': stringProperty(
@@ -259,6 +325,11 @@ List<ChatToolDefinition> githubChatTools(
         ),
         'sha': stringProperty(
           description: 'Current blob sha; omit to look it up automatically.',
+        ),
+        'allowShrink': boolProperty(
+          description:
+              'Only true for an intentional large deletion after reading the '
+              'whole file. Otherwise a much smaller replacement is refused.',
         ),
       },
       required: <String>['path', 'content', 'message'],
@@ -284,18 +355,65 @@ List<ChatToolDefinition> githubChatTools(
             from: repo.defaultBranch,
           );
         }
-        String sha = stringArg(arguments, 'sha');
-        if (sha.isEmpty) {
-          try {
-            sha = (await repository.fetchFile(
-              fullName: repo.fullName,
-              path: path,
-              branch: branch,
-            )).sha;
-          } on GithubException catch (error) {
-            if (error.failure != GithubFailure.notFound) rethrow;
-          }
+
+        GithubFile? existing;
+        try {
+          existing = await repository.fetchFile(
+            fullName: repo.fullName,
+            path: path,
+            branch: branch,
+          );
+        } on GithubException catch (error) {
+          if (error.failure != GithubFailure.notFound) rethrow;
         }
+
+        final String expectedSha = stringArg(arguments, 'sha');
+        if (existing != null) {
+          if (expectedSha.isNotEmpty && expectedSha != existing.sha) {
+            throw const GithubException(
+              GithubFailure.conflict,
+              message:
+                  'The file changed on GitHub (sha mismatch). Read it again '
+                  'before writing.',
+            );
+          }
+          final String? oldText = existing.text;
+          if (oldText == null) {
+            throw const GithubException(
+              GithubFailure.validation,
+              message:
+                  'This file is binary, a symlink/submodule, or larger than '
+                  '1 MB, so github_write_file will not overwrite it. Read it '
+                  'with github_read_file and edit it on GitHub instead.',
+            );
+          }
+          if (content == oldText) {
+            throw const GithubException(
+              GithubFailure.validation,
+              message: 'Content is unchanged; nothing to commit.',
+            );
+          }
+          if (!boolArg(arguments, 'allowShrink', fallback: false)) {
+            final String? warning = githubPartialOverwriteWarning(
+              oldContent: oldText,
+              newContent: content,
+            );
+            if (warning != null) {
+              throw GithubException(
+                GithubFailure.validation,
+                message: warning,
+              );
+            }
+          }
+        } else if (expectedSha.isNotEmpty) {
+          throw const GithubException(
+            GithubFailure.conflict,
+            message:
+                'The file does not exist on this branch; remove `sha` to '
+                'create it.',
+          );
+        }
+
         final GithubFileCommit commit = await repository.saveFile(
           GithubFileChange(
             fullName: repo.fullName,
@@ -303,14 +421,118 @@ List<ChatToolDefinition> githubChatTools(
             branch: branch,
             content: content,
             message: message,
-            sha: sha.isEmpty ? null : sha,
+            sha: existing?.sha,
           ),
         );
         return jsonEncode(<String, Object?>{
           'repo': repo.fullName,
           'path': path,
           'branch': branch,
-          'created': sha.isEmpty,
+          'created': existing == null,
+          'commit': commit.htmlUrl,
+          'sha': commit.sha,
+        });
+      } catch (error) {
+        return jsonEncode(<String, Object?>{'error': _describe(error)});
+      }
+    },
+  ),
+  ChatToolDefinition(
+    name: 'github_edit_file',
+    description:
+        'Edit an existing text file by replacing exact snippets and commit '
+        'it. Each `old` must match exactly once in the current file; include '
+        'enough surrounding lines to be unique. All edits apply atomically, '
+        'so use this instead of rewriting a whole file after reading a '
+        'window.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'repo': stringProperty(
+          description: 'owner/name; defaults to the selected repo.',
+        ),
+        'path': stringProperty(description: 'File path inside the repo.'),
+        'message': stringProperty(description: 'Commit message.'),
+        'branch': stringProperty(
+          description: 'Target branch; empty = default branch.',
+        ),
+        'createBranch': boolProperty(
+          description: 'Create `branch` from the default branch if missing.',
+        ),
+        'edits': <String, dynamic>{
+          'type': 'array',
+          'minItems': 1,
+          'maxItems': 20,
+          'items': <String, dynamic>{
+            'type': 'object',
+            'properties': <String, dynamic>{
+              'old': stringProperty(
+                description: 'Exact current text; must occur exactly once.',
+              ),
+              'new': stringProperty(
+                description: 'Replacement text; empty deletes the snippet.',
+              ),
+            },
+            'required': <String>['old', 'new'],
+            'additionalProperties': false,
+          },
+        },
+      },
+      required: <String>['path', 'message', 'edits'],
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      try {
+        final GithubChatRepo repo = await _resolveRepo(ref, arguments);
+        final GithubRepoRepository repository = _repository(ref);
+        final String path = requireString(arguments, 'path');
+        final String message = requireString(arguments, 'message');
+        final List<GithubTextEdit> edits = _editsArg(arguments);
+        final String branch = _branchOf(repo, arguments);
+        if (boolArg(arguments, 'createBranch', fallback: false)) {
+          await repository.createBranch(
+            fullName: repo.fullName,
+            branch: branch,
+            from: repo.defaultBranch,
+          );
+        }
+
+        final GithubFile file = await repository.fetchFile(
+          fullName: repo.fullName,
+          path: path,
+          branch: branch,
+        );
+        final String? text = file.text;
+        if (text == null) {
+          throw const GithubException(
+            GithubFailure.validation,
+            message:
+                'This file is binary or larger than 1 MB, so it cannot be '
+                'edited through chat. Edit it on GitHub instead.',
+          );
+        }
+        final String updated = applyGithubTextEdits(text, edits);
+        if (updated == text) {
+          throw const GithubException(
+            GithubFailure.validation,
+            message: 'Edits produced no change; nothing to commit.',
+          );
+        }
+        final GithubFileCommit commit = await repository.saveFile(
+          GithubFileChange(
+            fullName: repo.fullName,
+            path: path,
+            branch: branch,
+            content: updated,
+            message: message,
+            sha: file.sha,
+          ),
+        );
+        return jsonEncode(<String, Object?>{
+          'repo': repo.fullName,
+          'path': path,
+          'branch': branch,
+          'edits': edits.length,
+          'beforeLines': _lineCount(text),
+          'afterLines': _lineCount(updated),
           'commit': commit.htmlUrl,
           'sha': commit.sha,
         });
@@ -443,6 +665,50 @@ String _branchOf(GithubChatRepo repo, Map<String, dynamic> arguments) {
   final String branch = stringArg(arguments, 'branch');
   return branch.isEmpty ? repo.defaultBranch : branch;
 }
+
+List<GithubTextEdit> _editsArg(Map<String, dynamic> arguments) {
+  final Object? raw = arguments['edits'];
+  if (raw is! List || raw.isEmpty) {
+    throw const GithubException(
+      GithubFailure.validation,
+      message: 'edits must be a non-empty array of {old, new}',
+    );
+  }
+  if (raw.length > 20) {
+    throw const GithubException(
+      GithubFailure.validation,
+      message: 'at most 20 edits per call',
+    );
+  }
+  final List<GithubTextEdit> edits = <GithubTextEdit>[];
+  for (int i = 0; i < raw.length; i += 1) {
+    final Object? item = raw[i];
+    if (item is! Map) {
+      throw GithubException(
+        GithubFailure.validation,
+        message: 'edit ${i + 1} must be an object with old and new',
+      );
+    }
+    final Object? oldText = item['old'];
+    final Object? newText = item['new'];
+    if (oldText is! String || oldText.isEmpty) {
+      throw GithubException(
+        GithubFailure.validation,
+        message: 'edit ${i + 1}: old must be a non-empty string',
+      );
+    }
+    if (newText is! String) {
+      throw GithubException(
+        GithubFailure.validation,
+        message: 'edit ${i + 1}: new must be a string (empty to delete)',
+      );
+    }
+    edits.add(GithubTextEdit(oldText: oldText, newText: newText));
+  }
+  return edits;
+}
+
+int _lineCount(String text) => '\n'.allMatches(text).length + 1;
 
 String _describe(Object error) {
   if (error is GithubException) {

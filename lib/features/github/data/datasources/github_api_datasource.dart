@@ -1,5 +1,7 @@
 // ignore_for_file: prefer_initializing_formals
 import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:Aisupass/features/github/data/datasources/github_error_mapper.dart';
 import 'package:Aisupass/features/github/data/models/github_branch_dto.dart';
@@ -297,6 +299,80 @@ class GithubApiDatasource {
         .toFile();
   }
 
+  /// 文件窗口读取的上限：单次请求最多 64 KiB，调用方通常只要 12 KiB。
+  static const int maxSliceBytes = 64 * 1024;
+
+  /// 读取文件的一个字节窗口，支持超过 1 MB 的文件。
+  ///
+  /// Contents API 对大于 1 MB 的文件只回元数据，不回正文；这里用同一个
+  /// endpoint 的 raw 媒体类型配 HTTP Range，只下载窗口内的字节。返回的
+  /// [GithubFileSlice.nextOffset] 可以直接作为下一次请求的 `offset`。
+  Future<GithubFileSlice> fetchFileSlice({
+    required String fullName,
+    required String path,
+    required String branch,
+    int offset = 0,
+    int maxBytes = 12000,
+  }) async {
+    if (offset < 0) {
+      throw const GithubException(
+        GithubFailure.validation,
+        message: 'offset không được âm',
+      );
+    }
+    final int limit = maxBytes.clamp(512, maxSliceBytes);
+    final GithubFile file = await fetchFile(
+      fullName: fullName,
+      path: path,
+      branch: branch,
+    );
+
+    if (file.isBinary) {
+      return GithubFileSlice(
+        path: file.path,
+        sha: file.sha,
+        size: file.size,
+        offset: 0,
+        nextOffset: file.size,
+        text: null,
+        isBinary: true,
+        eof: true,
+        downloadUrl: file.downloadUrl,
+      );
+    }
+
+    // 小文件已经随 Contents API 一起回来了：直接在内存里切，不再发请求。
+    if (file.text != null) {
+      final Uint8List all = Uint8List.fromList(utf8.encode(file.text!));
+      final int total = all.length;
+      final int start = offset.clamp(0, total);
+      if (start >= total) {
+        return _emptySlice(file, total);
+      }
+      final int end = math.min(start + limit, total);
+      return _window(
+        raw: Uint8List.sublistView(all, start, end),
+        start: start,
+        total: total,
+        file: file,
+      );
+    }
+
+    final int total = file.size;
+    if (total <= 0) return _emptySlice(file, 0);
+    final int start = offset.clamp(0, total);
+    if (start >= total) return _emptySlice(file, total);
+    final int end = math.min(start + limit, total) - 1;
+    final Uint8List raw = await _fetchFileRange(
+      fullName: fullName,
+      path: path,
+      branch: branch,
+      start: start,
+      end: end,
+    );
+    return _window(raw: raw, start: start, total: total, file: file);
+  }
+
   Future<GithubFile> fetchReadme({
     required String fullName,
     required String branch,
@@ -436,6 +512,140 @@ class GithubApiDatasource {
     String path, {
     Map<String, dynamic>? body,
   }) => _send(() => _dio.delete<dynamic>(path, data: body, options: _options));
+
+  GithubFileSlice _emptySlice(GithubFile file, int size) => GithubFileSlice(
+    path: file.path,
+    sha: file.sha,
+    size: size,
+    offset: size,
+    nextOffset: size,
+    text: '',
+    eof: true,
+    downloadUrl: file.downloadUrl,
+  );
+
+  /// 把一段原始字节切到行边界，生成返回给模型的窗口。
+  GithubFileSlice _window({
+    required Uint8List raw,
+    required int start,
+    required int total,
+    required GithubFile file,
+  }) {
+    if (raw.isEmpty) return _emptySlice(file, total);
+    if (raw.contains(0)) {
+      return GithubFileSlice(
+        path: file.path,
+        sha: file.sha,
+        size: total,
+        offset: start,
+        nextOffset: total,
+        text: null,
+        isBinary: true,
+        eof: true,
+        downloadUrl: file.downloadUrl,
+      );
+    }
+
+    int end = raw.length;
+    final bool reachesEnd = start + raw.length >= total;
+    if (!reachesEnd) {
+      // 末行可能被窗口裁断：留到下一次，避免模型把半行当成完整内容。
+      // 起点不做行对齐：nextOffset 本身就是行边界，再丢首行会漏掉一整行。
+      final int lastNewline = raw.lastIndexOf(0x0A);
+      if (lastNewline >= 0) end = lastNewline + 1;
+      // 没有换行可用时也要退到完整 UTF-8 字符边界，否则半个字符会变成
+      // replacement char，下一次 offset 还会落进字符中间。
+      end = _utf8Boundary(raw, end);
+    }
+
+    final Uint8List bytes = Uint8List.sublistView(raw, 0, end);
+    final int nextOffset = start + bytes.length;
+    return GithubFileSlice(
+      path: file.path,
+      sha: file.sha,
+      size: total,
+      offset: start,
+      nextOffset: nextOffset,
+      text: utf8.decode(bytes, allowMalformed: true),
+      eof: nextOffset >= total,
+      downloadUrl: file.downloadUrl,
+    );
+  }
+
+  /// 从 [end] 往回退到完整的 UTF-8 字符边界。
+  ///
+  /// 只在窗口没有到达文件末尾时调用；起点是已知边界，因此最多回退 4 字节。
+  int _utf8Boundary(Uint8List raw, int end) {
+    if (end <= 0) return end;
+    int lead = end - 1;
+    while (lead >= 0 &&
+        end - lead <= 4 &&
+        (raw[lead] & 0xC0) == 0x80) {
+      lead -= 1;
+    }
+    if (lead < 0) return end;
+    final int byte = raw[lead];
+    final int need;
+    if (byte < 0x80) {
+      need = 1;
+    } else if (byte >= 0xC2 && byte <= 0xDF) {
+      need = 2;
+    } else if (byte >= 0xE0 && byte <= 0xEF) {
+      need = 3;
+    } else if (byte >= 0xF0 && byte <= 0xF4) {
+      need = 4;
+    } else {
+      // 非法 UTF-8：让 decoder 用 replacement char 处理，避免空窗口不前进。
+      return end;
+    }
+    if (lead + need <= end) return end;
+    // 窗口从字符中间开始时无法回退到 lead 之前；至少保证 offset 前进。
+    return lead > 0 ? lead : end;
+  }
+
+  /// 只下载 [start]..[end] 的字节；GitHub 的 raw 媒体类型支持 Range。
+  Future<Uint8List> _fetchFileRange({
+    required String fullName,
+    required String path,
+    required String branch,
+    required int start,
+    required int end,
+  }) async {
+    final Response<dynamic> response = await _send(
+      () => _dio.get<dynamic>(
+        _contentsPath(fullName, path),
+        queryParameters: branch.isEmpty ? null : <String, dynamic>{'ref': branch},
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: <String, dynamic>{
+            'Authorization': 'Bearer $_token',
+            'Accept': 'application/vnd.github.raw',
+            'X-GitHub-Api-Version': apiVersion,
+            'Range': 'bytes=$start-$end',
+          },
+          validateStatus: (int? status) =>
+              status == 200 || status == 206 || status == 416,
+        ),
+      ),
+    );
+    if (response.statusCode == 416) return Uint8List(0);
+
+    final Object? data = response.data;
+    if (data is! List<int>) {
+      throw const GithubException(
+        GithubFailure.invalidResponse,
+        message: 'GET contents raw trả về dữ liệu không phải bytes',
+      );
+    }
+    // 个别代理会忽略 Range 返回 200 + 整文件：在本地切出请求的窗口。
+    if (response.statusCode == 200 && data.length > end - start + 1) {
+      if (data.length <= start) return Uint8List(0);
+      return Uint8List.fromList(
+        data.sublist(start, math.min(end + 1, data.length)),
+      );
+    }
+    return Uint8List.fromList(data);
+  }
 
   Future<Response<dynamic>> _send(
     Future<Response<dynamic>> Function() request,

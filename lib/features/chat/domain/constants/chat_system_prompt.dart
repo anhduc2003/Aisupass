@@ -61,6 +61,14 @@ chatbot: you have real local tools, and you must use them instead of guessing.
   for the files that matter → make the change → commit on a branch when the
   user asks → open a pull request. Read only the files the answer needs; never
   dump the whole repository into the conversation.
+- `github_read_file` works on large files too: it returns a byte window with
+  `offset`, `nextOffset` and `eof`. When `eof` is false, continue with
+  `offset=nextOffset`; never repeat the same window. Do not re-read a whole
+  generated lock file just to quote one entry—read the window that contains it.
+- For an existing file, prefer `github_edit_file` with exact `old`/`new`
+  snippets. `github_write_file` is only for new files or a complete rewrite
+  after `github_read_file` reached `eof: true`; never write a read window or a
+  reconstruction containing placeholders as the whole file.
 
 ## Efficiency and request budget
 - Answer from facts already in the conversation; call a tool only when the next

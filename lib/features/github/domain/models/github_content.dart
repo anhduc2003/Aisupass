@@ -75,3 +75,41 @@ abstract class GithubFile with _$GithubFile {
     return lower.endsWith('.md') || lower.endsWith('.markdown');
   }
 }
+
+/// 文件的一个字节窗口。
+///
+/// Contents API 对超过 1 MB 的文件不返回正文；聊天里的 `github_read_file`
+/// 改用 raw 媒体类型 + HTTP Range，按窗口读取，因此大文件也能看。
+/// [nextOffset] 为下一次请求的起点，[eof] 为 true 表示已到文件末尾。
+class GithubFileSlice {
+  const GithubFileSlice({
+    required this.path,
+    required this.sha,
+    required this.size,
+    required this.offset,
+    required this.nextOffset,
+    required this.text,
+    this.isBinary = false,
+    this.eof = false,
+    this.downloadUrl = '',
+  });
+
+  final String path;
+  final String sha;
+
+  /// 文件总字节数。
+  final int size;
+
+  /// 本次窗口实际开始的字节偏移。
+  final int offset;
+
+  /// 下一次读取的字节偏移；[eof] 为 true 时等于 [size]。
+  final int nextOffset;
+
+  /// 解码后的文本；二进制文件为 null。
+  final String? text;
+
+  final bool isBinary;
+  final bool eof;
+  final String downloadUrl;
+}

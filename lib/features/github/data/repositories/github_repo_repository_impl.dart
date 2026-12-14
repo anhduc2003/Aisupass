@@ -101,6 +101,21 @@ class GithubRepoRepositoryImpl implements GithubRepoRepository {
   }) => _datasource.fetchFile(fullName: fullName, path: path, branch: branch);
 
   @override
+  Future<GithubFileSlice> fetchFileSlice({
+    required String fullName,
+    required String path,
+    required String branch,
+    int offset = 0,
+    int maxBytes = 12000,
+  }) => _datasource.fetchFileSlice(
+    fullName: fullName,
+    path: path,
+    branch: branch,
+    offset: offset,
+    maxBytes: maxBytes,
+  );
+
+  @override
   Future<GithubFile> fetchReadme({
     required String fullName,
     required String branch,
