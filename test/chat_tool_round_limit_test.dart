@@ -44,12 +44,14 @@ ChatToolDefinition _noop() => ChatToolDefinition(
 );
 
 void main() {
-  test('stops after the tool-round budget and says how to continue', () async {
+  test('auto-continues past the budget instead of asking for a new message',
+      () async {
     final _ToolLoopRepository repository = _ToolLoopRepository();
     final ChatStreamSession session = ChatStreamSession(
       sessionId: 'session',
       initialTurns: const <ChatTurn>[],
-      maxToolRounds: 3,
+      maxToolRounds: 2,
+      maxAutoContinues: 1,
     );
 
     await session.run(
@@ -59,8 +61,37 @@ void main() {
       systemPrompt: '',
     );
 
-    expect(repository.rounds, 3);
-    expect(session.turns, hasLength(3));
+    // 一段 2 轮 + 自动续跑一段 2 轮：中途不停、也不提示用户再发消息。
+    expect(repository.rounds, 4);
+    expect(session.turns, hasLength(4));
+    expect(
+      session.turns
+          .take(3)
+          .every((ChatTurn turn) => turn.notice == ChatNotice.none),
+      isTrue,
+    );
+  });
+
+  test('stops after the auto-continue allowance and says how to continue',
+      () async {
+    final _ToolLoopRepository repository = _ToolLoopRepository();
+    final ChatStreamSession session = ChatStreamSession(
+      sessionId: 'session',
+      initialTurns: const <ChatTurn>[],
+      maxToolRounds: 3,
+      maxAutoContinues: 2,
+    );
+
+    await session.run(
+      repository: repository,
+      config: _config,
+      tools: <ChatToolDefinition>[_noop()],
+      systemPrompt: '',
+    );
+
+    // 3 段 × 3 轮：自动续跑也用尽后才收尾。
+    expect(repository.rounds, 9);
+    expect(session.turns, hasLength(9));
     expect(session.turns.last.notice, ChatNotice.toolLimit);
     expect(session.turns.last.streaming, isFalse);
   });

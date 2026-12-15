@@ -24,21 +24,31 @@ class ChatStreamSession {
     required List<ChatTurn> initialTurns,
     this.title,
     this.maxToolRounds = defaultMaxToolRounds,
+    this.maxAutoContinues = defaultMaxAutoContinues,
   }) : turns = <ChatTurn>[...initialTurns];
 
-  /// 一条用户消息内允许的「模型发起工具 → 本地执行」轮数。
+  /// 一段预算内允许的「模型发起工具 → 本地执行」轮数。
   ///
-  /// 没有上限时，模型在缺少目标（没有选仓库/应用）的情况下会一直探测、dump
-  /// 下去；上限把这一轮收住，并明确提示用户再发一条消息即可继续。
+  /// 用满后不打断任务，直接开下一段接着跑；真正的护栏是 [maxAutoContinues]。
   static const int defaultMaxToolRounds = 16;
+
+  /// 预算用尽后自动续跑的段数。
+  ///
+  /// 自动续跑省掉「再发一条消息」这一步：上下文与工具结果都在内存里，
+  /// 接着跑即可。连续用满这么多段仍未收尾，说明模型在缺少目标（没有选
+  /// 仓库/应用）时反复探测，此时才停下并提示用户。
+  static const int defaultMaxAutoContinues = 2;
 
   final String sessionId;
 
   /// 首条消息生成的会话标题，仅在落盘时由会话自己决定是否采用。
   final String? title;
 
-  /// 本轮消息的工具轮数上限。
+  /// 一段预算内的工具轮数上限。
   final int maxToolRounds;
+
+  /// 预算用尽后还能自动续跑的段数。
+  final int maxAutoContinues;
 
   /// 当前累积的轮次，外部只读。
   List<ChatTurn> turns;
@@ -107,10 +117,30 @@ class ChatStreamSession {
     required List<ChatToolDefinition> tools,
     required String systemPrompt,
   }) async {
-    // 工具轮数有上限：模型在缺少目标时容易反复探测，用户发一条新消息即可
-    // 重新获得预算；正常任务远用不到这个上限。
+    // 工具轮数有上限：模型在缺少目标时容易反复探测。一段预算用尽后自动
+    // 接着跑，不打断任务；连续用满若干段才真正停下提示用户。
     int toolRounds = 0;
+    int autoContinues = 0;
     while (true) {
+      // 预算用尽：原地开一段新预算接着跑，用户不必再发一条消息；
+      // 连续用满 [maxAutoContinues] 段仍未收尾才停下提示。
+      // 检查放在轮次开头，用户操作后放行的那一轮同样会走到这里。
+      if (toolRounds >= maxToolRounds) {
+        if (autoContinues >= maxAutoContinues) {
+          if (turns.isNotEmpty) {
+            final String lastId = turns.last.id;
+            _updateTurn(
+              lastId,
+              (ChatTurn item) =>
+                  item.copyWith(notice: ChatNotice.toolLimit, streaming: false),
+            );
+          }
+          return;
+        }
+        autoContinues += 1;
+        toolRounds = 0;
+      }
+
       final String turnId = _nextId();
       final Stopwatch watch = Stopwatch()..start();
       _toolSlots.clear();
@@ -165,7 +195,6 @@ class ChatStreamSession {
       _updateTurn(turnId, (ChatTurn item) => item.copyWith(streaming: false));
       final bool awaitsUser = await _executeTools(turnId, tools);
       toolRounds += 1;
-      final bool budgetReached = toolRounds >= maxToolRounds;
       // 只在 debug 打：定位「工具已声明 awaitsUser 却没挂起」到底是哪一环丢了。
       assert(() {
         final ChatTurn? t = _turnById(turnId);
@@ -203,24 +232,7 @@ class ChatStreamSession {
           turnId,
           (ChatTurn item) => item.copyWith(notice: ChatNotice.none),
         );
-        if (budgetReached) {
-          _updateTurn(
-            turnId,
-            (ChatTurn item) =>
-                item.copyWith(notice: ChatNotice.toolLimit, streaming: false),
-          );
-          return;
-        }
         continue;
-      }
-
-      if (budgetReached) {
-        _updateTurn(
-          turnId,
-          (ChatTurn item) =>
-              item.copyWith(notice: ChatNotice.toolLimit, streaming: false),
-        );
-        return;
       }
     }
   }
